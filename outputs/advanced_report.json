@@ -273,6 +273,58 @@
           "sample_count": 252
         },
         "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
+      },
+      "emi": {
+        "method": "small-loop far-field approximation (trend only; disclose vs EMC chamber)",
+        "assumptions": {
+          "frequency_hz": 500000.0,
+          "current_a": 3.0,
+          "observation_distance_m": 3.0,
+          "limit_dbuv_m": 40.0
+        },
+        "return_split_count": 0,
+        "radiator_count": 1,
+        "worst_radiator": {
+          "net": "SW",
+          "track_id": "sw_node",
+          "location_mil": [
+            600,
+            700
+          ],
+          "loop_length_mil": 600.0,
+          "return_distance_mil": 60,
+          "loop_area_mm2": 23.2258,
+          "field_v_per_m": 0.0,
+          "field_dbuv_m": -48.24,
+          "over_limit": false,
+          "source": "switching_node"
+        },
+        "radiators": [
+          {
+            "net": "SW",
+            "track_id": "sw_node",
+            "location_mil": [
+              600,
+              700
+            ],
+            "loop_length_mil": 600.0,
+            "return_distance_mil": 60,
+            "loop_area_mm2": 23.2258,
+            "field_v_per_m": 0.0,
+            "field_dbuv_m": -48.24,
+            "over_limit": false,
+            "source": "switching_node"
+          }
+        ],
+        "over_limit_count": 0,
+        "hotspot": {
+          "net": "SW",
+          "location_mil": [
+            600,
+            700
+          ],
+          "basis": "largest loop area × field strength"
+        }
       }
     },
     "D": {

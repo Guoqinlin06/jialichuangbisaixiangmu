@@ -67,6 +67,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         rep = solve_stackup_report(g, fd_check=False)
     elif args.kind == "return-path":
         rep = scan_return_path(g)
+    elif args.kind == "emi":
+        from .solvers.emi import emi_report
+        rep = emi_report(g, freq_hz=args.freq_hz, current_a=args.current_a)
     else:
         print(f"unknown check kind: {args.kind}", file=sys.stderr)
         return 2
@@ -150,6 +153,7 @@ def cmd_fix(args: argparse.Namespace) -> int:
 def cmd_advanced(args: argparse.Namespace) -> int:
     """进阶项报告：案例 B（SI/PDN/电热/版图优化）+ 案例 D（BGA/ECO）。"""
     from .cases.case_b import build_case_b, capacitors_from_case, CURRENT_BY_NET
+    from .solvers.emi import emi_report
 
     rep: dict[str, Any] = {"cases": {}}
 
@@ -176,6 +180,7 @@ def cmd_advanced(args: argparse.Namespace) -> int:
         "pdn_after": pdn_after,
         "si_before": si_before,
         "si_after": si_after,
+        "emi": emi_report(b_before, freq_hz=5.0e5, current_a=3.0),
     }
 
     # 案例 D：BGA 扇出 + ECO 局部重布线（锁定哈希不变）
@@ -348,10 +353,12 @@ def build_parser() -> argparse.ArgumentParser:
     pb.set_defaults(func=cmd_graph)
 
     pc = sub.add_parser("check", help="核查")
-    pc.add_argument("kind", choices=["ddr-skew", "impedance", "return-path"])
+    pc.add_argument("kind", choices=["ddr-skew", "impedance", "return-path", "emi"])
     pc.add_argument("--graph", default=str(DEFAULT_OUT / "case_a.json"))
     pc.add_argument("--report")
     pc.add_argument("--threshold", type=float, default=50.0)
+    pc.add_argument("--freq-hz", type=float, default=8.0e8, help="EMI 估算频率（默认 800MHz）")
+    pc.add_argument("--current-a", type=float, default=0.05, help="EMI 估算电流（默认 50mA）")
     pc.set_defaults(func=cmd_check)
 
     pf = sub.add_parser("fix", help="修复（dry-run / commit）")

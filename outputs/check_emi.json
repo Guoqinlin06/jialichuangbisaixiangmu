@@ -1,0 +1,176 @@
+{
+  "method": "small-loop far-field approximation (trend only; disclose vs EMC chamber)",
+  "assumptions": {
+    "frequency_hz": 800000000.0,
+    "current_a": 0.05,
+    "observation_distance_m": 3.0,
+    "limit_dbuv_m": 40.0
+  },
+  "return_split_count": 10,
+  "radiator_count": 10,
+  "worst_radiator": {
+    "net": "DM0",
+    "track_id": "t_dm",
+    "location_mil": [
+      1603.73,
+      1100.0
+    ],
+    "loop_length_mil": 376.27,
+    "return_distance_mil": 600.06,
+    "loop_area_mm2": 145.6672,
+    "field_v_per_m": 0.00103586,
+    "field_dbuv_m": 60.31,
+    "over_limit": true
+  },
+  "radiators": [
+    {
+      "net": "DM0",
+      "track_id": "t_dm",
+      "location_mil": [
+        1603.73,
+        1100.0
+      ],
+      "loop_length_mil": 376.27,
+      "return_distance_mil": 600.06,
+      "loop_area_mm2": 145.6672,
+      "field_v_per_m": 0.00103586,
+      "field_dbuv_m": 60.31,
+      "over_limit": true
+    },
+    {
+      "net": "DQ7",
+      "track_id": "t_DQ7",
+      "location_mil": [
+        1607.46,
+        1020.0
+      ],
+      "loop_length_mil": 377.54,
+      "return_distance_mil": 520.01,
+      "loop_area_mm2": 126.6608,
+      "field_v_per_m": 0.0009007,
+      "field_dbuv_m": 59.09,
+      "over_limit": true
+    },
+    {
+      "net": "DQ6",
+      "track_id": "t_DQ6",
+      "location_mil": [
+        1603.73,
+        960.0
+      ],
+      "loop_length_mil": 376.27,
+      "return_distance_mil": 460.07,
+      "loop_area_mm2": 111.684,
+      "field_v_per_m": 0.0007942,
+      "field_dbuv_m": 58.0,
+      "over_limit": true
+    },
+    {
+      "net": "DQ5",
+      "track_id": "t_DQ5",
+      "location_mil": [
+        1611.19,
+        900.0
+      ],
+      "loop_length_mil": 378.81,
+      "return_distance_mil": 400.0,
+      "loop_area_mm2": 97.7572,
+      "field_v_per_m": 0.00069516,
+      "field_dbuv_m": 56.84,
+      "over_limit": true
+    },
+    {
+      "net": "DQ4",
+      "track_id": "t_DQ4",
+      "location_mil": [
+        1607.46,
+        840.0
+      ],
+      "loop_length_mil": 377.54,
+      "return_distance_mil": 340.02,
+      "loop_area_mm2": 82.8199,
+      "field_v_per_m": 0.00058894,
+      "field_dbuv_m": 55.4,
+      "over_limit": true
+    },
+    {
+      "net": "DQ3",
+      "track_id": "t_DQ3",
+      "location_mil": [
+        1603.73,
+        780.0
+      ],
+      "loop_length_mil": 376.27,
+      "return_distance_mil": 280.12,
+      "loop_area_mm2": 68.0003,
+      "field_v_per_m": 0.00048356,
+      "field_dbuv_m": 53.69,
+      "over_limit": true
+    },
+    {
+      "net": "DQ2",
+      "track_id": "t_DQ2",
+      "location_mil": [
+        1611.19,
+        720.0
+      ],
+      "loop_length_mil": 378.81,
+      "return_distance_mil": 220.0,
+      "loop_area_mm2": 53.7665,
+      "field_v_per_m": 0.00038234,
+      "field_dbuv_m": 51.65,
+      "over_limit": true
+    },
+    {
+      "net": "ADDR0",
+      "track_id": "t_addr0_2",
+      "location_mil": [
+        1600.0,
+        300.0
+      ],
+      "loop_length_mil": 375.0,
+      "return_distance_mil": 200.39,
+      "loop_area_mm2": 48.4814,
+      "field_v_per_m": 0.00034476,
+      "field_dbuv_m": 50.75,
+      "over_limit": true
+    },
+    {
+      "net": "DQ1",
+      "track_id": "t_DQ1",
+      "location_mil": [
+        1607.46,
+        660.0
+      ],
+      "loop_length_mil": 377.54,
+      "return_distance_mil": 160.04,
+      "loop_area_mm2": 38.9815,
+      "field_v_per_m": 0.0002772,
+      "field_dbuv_m": 48.86,
+      "over_limit": true
+    },
+    {
+      "net": "DQS0",
+      "track_id": "t_dqs",
+      "location_mil": [
+        1600.0,
+        500.0
+      ],
+      "loop_length_mil": 375.0,
+      "return_distance_mil": 12.5,
+      "loop_area_mm2": 3.0242,
+      "field_v_per_m": 2.151e-05,
+      "field_dbuv_m": 26.65,
+      "over_limit": false
+    }
+  ],
+  "over_limit_count": 9,
+  "hotspot": {
+    "net": "DM0",
+    "location_mil": [
+      1603.73,
+      1100.0
+    ],
+    "basis": "largest loop area × field strength"
+  }
+}

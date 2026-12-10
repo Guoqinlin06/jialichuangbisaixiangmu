@@ -17,7 +17,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from ..graph.model import SemanticGraph, Track, Via
+from ..graph.model import SemanticGraph, Track, Via, Pour
 
 
 def point_in_polygon(x: float, y: float, poly: list[float]) -> bool:
@@ -181,11 +181,11 @@ def inject_split_fault(graph: SemanticGraph, net: str, track_id: str,
         # 没有覆盖的覆铜：直接在缺口区外造两块参考平面铜（保证注入可检出）
         base = xlo - 200 if xlo - 200 > 0 else 0
         far = xhi + 200 + (xhi - xlo)
-        new_pours.append(type(p)(
+        new_pours.append(Pour(
             id="inject-plane-L", net="GND", layer=plane,
             polygon=[base, ylo - 300, xlo, ylo - 300, xlo, yhi + 300, base, yhi + 300],
         ))
-        new_pours.append(type(p)(
+        new_pours.append(Pour(
             id="inject-plane-R", net="GND", layer=plane,
             polygon=[xhi, ylo - 300, far, ylo - 300, far, yhi + 300, xhi, yhi + 300],
         ))

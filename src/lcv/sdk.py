@@ -50,6 +50,10 @@ class LcvProject:
             rep = solve_stackup_report(self.graph)
         elif kind == "return-path":
             rep = scan_return_path(self.graph)
+        elif kind == "emi":
+            from .solvers.emi import emi_report
+            rep = emi_report(self.graph, freq_hz=kwargs.get("freq_hz", 8.0e8),
+                             current_a=kwargs.get("current_a", 0.05))
         elif kind == "si":
             rep = si_report(self.graph, kwargs.get("net", "DQ0"))
         elif kind == "pdn":
