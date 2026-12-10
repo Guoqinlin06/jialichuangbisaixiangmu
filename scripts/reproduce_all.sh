@@ -12,8 +12,9 @@ import test_core as c, test_advanced as a, test_manufacturing as m
 import test_drc as d, test_upgrade as u, test_offline as o
 import test_emi as em, test_erc as er, test_iterative as it
 import test_flight as fl, test_si_impairments as si, test_eco_flow as ef
+import test_stencil as st, test_impedance_plan as ip
 t=p=f=0
-for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef):
+for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef,st,ip):
     for n in sorted(x for x in dir(mod) if x.startswith('test_')):
         t+=1
         try: getattr(mod,n)(); p+=1
@@ -28,6 +29,7 @@ python -m lcv.cli graph build outputs/case_a_before.json
 python -m lcv.cli check ddr-skew --graph outputs/case_a_before.json --report outputs/before.json
 python -m lcv.cli check impedance --graph outputs/case_a_before.json --report outputs/check_imp_before.json
 python -m lcv.cli check return-path --graph outputs/case_a_before.json --report outputs/check_rp_before.json
+python -m lcv.cli plan 50 --height 0.2 --er 4.5 --report outputs/impedance_plan.json
 python -m lcv.cli check emi --graph outputs/case_a_before.json --report outputs/check_emi.json
 python -m lcv.cli check erc --graph outputs/case_a_before.json --report outputs/check_erc.json
 python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --iterative --round 3 --report outputs/iterative_report.json

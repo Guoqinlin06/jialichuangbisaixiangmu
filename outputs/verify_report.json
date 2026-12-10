@@ -591,13 +591,6 @@
     ],
     "detected": [
       {
-        "kind": "open",
-        "net": "3V3",
-        "missing": [
-          "U1.2"
-        ]
-      },
-      {
         "kind": "short",
         "net": "CC1",
         "extra": [
@@ -606,6 +599,13 @@
           "U5.4",
           "U6.2",
           "U7.4"
+        ]
+      },
+      {
+        "kind": "open",
+        "net": "3V3",
+        "missing": [
+          "U1.2"
         ]
       },
       {
