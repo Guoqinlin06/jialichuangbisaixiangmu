@@ -1,0 +1,49 @@
+{
+  "rebuild_stats": {
+    "flash_count": 292,
+    "track_node_count": 718,
+    "drill_count": 112,
+    "network_count": 130,
+    "isolated_flashes": 110
+  },
+  "injected": [
+    "short",
+    "open",
+    "ref_mismatch",
+    "rotation",
+    "wrong_part"
+  ],
+  "detected": [
+    {
+      "kind": "open",
+      "detail": "基准网络缺失: ['NET_000']"
+    },
+    {
+      "kind": "short_or_open",
+      "detail": "成员变化: ['NET_001']"
+    },
+    {
+      "kind": "ref_mismatch",
+      "detail": "{'kind': 'ref_mismatch', 'ref': 'C7', 'bom_ref': 'C9'}"
+    },
+    {
+      "kind": "rotation",
+      "detail": "{'kind': 'rotation', 'ref': 'U3', 'angle': 90, 'expected': 0}"
+    },
+    {
+      "kind": "wrong_part",
+      "detail": "{'kind': 'wrong_part', 'ref': 'R5', 'value': '10K', 'expected': '1K'}"
+    }
+  ],
+  "interception": {
+    "injected_count": 5,
+    "caught_count": 5,
+    "rate_pct": 100.0,
+    "false_positive_count": 0
+  },
+  "clearance": {
+    "threshold_mil": 8.0,
+    "violations": [],
+    "violation_count": 0
+  }
+}

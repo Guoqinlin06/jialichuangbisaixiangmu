@@ -206,6 +206,36 @@ def cmd_advanced(args: argparse.Namespace) -> int:
     return 0
 
 
+def _serve_mcp() -> int:
+    from .mcp_server import serve
+    serve()
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    """制造包反向核验：解析真实 Gerber.zip → 重建网表 → 五类错误拦截。"""
+    import zipfile
+    from .manufacturing.gerber import parse_gerber, parse_excellon
+    from .manufacturing.verify import verification_report
+
+    z = zipfile.ZipFile(args.gerber_zip)
+    layers = []
+    for n in z.namelist():
+        if n.endswith((".GTL", ".GBL")):
+            layers.append(parse_gerber(z.read(n).decode("utf-8", errors="replace"), n))
+    drills = []
+    for n in z.namelist():
+        if n.endswith(".DRL") and "PTH_Through" in n:
+            drills.extend(parse_excellon(z.read(n).decode("utf-8", errors="replace"), n))
+    rep = verification_report(layers, drills)
+    _dump(Path(args.output), rep)
+    i = rep["interception"]
+    print(f"Gerber层={len(layers)} 钻孔={len(drills)} 重建网络={rep['rebuild_stats']['network_count']}")
+    print(f"五类错误拦截率={i['rate_pct']}% 误报={i['false_positive_count']} "
+          f"爬电告警={rep['clearance']['violation_count']}")
+    return 0
+
+
 def cmd_diff(args: argparse.Namespace) -> int:
     a, b = json.loads(Path(args.before).read_text()), json.loads(Path(args.after).read_text())
     diff: dict[str, Any] = {}
@@ -271,6 +301,16 @@ def build_parser() -> argparse.ArgumentParser:
     pa = sub.add_parser("advanced", help="进阶项报告（案例B电热力SI/PD + 案例D BGA/ECO）")
     pa.add_argument("--output", default=str(DEFAULT_OUT / "advanced_report.json"))
     pa.set_defaults(func=cmd_advanced)
+
+    pm = sub.add_parser("mcp", help="MCP Server（三形态之一）")
+    pms = pm.add_subparsers(dest="sub", required=True)
+    ps = pms.add_parser("serve", help="启动 MCP stdio 服务（七工具）")
+    ps.set_defaults(func=lambda a: _serve_mcp())
+
+    pv = sub.add_parser("verify", help="制造包反向核验（案例C）")
+    pv.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")
+    pv.add_argument("--output", default=str(DEFAULT_OUT / "verify_report.json"))
+    pv.set_defaults(func=cmd_verify)
     return p
 
 

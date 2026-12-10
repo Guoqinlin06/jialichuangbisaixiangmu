@@ -30,6 +30,7 @@ outputs/*
 !outputs/graph_snapshot.json
 !outputs/case_b_*.json
 !outputs/advanced_report.json
+!outputs/verify_report.json
 
 # 探针/调试临时产物
 probe/tmp/
