@@ -288,6 +288,12 @@ def cmd_verify(args: argparse.Namespace) -> int:
         if n.endswith(".DRL") and "PTH_Through" in n:
             drills.extend(parse_excellon(z.read(n).decode("utf-8", errors="replace"), n))
     rep = verification_report(layers, drills)
+    # 钢网（Paste Mask）解析：验收 7.1 字面要求的第五类制造文件
+    stencil_layers = [parse_gerber(z.read(n).decode("utf-8", errors="replace"), n)
+                      for n in z.namelist() if n.endswith((".GTP", ".GBP"))]
+    if stencil_layers:
+        from .manufacturing.stencil import stencil_report
+        rep["stencil"] = stencil_report(stencil_layers, layers)
     # 接入真实原理图网表基准（如有）
     schematic_path = getattr(args, "schematic", None)
     if schematic_path and Path(schematic_path).exists():

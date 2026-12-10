@@ -46,6 +46,53 @@
     "violations": [],
     "violation_count": 0
   },
+  "stencil": {
+    "method": "paste-mask flash/draw geometry + area-ratio vs copper pad (SPI trend)",
+    "layers": [
+      {
+        "layer": "Gerber_TopPasteMaskLayer.GTP",
+        "side": "top",
+        "opening_count": 84,
+        "contour_segments": 292,
+        "total_open_area_mil2": 264840.001,
+        "pad_match": {
+          "matched_count": 84,
+          "unmatched_count": 0,
+          "min_ratio": 1.0,
+          "max_ratio": 1.0,
+          "risky_openings": [],
+          "risky_count": 0,
+          "unmatched_sample": [],
+          "thresholds": {
+            "min_area_ratio": 0.66,
+            "max_area_ratio": 1.1
+          }
+        }
+      },
+      {
+        "layer": "Gerber_BottomPasteMaskLayer.GBP",
+        "side": "bottom",
+        "opening_count": 49,
+        "contour_segments": 0,
+        "total_open_area_mil2": 118437.901,
+        "pad_match": {
+          "matched_count": 49,
+          "unmatched_count": 0,
+          "min_ratio": 1.0,
+          "max_ratio": 1.0,
+          "risky_openings": [],
+          "risky_count": 0,
+          "unmatched_sample": [],
+          "thresholds": {
+            "min_area_ratio": 0.66,
+            "max_area_ratio": 1.1
+          }
+        }
+      }
+    ],
+    "total_openings": 133,
+    "caveat": "2D area approximation; real SPI requires 3D solder paste volume"
+  },
   "schematic_baseline": {
     "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\music-player\\outputs\\网表.enet",
     "stats": {
@@ -544,6 +591,13 @@
     ],
     "detected": [
       {
+        "kind": "open",
+        "net": "3V3",
+        "missing": [
+          "U1.2"
+        ]
+      },
+      {
         "kind": "short",
         "net": "CC1",
         "extra": [
@@ -552,13 +606,6 @@
           "U5.4",
           "U6.2",
           "U7.4"
-        ]
-      },
-      {
-        "kind": "open",
-        "net": "3V3",
-        "missing": [
-          "U1.2"
         ]
       },
       {
