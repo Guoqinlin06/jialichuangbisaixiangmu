@@ -87,7 +87,8 @@ def via_resistance(length_mm: float, drill_mm: float, plating_um: float = 25.0,
 
 def pdn_report(caps: list[Capacitor], *, voltage: float = 1.2, ripple_pct: float = 5.0,
                transient_current_a: float = 2.0, plane_esl: float = 2e-9,
-               plane_esr: float = 0.005) -> dict[str, Any]:
+               plane_esr: float = 0.005,
+               ir_drop_grid: dict[str, Any] | None = None) -> dict[str, Any]:
     """PDN 报告：目标阻抗、谐振峰、超限频段、去耦重排前后对照。"""
     z_target = (voltage * ripple_pct / 100) / transient_current_a
     freqs, zs = sweep_impedance(caps, plane_esl, plane_esr)
@@ -95,6 +96,10 @@ def pdn_report(caps: list[Capacitor], *, voltage: float = 1.2, ripple_pct: float
     over = [(round(f, 2), round(z, 4)) for f, z in zip(freqs, zs) if z > z_target]
     return {
         "z_target_ohm": round(z_target, 5),
+        "ir_drop": ir_drop_grid or {
+            "max_ir_drop_v": None,
+            "note": "未提供离散网格参数；简化 IR-Drop = I×R 见 ir_drop()",
+        },
         "resonance_peaks": peaks,
         "max_impedance_ohm": round(max(zs), 4),
         "over_target_bands": over[:10],

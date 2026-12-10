@@ -215,8 +215,13 @@ def cmd_advanced(args: argparse.Namespace) -> int:
     th_before = thermal_report(b_before, current_by_net=CURRENT_BY_NET)
     th_fix = thermal_fixes(b_before, target_net="VCC")
     th_after = thermal_report(th_fix["graph"], current_by_net=CURRENT_BY_NET)
-    pdn_before = pdn_report(caps_before)
-    pdn_after = pdn_report(caps_after)
+    # 4.2 离散电阻网格 IR-Drop（案例B铜皮 4000×2500mil, VRM角落→负载对角）
+    from .solvers.pdn_grid import ir_drop_report as _irdrop
+    ird_before = _irdrop(4000 * 0.0254, 2500 * 0.0254,
+                         load_current_a=3.0, load_x_mm=4000 * 0.0254 * 0.9,
+                         load_y_mm=2500 * 0.0254 * 0.9, supply_v=1.2)
+    pdn_before = pdn_report(caps_before, ir_drop_grid=ird_before)
+    pdn_after = pdn_report(caps_after, ir_drop_grid=ird_before)  # 铜皮几何未变，同一网格
     si_before = si_report(b_before, "FB")
     si_after = si_report(b_after, "FB")
     # SI 眼图对照：理想 vs 含噪声+串扰（验收4.1精度提升）
