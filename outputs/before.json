@@ -1,8 +1,152 @@
 {
+  "flight_time": {
+    "assumptions": {
+      "er_eff": 3.0,
+      "hop_tolerance_ps": 100.0
+    },
+    "chains": [
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ0",
+        "per_hop_ps": [
+          88.049
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 88.049,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ1",
+        "per_hop_ps": [
+          217.922
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 217.922,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ2",
+        "per_hop_ps": [
+          218.655
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 218.655,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ3",
+        "per_hop_ps": [
+          217.188
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 217.188,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ4",
+        "per_hop_ps": [
+          217.922
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 217.922,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ5",
+        "per_hop_ps": [
+          218.655
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 218.655,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ6",
+        "per_hop_ps": [
+          217.188
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 217.188,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQ7",
+        "per_hop_ps": [
+          217.922
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 217.922,
+        "violations": []
+      },
+      {
+        "arrival_ps": [
+          117.399,
+          234.798,
+          352.196
+        ],
+        "hop_skew_ps": 0.0,
+        "net": "ADDR0",
+        "per_hop_ps": [
+          117.399,
+          117.399,
+          117.399
+        ],
+        "segment_count": 3,
+        "tolerance_ps": 100.0,
+        "topology": "fly-by",
+        "total_flight_ps": 352.196,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DM0",
+        "per_hop_ps": [
+          217.188
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 217.188,
+        "violations": []
+      },
+      {
+        "hop_skew_ps": 0.0,
+        "net": "DQS0",
+        "per_hop_ps": [
+          220.123
+        ],
+        "segment_count": 1,
+        "topology": "point-to-point",
+        "total_flight_ps": 220.123,
+        "violations": []
+      }
+    ],
+    "method": "accumulated segment propagation delay along fly-by chain",
+    "summary": {
+      "chain_count": 11,
+      "flyby_chain_count": 1,
+      "max_end_to_end_spread_ps": 264.147,
+      "total_violations": 0
+    }
+  },
   "lanes": [
     {
       "lane": {
-        "name": "DQ0",
+        "dm_net": "DM0",
         "dq_nets": [
           "DQ0",
           "DQ1",
@@ -14,15 +158,15 @@
           "DQ7"
         ],
         "dqs_net": "DQS0",
-        "dm_net": "DM0",
+        "name": "DQ0",
         "track_count": 10
       },
-      "topology": "point-to-point",
       "skew": {
         "lane": "DQ0",
-        "reference_net": "DQS0",
-        "reference_delay_ps": 220.123,
+        "margin_ps": -82.074,
+        "max_skew_ps": 132.074,
         "per_net_delay_ps": {
+          "DM0": 217.188,
           "DQ0": 88.049,
           "DQ1": 217.922,
           "DQ2": 218.655,
@@ -31,10 +175,10 @@
           "DQ5": 218.655,
           "DQ6": 217.188,
           "DQ7": 217.922,
-          "DM0": 217.188,
           "DQS0": 220.123
         },
         "per_net_skew_ps": {
+          "DM0": -2.935,
           "DQ0": -132.074,
           "DQ1": -2.201,
           "DQ2": -1.467,
@@ -42,167 +186,23 @@
           "DQ4": -2.201,
           "DQ5": -1.467,
           "DQ6": -2.935,
-          "DQ7": -2.201,
-          "DM0": -2.935
+          "DQ7": -2.201
         },
-        "max_skew_ps": 132.074,
+        "reference_delay_ps": 220.123,
+        "reference_net": "DQS0",
         "threshold_ps": 50.0,
         "violations": [
           "DQ0"
-        ],
-        "margin_ps": -82.074
-      }
+        ]
+      },
+      "topology": "point-to-point"
     }
   ],
-  "flight_time": {
-    "method": "accumulated segment propagation delay along fly-by chain",
-    "assumptions": {
-      "er_eff": 3.0,
-      "hop_tolerance_ps": 100.0
-    },
-    "chains": [
-      {
-        "net": "DQ0",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 88.049,
-        "per_hop_ps": [
-          88.049
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ1",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 217.922,
-        "per_hop_ps": [
-          217.922
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ2",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 218.655,
-        "per_hop_ps": [
-          218.655
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ3",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 217.188,
-        "per_hop_ps": [
-          217.188
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ4",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 217.922,
-        "per_hop_ps": [
-          217.922
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ5",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 218.655,
-        "per_hop_ps": [
-          218.655
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ6",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 217.188,
-        "per_hop_ps": [
-          217.188
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQ7",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 217.922,
-        "per_hop_ps": [
-          217.922
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "ADDR0",
-        "topology": "fly-by",
-        "segment_count": 3,
-        "total_flight_ps": 352.196,
-        "per_hop_ps": [
-          117.399,
-          117.399,
-          117.399
-        ],
-        "arrival_ps": [
-          117.399,
-          234.798,
-          352.196
-        ],
-        "hop_skew_ps": 0.0,
-        "tolerance_ps": 100.0,
-        "violations": []
-      },
-      {
-        "net": "DM0",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 217.188,
-        "per_hop_ps": [
-          217.188
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      },
-      {
-        "net": "DQS0",
-        "topology": "point-to-point",
-        "segment_count": 1,
-        "total_flight_ps": 220.123,
-        "per_hop_ps": [
-          220.123
-        ],
-        "hop_skew_ps": 0.0,
-        "violations": []
-      }
-    ],
-    "summary": {
-      "chain_count": 11,
-      "flyby_chain_count": 1,
-      "max_end_to_end_spread_ps": 264.147,
-      "total_violations": 0
-    }
-  },
   "summary": {
+    "flight_time_violations": 0,
     "lane_count": 1,
-    "total_violations": 1,
-    "worst_margin_ps": -82.074,
     "max_flight_time_ps": 352.196,
-    "flight_time_violations": 0
+    "total_violations": 1,
+    "worst_margin_ps": -82.074
   }
 }

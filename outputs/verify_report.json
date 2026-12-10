@@ -1,175 +1,65 @@
 {
-  "rebuild_stats": {
-    "flash_count": 292,
-    "track_node_count": 718,
-    "drill_count": 112,
-    "network_count": 130,
-    "isolated_flashes": 110
-  },
-  "injected": [
-    "short",
-    "open",
-    "ref_mismatch",
-    "rotation",
-    "wrong_part"
-  ],
-  "detected": [
-    {
-      "kind": "open",
-      "detail": "基准网络缺失: ['NET_000']"
-    },
-    {
-      "kind": "short_or_open",
-      "detail": "成员变化: ['NET_001']"
-    },
-    {
-      "kind": "ref_mismatch",
-      "detail": "{'kind': 'ref_mismatch', 'ref': 'C7', 'bom_ref': 'C9'}"
-    },
-    {
-      "kind": "rotation",
-      "detail": "{'kind': 'rotation', 'ref': 'U3', 'angle': 90, 'expected': 0}"
-    },
-    {
-      "kind": "wrong_part",
-      "detail": "{'kind': 'wrong_part', 'ref': 'R5', 'value': '10K', 'expected': '1K'}"
-    }
-  ],
-  "interception": {
-    "injected_count": 5,
-    "caught_count": 5,
-    "rate_pct": 100.0,
-    "false_positive_count": 0
-  },
   "clearance": {
     "threshold_mil": 8.0,
-    "violations": [],
-    "violation_count": 0
+    "violation_count": 0,
+    "violations": []
   },
-  "stencil": {
-    "method": "paste-mask flash/draw geometry + area-ratio vs copper pad (SPI trend)",
-    "layers": [
-      {
-        "layer": "Gerber_TopPasteMaskLayer.GTP",
-        "side": "top",
-        "opening_count": 84,
-        "contour_segments": 292,
-        "total_open_area_mil2": 264840.001,
-        "pad_match": {
-          "matched_count": 84,
-          "unmatched_count": 0,
-          "min_ratio": 1.0,
-          "max_ratio": 1.0,
-          "risky_openings": [],
-          "risky_count": 0,
-          "unmatched_sample": [],
-          "thresholds": {
-            "min_area_ratio": 0.66,
-            "max_area_ratio": 1.1
-          }
-        }
-      },
-      {
-        "layer": "Gerber_BottomPasteMaskLayer.GBP",
-        "side": "bottom",
-        "opening_count": 49,
-        "contour_segments": 0,
-        "total_open_area_mil2": 118437.901,
-        "pad_match": {
-          "matched_count": 49,
-          "unmatched_count": 0,
-          "min_ratio": 1.0,
-          "max_ratio": 1.0,
-          "risky_openings": [],
-          "risky_count": 0,
-          "unmatched_sample": [],
-          "thresholds": {
-            "min_area_ratio": 0.66,
-            "max_area_ratio": 1.1
-          }
-        }
-      }
-    ],
-    "total_openings": 133,
-    "caveat": "2D area approximation; real SPI requires 3D solder paste volume"
-  },
-  "schematic_baseline": {
-    "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\网表.enet",
-    "stats": {
-      "network_count": 42,
-      "component_count": 29,
-      "connection_count": 84
+  "detected": [
+    {
+      "detail": "基准网络缺失: ['NET_000']",
+      "kind": "open"
     },
-    "comparison": {
-      "topology": {
-        "rebuilt_network_count": 130,
-        "schematic_network_count": 42,
-        "delta_network_count": 88,
-        "rebuilt_connection_count": 292,
-        "schematic_connection_count": 84,
-        "delta_connection_count": 208,
-        "rebuilt_size_histogram": {
-          "1": 110,
-          "2": 6,
-          "3": 2,
-          "4": 6,
-          "8": 1,
-          "9": 1,
-          "12": 1,
-          "16": 1,
-          "17": 1,
-          "78": 1
-        },
-        "schematic_size_histogram": {
-          "1": 20,
-          "2": 17,
-          "3": 2,
-          "4": 1,
-          "7": 1,
-          "13": 1
-        }
-      },
-      "semantic_level": {
-        "available": false,
-        "reason": "Gerber 几何重建无位号语义；需 PnP 坐标文件提供位号-位置映射后才能做位号级精确比对"
-      },
-      "equivalent": false,
-      "method": "topology fingerprint comparison (disclose semantic limitation)"
+    {
+      "detail": "成员变化: ['NET_001']",
+      "kind": "short_or_open"
     },
-    "note": "真实原理图网表基准（替代自比对）；拓扑层比对，语义层限制已披露"
-  },
+    {
+      "detail": "{'kind': 'ref_mismatch', 'ref': 'C7', 'bom_ref': 'C9'}",
+      "kind": "ref_mismatch"
+    },
+    {
+      "detail": "{'kind': 'rotation', 'ref': 'U3', 'angle': 90, 'expected': 0}",
+      "kind": "rotation"
+    },
+    {
+      "detail": "{'kind': 'wrong_part', 'ref': 'R5', 'value': '10K', 'expected': '1K'}",
+      "kind": "wrong_part"
+    }
+  ],
   "flying_probe_check": {
-    "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",
-    "stats": {
-      "component_count": 29,
-      "pin_count": 200,
-      "network_count": 146
-    },
     "pin_level_comparison": {
-      "pin_count_fp": 180,
-      "pin_count_schematic": 84,
-      "missing_in_fabrication": [],
-      "missing_in_schematic": [
-        "C1.1",
-        "C1.2",
-        "C2.1",
-        "C2.2",
-        "C3.1",
-        "C3.2",
-        "C4.1",
-        "C4.2",
-        "C5.1",
-        "C5.2",
-        "C6.1",
-        "C6.2",
-        "C7.1",
-        "C7.2",
-        "D1.1",
-        "D1.2",
-        "D2.1",
-        "D2.2",
-        "J1.1",
-        "J1.2"
+      "equivalent": true,
+      "extra_networks_in_fabrication": [
+        "NET_1",
+        "NET_10",
+        "NET_100",
+        "NET_101",
+        "NET_102",
+        "NET_103",
+        "NET_104",
+        "NET_11",
+        "NET_12",
+        "NET_13",
+        "NET_14",
+        "NET_15",
+        "NET_16",
+        "NET_17",
+        "NET_18",
+        "NET_19",
+        "NET_2",
+        "NET_20",
+        "NET_21",
+        "NET_22",
+        "NET_23",
+        "NET_24",
+        "NET_25",
+        "NET_26",
+        "NET_27",
+        "NET_28",
+        "NET_29",
+        "NET_3",
+        "NET_30",
+        "NET_31"
       ],
       "extra_pins_in_fabrication": [
         "C1.1",
@@ -203,87 +93,243 @@
         "R2.1",
         "R2.2"
       ],
-      "extra_networks_in_fabrication": [
-        "NET_1",
-        "NET_10",
-        "NET_100",
-        "NET_101",
-        "NET_102",
-        "NET_103",
-        "NET_104",
-        "NET_11",
-        "NET_12",
-        "NET_13",
-        "NET_14",
-        "NET_15",
-        "NET_16",
-        "NET_17",
-        "NET_18",
-        "NET_19",
-        "NET_2",
-        "NET_20",
-        "NET_21",
-        "NET_22",
-        "NET_23",
-        "NET_24",
-        "NET_25",
-        "NET_26",
-        "NET_27",
-        "NET_28",
-        "NET_29",
-        "NET_3",
-        "NET_30",
-        "NET_31"
+      "method": "pin-level set equivalence (schematic pins must exist in fabrication; extra fp pins disclosed)",
+      "missing_in_fabrication": [],
+      "missing_in_schematic": [
+        "C1.1",
+        "C1.2",
+        "C2.1",
+        "C2.2",
+        "C3.1",
+        "C3.2",
+        "C4.1",
+        "C4.2",
+        "C5.1",
+        "C5.2",
+        "C6.1",
+        "C6.2",
+        "C7.1",
+        "C7.2",
+        "D1.1",
+        "D1.2",
+        "D2.1",
+        "D2.2",
+        "J1.1",
+        "J1.2"
       ],
-      "wrong_net_members": [],
-      "equivalent": true,
-      "method": "pin-level set equivalence (schematic pins must exist in fabrication; extra fp pins disclosed)"
+      "pin_count_fp": 180,
+      "pin_count_schematic": 84,
+      "wrong_net_members": []
     },
-    "rotation_errors": []
+    "rotation_errors": [],
+    "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",
+    "stats": {
+      "component_count": 29,
+      "network_count": 146,
+      "pin_count": 200
+    }
+  },
+  "injected": [
+    "short",
+    "open",
+    "ref_mismatch",
+    "rotation",
+    "wrong_part"
+  ],
+  "interception": {
+    "caught_count": 5,
+    "false_positive_count": 0,
+    "injected_count": 5,
+    "rate_pct": 100.0
+  },
+  "real_fault_injection": {
+    "detected": [
+      {
+        "extra": [
+          "U1.2",
+          "U2.8",
+          "U5.4",
+          "U6.2",
+          "U7.4"
+        ],
+        "kind": "short",
+        "net": "CC1"
+      },
+      {
+        "kind": "open",
+        "missing": [
+          "U1.2"
+        ],
+        "net": "3V3"
+      },
+      {
+        "added": [
+          "C1_X"
+        ],
+        "kind": "ref_mismatch",
+        "removed": [
+          "C1"
+        ]
+      },
+      {
+        "delta_deg": 90.0,
+        "kind": "rotation",
+        "ref": "C1"
+      },
+      {
+        "expected": "",
+        "got": "WRONG-PART",
+        "kind": "wrong_part",
+        "ref": "U8"
+      }
+    ],
+    "injected": [
+      {
+        "detail": "merge 3V3->CC1",
+        "kind": "short",
+        "target": "CC1"
+      },
+      {
+        "detail": "remove U1.2 from 3V3",
+        "kind": "open",
+        "target": "3V3"
+      },
+      {
+        "detail": "C1->C1_X",
+        "kind": "ref_mismatch",
+        "target": "C1"
+      },
+      {
+        "detail": "C1 angle +90",
+        "kind": "rotation",
+        "target": "C1"
+      },
+      {
+        "detail": "U8 value->WRONG-PART",
+        "kind": "wrong_part",
+        "target": "U8"
+      }
+    ],
+    "interception": {
+      "caught_count": 5,
+      "false_positive_count": 0,
+      "injected_count": 5,
+      "rate_pct": 100.0
+    },
+    "method": "faults injected into real BOM/FlyingProbe/.enet data; detection reads only polluted copies",
+    "source_files": {
+      "bom": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\BOM.csv",
+      "flying_probe": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",
+      "schematic": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\网表.enet"
+    }
+  },
+  "rebuild_stats": {
+    "drill_count": 112,
+    "flash_count": 292,
+    "isolated_flashes": 110,
+    "network_count": 130,
+    "track_node_count": 718
+  },
+  "schematic_baseline": {
+    "comparison": {
+      "equivalent": false,
+      "method": "topology fingerprint comparison (disclose semantic limitation)",
+      "semantic_level": {
+        "available": false,
+        "reason": "Gerber 几何重建无位号语义；需 PnP 坐标文件提供位号-位置映射后才能做位号级精确比对"
+      },
+      "topology": {
+        "delta_connection_count": 208,
+        "delta_network_count": 88,
+        "rebuilt_connection_count": 292,
+        "rebuilt_network_count": 130,
+        "rebuilt_size_histogram": {
+          "1": 110,
+          "2": 6,
+          "3": 2,
+          "4": 6,
+          "8": 1,
+          "9": 1,
+          "12": 1,
+          "16": 1,
+          "17": 1,
+          "78": 1
+        },
+        "schematic_connection_count": 84,
+        "schematic_network_count": 42,
+        "schematic_size_histogram": {
+          "1": 20,
+          "2": 17,
+          "3": 2,
+          "4": 1,
+          "7": 1,
+          "13": 1
+        }
+      }
+    },
+    "note": "真实原理图网表基准（替代自比对）；拓扑层比对，语义层限制已披露",
+    "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\网表.enet",
+    "stats": {
+      "component_count": 29,
+      "connection_count": 84,
+      "network_count": 42
+    }
   },
   "semantic_rebuild": {
+    "disclosure": {
+      "caveat": "语义标注依赖飞针与 Gerber 坐标一致（实测匹配 151/200 引脚）",
+      "method": "flash coord → flying-probe pin → schematic net (semantic labeling)",
+      "unmatched_reason": "未匹配飞针引脚的原理图空网络/测试点/底层焊盘，未做猜测"
+    },
     "networks": {
+      "3V3": [
+        "Gerber_BottomLayer.GBL:2312.490:1678.195",
+        "Gerber_BottomLayer.GBL:3415.000:1772.050",
+        "Gerber_TopLayer.GTL:2760.000:610.980",
+        "Gerber_TopLayer.GTL:3012.055:2292.925",
+        "Gerber_TopLayer.GTL:3012.055:2312.605",
+        "Gerber_TopLayer.GTL:3344.660:1389.661",
+        "Gerber_TopLayer.GTL:3415.000:1772.050",
+        "Gerber_TopLayer.GTL:907.072:1732.000",
+        "track:Gerber_BottomLayer.GBL:2312.500:1678.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1678.737",
+        "track:Gerber_BottomLayer.GBL:3415.000:1772.100",
+        "track:Gerber_BottomLayer.GBL:3415.552:1771.257",
+        "track:Gerber_TopLayer.GTL:2760.000:611.000",
+        "track:Gerber_TopLayer.GTL:2760.042:611.810",
+        "track:Gerber_TopLayer.GTL:3012.010:2292.909",
+        "track:Gerber_TopLayer.GTL:3012.010:2312.594",
+        "track:Gerber_TopLayer.GTL:3344.687:1389.367",
+        "track:Gerber_TopLayer.GTL:3344.700:1389.700",
+        "via:3414.994:1772.062"
+      ],
       "CC1": [
         "Gerber_TopLayer.GTL:265.790:887.405"
-      ],
-      "USB_DM": [
-        "Gerber_TopLayer.GTL:285.470:887.405",
-        "Gerber_TopLayer.GTL:324.840:887.405",
-        "Gerber_TopLayer.GTL:941.000:673.910",
-        "track:Gerber_TopLayer.GTL:285.500:887.400",
-        "track:Gerber_TopLayer.GTL:285.637:887.400",
-        "track:Gerber_TopLayer.GTL:324.800:887.400",
-        "track:Gerber_TopLayer.GTL:325.007:887.400",
-        "track:Gerber_TopLayer.GTL:941.000:673.900",
-        "track:Gerber_TopLayer.GTL:941.148:674.802"
-      ],
-      "USB_DP": [
-        "Gerber_TopLayer.GTL:305.160:887.405",
-        "Gerber_TopLayer.GTL:344.530:887.405",
-        "Gerber_TopLayer.GTL:891.000:673.910",
-        "track:Gerber_TopLayer.GTL:305.200:887.400",
-        "track:Gerber_TopLayer.GTL:305.322:887.400",
-        "track:Gerber_TopLayer.GTL:344.500:887.400",
-        "track:Gerber_TopLayer.GTL:344.693:887.400",
-        "track:Gerber_TopLayer.GTL:891.000:673.900",
-        "track:Gerber_TopLayer.GTL:891.935:674.802"
       ],
       "CC2": [
         "Gerber_TopLayer.GTL:383.900:887.405"
       ],
-      "VBUS": [
-        "Gerber_TopLayer.GTL:1140.927:1822.550",
-        "Gerber_TopLayer.GTL:220.510:887.395",
-        "Gerber_TopLayer.GTL:390.000:1775.500",
-        "Gerber_TopLayer.GTL:409.490:887.395",
-        "track:Gerber_TopLayer.GTL:1139.967:1822.437",
-        "track:Gerber_TopLayer.GTL:1140.900:1822.600",
-        "track:Gerber_TopLayer.GTL:220.500:887.400",
-        "track:Gerber_TopLayer.GTL:220.677:887.400",
-        "track:Gerber_TopLayer.GTL:389.968:1775.193",
-        "track:Gerber_TopLayer.GTL:390.000:1775.500",
-        "track:Gerber_TopLayer.GTL:409.500:887.400",
-        "track:Gerber_TopLayer.GTL:409.653:887.400"
+      "CE": [
+        "Gerber_TopLayer.GTL:240.000:2004.500"
+      ],
+      "CHRG": [
+        "Gerber_TopLayer.GTL:290.000:2004.500"
+      ],
+      "EXP_1": [
+        "Gerber_BottomLayer.GBL:3672.000:2283.000",
+        "Gerber_TopLayer.GTL:3672.000:2283.000",
+        "via:3672.000:2283.000"
+      ],
+      "EXP_2": [
+        "Gerber_BottomLayer.GBL:3772.000:2283.000",
+        "Gerber_TopLayer.GTL:3772.000:2283.000",
+        "via:3772.000:2283.000"
+      ],
+      "FLASH_IO2": [
+        "Gerber_TopLayer.GTL:2860.000:333.020"
+      ],
+      "FLASH_IO3": [
+        "Gerber_TopLayer.GTL:2810.000:610.980"
       ],
       "GND": [
         "Gerber_BottomLayer.GBL:1623.510:1728.195",
@@ -328,121 +374,42 @@
         "track:Gerber_TopLayer.GTL:691.148:674.802",
         "via:3314.994:1771.962"
       ],
-      "SPK_P": [
-        "Gerber_BottomLayer.GBL:3472.000:2283.000",
-        "Gerber_TopLayer.GTL:2982.525:2342.055",
-        "Gerber_TopLayer.GTL:3472.000:2283.000",
-        "track:Gerber_BottomLayer.GBL:3472.000:2283.000",
-        "track:Gerber_BottomLayer.GBL:3472.639:2283.067",
-        "track:Gerber_TopLayer.GTL:2982.483:2342.122",
-        "via:3472.000:2283.000"
+      "I2S_BCLK": [
+        "Gerber_BottomLayer.GBL:2312.490:1228.195",
+        "Gerber_TopLayer.GTL:2893.945:2253.555",
+        "track:Gerber_BottomLayer.GBL:2312.500:1228.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1227.950",
+        "track:Gerber_TopLayer.GTL:2893.900:2253.539"
       ],
-      "SPK_N": [
-        "Gerber_BottomLayer.GBL:3572.000:2283.000",
-        "Gerber_TopLayer.GTL:2962.845:2342.055",
-        "Gerber_TopLayer.GTL:3572.000:2283.000",
-        "track:Gerber_BottomLayer.GBL:3571.064:2283.067",
-        "track:Gerber_BottomLayer.GBL:3572.000:2283.000",
-        "track:Gerber_TopLayer.GTL:2962.798:2342.122",
-        "via:3572.000:2283.000"
+      "I2S_DIN": [
+        "Gerber_BottomLayer.GBL:2312.490:1078.195",
+        "Gerber_TopLayer.GTL:2923.535:2223.945",
+        "track:Gerber_BottomLayer.GBL:2312.500:1078.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1078.344",
+        "track:Gerber_TopLayer.GTL:2923.428:2224.011",
+        "track:Gerber_TopLayer.GTL:2923.500:2223.900"
       ],
-      "EXP_1": [
-        "Gerber_BottomLayer.GBL:3672.000:2283.000",
-        "Gerber_TopLayer.GTL:3672.000:2283.000",
-        "via:3672.000:2283.000"
+      "I2S_GAIN": [
+        "Gerber_TopLayer.GTL:2943.215:2223.945"
       ],
-      "EXP_2": [
-        "Gerber_BottomLayer.GBL:3772.000:2283.000",
-        "Gerber_TopLayer.GTL:3772.000:2283.000",
-        "via:3772.000:2283.000"
+      "I2S_LRCLK": [
+        "Gerber_BottomLayer.GBL:2312.490:1128.195",
+        "Gerber_TopLayer.GTL:2893.945:2292.925",
+        "track:Gerber_BottomLayer.GBL:2312.500:1128.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1127.557",
+        "track:Gerber_TopLayer.GTL:2893.900:2292.909"
       ],
-      "SPI_CS": [
-        "Gerber_BottomLayer.GBL:2093.000:1027.805",
-        "Gerber_TopLayer.GTL:2760.000:333.020",
-        "track:Gerber_BottomLayer.GBL:2092.720:1027.163",
-        "track:Gerber_BottomLayer.GBL:2093.000:1027.800",
-        "track:Gerber_TopLayer.GTL:2760.000:333.000",
-        "track:Gerber_TopLayer.GTL:2760.042:332.283"
+      "I2S_SD": [
+        "Gerber_TopLayer.GTL:2982.585:2223.945"
       ],
-      "SPI_MISO": [
-        "Gerber_TopLayer.GTL:2810.000:333.020"
+      "KEY1": [
+        "Gerber_BottomLayer.GBL:1623.510:1078.195"
       ],
-      "FLASH_IO2": [
-        "Gerber_TopLayer.GTL:2860.000:333.020"
+      "KEY2": [
+        "Gerber_BottomLayer.GBL:1623.510:1628.195"
       ],
-      "3V3": [
-        "Gerber_BottomLayer.GBL:2312.490:1678.195",
-        "Gerber_BottomLayer.GBL:3415.000:1772.050",
-        "Gerber_TopLayer.GTL:2760.000:610.980",
-        "Gerber_TopLayer.GTL:3012.055:2292.925",
-        "Gerber_TopLayer.GTL:3012.055:2312.605",
-        "Gerber_TopLayer.GTL:3344.660:1389.661",
-        "Gerber_TopLayer.GTL:3415.000:1772.050",
-        "Gerber_TopLayer.GTL:907.072:1732.000",
-        "track:Gerber_BottomLayer.GBL:2312.500:1678.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1678.737",
-        "track:Gerber_BottomLayer.GBL:3415.000:1772.100",
-        "track:Gerber_BottomLayer.GBL:3415.552:1771.257",
-        "track:Gerber_TopLayer.GTL:2760.000:611.000",
-        "track:Gerber_TopLayer.GTL:2760.042:611.810",
-        "track:Gerber_TopLayer.GTL:3012.010:2292.909",
-        "track:Gerber_TopLayer.GTL:3012.010:2312.594",
-        "track:Gerber_TopLayer.GTL:3344.687:1389.367",
-        "track:Gerber_TopLayer.GTL:3344.700:1389.700",
-        "via:3414.994:1772.062"
-      ],
-      "FLASH_IO3": [
-        "Gerber_TopLayer.GTL:2810.000:610.980"
-      ],
-      "SPI_CLK": [
-        "Gerber_TopLayer.GTL:2860.000:610.980"
-      ],
-      "SPI_MOSI": [
-        "Gerber_TopLayer.GTL:2910.000:610.980"
-      ],
-      "UART_TX": [
-        "Gerber_BottomLayer.GBL:1623.510:1528.195",
-        "Gerber_TopLayer.GTL:741.000:673.910",
-        "track:Gerber_BottomLayer.GBL:1623.500:1528.200",
-        "track:Gerber_BottomLayer.GBL:1624.217:1529.131",
-        "track:Gerber_TopLayer.GTL:740.361:674.802",
-        "track:Gerber_TopLayer.GTL:741.000:673.900"
-      ],
-      "UART_RX": [
-        "Gerber_BottomLayer.GBL:1623.510:1578.195",
-        "Gerber_TopLayer.GTL:791.000:673.910",
-        "track:Gerber_BottomLayer.GBL:1623.500:1578.200",
-        "track:Gerber_BottomLayer.GBL:1624.217:1578.343",
-        "track:Gerber_TopLayer.GTL:791.000:673.900",
-        "track:Gerber_TopLayer.GTL:791.542:674.802"
-      ],
-      "TEMP": [
-        "Gerber_TopLayer.GTL:240.000:1775.500"
-      ],
-      "PROG": [
-        "Gerber_TopLayer.GTL:290.000:1775.500"
-      ],
-      "VBAT": [
-        "Gerber_TopLayer.GTL:390.000:2004.500"
-      ],
-      "STDBY": [
-        "Gerber_TopLayer.GTL:340.000:2004.500"
-      ],
-      "CHRG": [
-        "Gerber_TopLayer.GTL:290.000:2004.500"
-      ],
-      "CE": [
-        "Gerber_TopLayer.GTL:240.000:2004.500"
-      ],
-      "OLED_SDA": [
-        "Gerber_BottomLayer.GBL:2312.490:1578.195",
-        "Gerber_BottomLayer.GBL:3615.000:1772.050",
-        "Gerber_TopLayer.GTL:3615.000:1772.050",
-        "track:Gerber_BottomLayer.GBL:2312.500:1578.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1578.343",
-        "track:Gerber_BottomLayer.GBL:3614.371:1771.257",
-        "track:Gerber_BottomLayer.GBL:3615.000:1772.100",
-        "via:3614.994:1772.062"
+      "LED_PIN": [
+        "Gerber_BottomLayer.GBL:2312.490:1178.195"
       ],
       "OLED_SCL": [
         "Gerber_BottomLayer.GBL:2312.490:1528.195",
@@ -454,28 +421,26 @@
         "track:Gerber_BottomLayer.GBL:3515.946:1771.257",
         "via:3514.994:1772.062"
       ],
-      "SD_D2": [
-        "Gerber_BottomLayer.GBL:2312.490:1378.195",
-        "Gerber_TopLayer.GTL:3474.590:1389.661",
-        "track:Gerber_BottomLayer.GBL:2312.500:1378.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1377.557",
-        "track:Gerber_TopLayer.GTL:3474.600:1389.700",
-        "track:Gerber_TopLayer.GTL:3474.607:1389.367"
+      "OLED_SDA": [
+        "Gerber_BottomLayer.GBL:2312.490:1578.195",
+        "Gerber_BottomLayer.GBL:3615.000:1772.050",
+        "Gerber_TopLayer.GTL:3615.000:1772.050",
+        "track:Gerber_BottomLayer.GBL:2312.500:1578.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1578.343",
+        "track:Gerber_BottomLayer.GBL:3614.371:1771.257",
+        "track:Gerber_BottomLayer.GBL:3615.000:1772.100",
+        "via:3614.994:1772.062"
       ],
-      "SD_D3": [
-        "Gerber_BottomLayer.GBL:2312.490:1328.195",
-        "Gerber_TopLayer.GTL:3431.280:1389.661",
-        "track:Gerber_BottomLayer.GBL:2312.500:1328.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1328.344",
-        "track:Gerber_TopLayer.GTL:3431.300:1389.700"
+      "PROG": [
+        "Gerber_TopLayer.GTL:290.000:1775.500"
       ],
-      "SD_CMD": [
-        "Gerber_BottomLayer.GBL:2043.000:1027.805",
-        "Gerber_TopLayer.GTL:3387.970:1389.661",
-        "track:Gerber_BottomLayer.GBL:2043.000:1027.800",
-        "track:Gerber_BottomLayer.GBL:2043.508:1027.163",
-        "track:Gerber_TopLayer.GTL:3387.993:1389.367",
-        "track:Gerber_TopLayer.GTL:3388.000:1389.700"
+      "SD_CD": [
+        "Gerber_BottomLayer.GBL:2312.490:1278.195",
+        "Gerber_TopLayer.GTL:3128.124:1389.661",
+        "track:Gerber_BottomLayer.GBL:2312.500:1278.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1279.131",
+        "track:Gerber_TopLayer.GTL:3128.100:1389.700",
+        "track:Gerber_TopLayer.GTL:3128.152:1389.367"
       ],
       "SD_CLK": [
         "Gerber_BottomLayer.GBL:1993.000:1027.805",
@@ -484,6 +449,14 @@
         "track:Gerber_BottomLayer.GBL:1993.000:1027.800",
         "track:Gerber_TopLayer.GTL:3301.380:1389.367",
         "track:Gerber_TopLayer.GTL:3301.400:1389.700"
+      ],
+      "SD_CMD": [
+        "Gerber_BottomLayer.GBL:2043.000:1027.805",
+        "Gerber_TopLayer.GTL:3387.970:1389.661",
+        "track:Gerber_BottomLayer.GBL:2043.000:1027.800",
+        "track:Gerber_BottomLayer.GBL:2043.508:1027.163",
+        "track:Gerber_TopLayer.GTL:3387.993:1389.367",
+        "track:Gerber_TopLayer.GTL:3388.000:1389.700"
       ],
       "SD_D0": [
         "Gerber_BottomLayer.GBL:1943.000:1027.805",
@@ -501,145 +474,172 @@
         "track:Gerber_TopLayer.GTL:3171.400:1389.700",
         "track:Gerber_TopLayer.GTL:3171.459:1389.367"
       ],
-      "SD_CD": [
-        "Gerber_BottomLayer.GBL:2312.490:1278.195",
-        "Gerber_TopLayer.GTL:3128.124:1389.661",
-        "track:Gerber_BottomLayer.GBL:2312.500:1278.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1279.131",
-        "track:Gerber_TopLayer.GTL:3128.100:1389.700",
-        "track:Gerber_TopLayer.GTL:3128.152:1389.367"
+      "SD_D2": [
+        "Gerber_BottomLayer.GBL:2312.490:1378.195",
+        "Gerber_TopLayer.GTL:3474.590:1389.661",
+        "track:Gerber_BottomLayer.GBL:2312.500:1378.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1377.557",
+        "track:Gerber_TopLayer.GTL:3474.600:1389.700",
+        "track:Gerber_TopLayer.GTL:3474.607:1389.367"
       ],
-      "I2S_DIN": [
-        "Gerber_BottomLayer.GBL:2312.490:1078.195",
-        "Gerber_TopLayer.GTL:2923.535:2223.945",
-        "track:Gerber_BottomLayer.GBL:2312.500:1078.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1078.344",
-        "track:Gerber_TopLayer.GTL:2923.428:2224.011",
-        "track:Gerber_TopLayer.GTL:2923.500:2223.900"
+      "SD_D3": [
+        "Gerber_BottomLayer.GBL:2312.490:1328.195",
+        "Gerber_TopLayer.GTL:3431.280:1389.661",
+        "track:Gerber_BottomLayer.GBL:2312.500:1328.200",
+        "track:Gerber_BottomLayer.GBL:2313.193:1328.344",
+        "track:Gerber_TopLayer.GTL:3431.300:1389.700"
       ],
-      "I2S_GAIN": [
-        "Gerber_TopLayer.GTL:2943.215:2223.945"
+      "SPI_CLK": [
+        "Gerber_TopLayer.GTL:2860.000:610.980"
       ],
-      "I2S_SD": [
-        "Gerber_TopLayer.GTL:2982.585:2223.945"
+      "SPI_CS": [
+        "Gerber_BottomLayer.GBL:2093.000:1027.805",
+        "Gerber_TopLayer.GTL:2760.000:333.020",
+        "track:Gerber_BottomLayer.GBL:2092.720:1027.163",
+        "track:Gerber_BottomLayer.GBL:2093.000:1027.800",
+        "track:Gerber_TopLayer.GTL:2760.000:333.000",
+        "track:Gerber_TopLayer.GTL:2760.042:332.283"
       ],
-      "I2S_LRCLK": [
-        "Gerber_BottomLayer.GBL:2312.490:1128.195",
-        "Gerber_TopLayer.GTL:2893.945:2292.925",
-        "track:Gerber_BottomLayer.GBL:2312.500:1128.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1127.557",
-        "track:Gerber_TopLayer.GTL:2893.900:2292.909"
+      "SPI_MISO": [
+        "Gerber_TopLayer.GTL:2810.000:333.020"
       ],
-      "I2S_BCLK": [
-        "Gerber_BottomLayer.GBL:2312.490:1228.195",
-        "Gerber_TopLayer.GTL:2893.945:2253.555",
-        "track:Gerber_BottomLayer.GBL:2312.500:1228.200",
-        "track:Gerber_BottomLayer.GBL:2313.193:1227.950",
-        "track:Gerber_TopLayer.GTL:2893.900:2253.539"
+      "SPI_MOSI": [
+        "Gerber_TopLayer.GTL:2910.000:610.980"
       ],
-      "LED_PIN": [
-        "Gerber_BottomLayer.GBL:2312.490:1178.195"
+      "SPK_N": [
+        "Gerber_BottomLayer.GBL:3572.000:2283.000",
+        "Gerber_TopLayer.GTL:2962.845:2342.055",
+        "Gerber_TopLayer.GTL:3572.000:2283.000",
+        "track:Gerber_BottomLayer.GBL:3571.064:2283.067",
+        "track:Gerber_BottomLayer.GBL:3572.000:2283.000",
+        "track:Gerber_TopLayer.GTL:2962.798:2342.122",
+        "via:3572.000:2283.000"
       ],
-      "KEY1": [
-        "Gerber_BottomLayer.GBL:1623.510:1078.195"
+      "SPK_P": [
+        "Gerber_BottomLayer.GBL:3472.000:2283.000",
+        "Gerber_TopLayer.GTL:2982.525:2342.055",
+        "Gerber_TopLayer.GTL:3472.000:2283.000",
+        "track:Gerber_BottomLayer.GBL:3472.000:2283.000",
+        "track:Gerber_BottomLayer.GBL:3472.639:2283.067",
+        "track:Gerber_TopLayer.GTL:2982.483:2342.122",
+        "via:3472.000:2283.000"
       ],
-      "KEY2": [
-        "Gerber_BottomLayer.GBL:1623.510:1628.195"
+      "STDBY": [
+        "Gerber_TopLayer.GTL:340.000:2004.500"
+      ],
+      "TEMP": [
+        "Gerber_TopLayer.GTL:240.000:1775.500"
+      ],
+      "UART_RX": [
+        "Gerber_BottomLayer.GBL:1623.510:1578.195",
+        "Gerber_TopLayer.GTL:791.000:673.910",
+        "track:Gerber_BottomLayer.GBL:1623.500:1578.200",
+        "track:Gerber_BottomLayer.GBL:1624.217:1578.343",
+        "track:Gerber_TopLayer.GTL:791.000:673.900",
+        "track:Gerber_TopLayer.GTL:791.542:674.802"
+      ],
+      "UART_TX": [
+        "Gerber_BottomLayer.GBL:1623.510:1528.195",
+        "Gerber_TopLayer.GTL:741.000:673.910",
+        "track:Gerber_BottomLayer.GBL:1623.500:1528.200",
+        "track:Gerber_BottomLayer.GBL:1624.217:1529.131",
+        "track:Gerber_TopLayer.GTL:740.361:674.802",
+        "track:Gerber_TopLayer.GTL:741.000:673.900"
+      ],
+      "USB_DM": [
+        "Gerber_TopLayer.GTL:285.470:887.405",
+        "Gerber_TopLayer.GTL:324.840:887.405",
+        "Gerber_TopLayer.GTL:941.000:673.910",
+        "track:Gerber_TopLayer.GTL:285.500:887.400",
+        "track:Gerber_TopLayer.GTL:285.637:887.400",
+        "track:Gerber_TopLayer.GTL:324.800:887.400",
+        "track:Gerber_TopLayer.GTL:325.007:887.400",
+        "track:Gerber_TopLayer.GTL:941.000:673.900",
+        "track:Gerber_TopLayer.GTL:941.148:674.802"
+      ],
+      "USB_DP": [
+        "Gerber_TopLayer.GTL:305.160:887.405",
+        "Gerber_TopLayer.GTL:344.530:887.405",
+        "Gerber_TopLayer.GTL:891.000:673.910",
+        "track:Gerber_TopLayer.GTL:305.200:887.400",
+        "track:Gerber_TopLayer.GTL:305.322:887.400",
+        "track:Gerber_TopLayer.GTL:344.500:887.400",
+        "track:Gerber_TopLayer.GTL:344.693:887.400",
+        "track:Gerber_TopLayer.GTL:891.000:673.900",
+        "track:Gerber_TopLayer.GTL:891.935:674.802"
+      ],
+      "VBAT": [
+        "Gerber_TopLayer.GTL:390.000:2004.500"
+      ],
+      "VBUS": [
+        "Gerber_TopLayer.GTL:1140.927:1822.550",
+        "Gerber_TopLayer.GTL:220.510:887.395",
+        "Gerber_TopLayer.GTL:390.000:1775.500",
+        "Gerber_TopLayer.GTL:409.490:887.395",
+        "track:Gerber_TopLayer.GTL:1139.967:1822.437",
+        "track:Gerber_TopLayer.GTL:1140.900:1822.600",
+        "track:Gerber_TopLayer.GTL:220.500:887.400",
+        "track:Gerber_TopLayer.GTL:220.677:887.400",
+        "track:Gerber_TopLayer.GTL:389.968:1775.193",
+        "track:Gerber_TopLayer.GTL:390.000:1775.500",
+        "track:Gerber_TopLayer.GTL:409.500:887.400",
+        "track:Gerber_TopLayer.GTL:409.653:887.400"
       ]
     },
     "stats": {
-      "total_flashes": 292,
       "annotated_flashes": 92,
       "annotation_rate_pct": 31.51,
-      "unmatched_flashes": 200,
       "real_networks_recovered": 42,
-      "schematic_networks": 42
-    },
-    "disclosure": {
-      "method": "flash coord → flying-probe pin → schematic net (semantic labeling)",
-      "unmatched_reason": "未匹配飞针引脚的原理图空网络/测试点/底层焊盘，未做猜测",
-      "caveat": "语义标注依赖飞针与 Gerber 坐标一致（实测匹配 151/200 引脚）"
+      "schematic_networks": 42,
+      "total_flashes": 292,
+      "unmatched_flashes": 200
     }
   },
-  "real_fault_injection": {
-    "injected": [
+  "stencil": {
+    "caveat": "2D area approximation; real SPI requires 3D solder paste volume",
+    "layers": [
       {
-        "kind": "short",
-        "detail": "merge 3V3->CC1",
-        "target": "CC1"
+        "contour_segments": 292,
+        "layer": "Gerber_TopPasteMaskLayer.GTP",
+        "opening_count": 84,
+        "pad_match": {
+          "matched_count": 84,
+          "max_ratio": 1.0,
+          "min_ratio": 1.0,
+          "risky_count": 0,
+          "risky_openings": [],
+          "thresholds": {
+            "max_area_ratio": 1.1,
+            "min_area_ratio": 0.66
+          },
+          "unmatched_count": 0,
+          "unmatched_sample": []
+        },
+        "side": "top",
+        "total_open_area_mil2": 264840.001
       },
       {
-        "kind": "open",
-        "detail": "remove U1.2 from 3V3",
-        "target": "3V3"
-      },
-      {
-        "kind": "ref_mismatch",
-        "detail": "C1->C1_X",
-        "target": "C1"
-      },
-      {
-        "kind": "rotation",
-        "detail": "C1 angle +90",
-        "target": "C1"
-      },
-      {
-        "kind": "wrong_part",
-        "detail": "U8 value->WRONG-PART",
-        "target": "U8"
+        "contour_segments": 0,
+        "layer": "Gerber_BottomPasteMaskLayer.GBP",
+        "opening_count": 49,
+        "pad_match": {
+          "matched_count": 49,
+          "max_ratio": 1.0,
+          "min_ratio": 1.0,
+          "risky_count": 0,
+          "risky_openings": [],
+          "thresholds": {
+            "max_area_ratio": 1.1,
+            "min_area_ratio": 0.66
+          },
+          "unmatched_count": 0,
+          "unmatched_sample": []
+        },
+        "side": "bottom",
+        "total_open_area_mil2": 118437.901
       }
     ],
-    "detected": [
-      {
-        "kind": "short",
-        "net": "CC1",
-        "extra": [
-          "U1.2",
-          "U2.8",
-          "U5.4",
-          "U6.2",
-          "U7.4"
-        ]
-      },
-      {
-        "kind": "open",
-        "net": "3V3",
-        "missing": [
-          "U1.2"
-        ]
-      },
-      {
-        "kind": "ref_mismatch",
-        "added": [
-          "C1_X"
-        ],
-        "removed": [
-          "C1"
-        ]
-      },
-      {
-        "kind": "rotation",
-        "ref": "C1",
-        "delta_deg": 90.0
-      },
-      {
-        "kind": "wrong_part",
-        "ref": "U8",
-        "got": "WRONG-PART",
-        "expected": ""
-      }
-    ],
-    "interception": {
-      "injected_count": 5,
-      "caught_count": 5,
-      "rate_pct": 100.0,
-      "false_positive_count": 0
-    },
-    "source_files": {
-      "bom": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\BOM.csv",
-      "flying_probe": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",
-      "schematic": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\网表.enet"
-    },
-    "method": "faults injected into real BOM/FlyingProbe/.enet data; detection reads only polluted copies"
+    "method": "paste-mask flash/draw geometry + area-ratio vs copper pad (SPI trend)",
+    "total_openings": 133
   }
 }

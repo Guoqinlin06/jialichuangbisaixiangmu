@@ -1,13 +1,13 @@
 {
-  "name": "caseA-DDR3-before",
-  "source": "cli",
   "graph_hash": "fe29bad0d1df5a5e983a3d46b576af0e3d4064747b9a62c453f5df5f59a5825c",
-  "netlist_signature": "d446e7bdfc4d8b55c6dae7d846ee60aeb90fef9ffe1ed012d4c60bf0b9f7b60d",
   "metrics": {
     "component_count": 5,
     "net_count": 15,
-    "track_total_length_mil": 16375.0,
     "pour_total_area_mil2": 24000000.0,
+    "track_total_length_mil": 16375.0,
     "via_count": 10
-  }
+  },
+  "name": "caseA-DDR3-before",
+  "netlist_signature": "d446e7bdfc4d8b55c6dae7d846ee60aeb90fef9ffe1ed012d4c60bf0b9f7b60d",
+  "source": "cli"
 }
