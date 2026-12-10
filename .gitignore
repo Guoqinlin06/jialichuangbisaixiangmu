@@ -13,6 +13,8 @@ node_modules/
 # 工程包与大体积中间文件（不入库）
 *.eprj3
 *.zip
+# 例外：真实制造样本入库，供评审 clone 后一键复现（案例 C 制造核验）
+!fixtures/manufacturing/Gerber.zip
 *.kicad_pcb
 *.brd
 *.step
