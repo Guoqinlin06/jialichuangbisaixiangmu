@@ -340,6 +340,22 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan(args: argparse.Namespace) -> int:
+    """阻抗规划求解：目标阻抗 → 反推线宽与建议线距。"""
+    from .solvers.impedance_plan import impedance_plan
+    rep = impedance_plan(args.target, args.height, args.er, args.copper_oz,
+                         min_width_mil=args.min_width)
+    _dump(Path(args.report), rep)
+    best = rep["recommended"]
+    print(f"target={args.target}Ω candidates={len(rep['candidates'])} "
+          f"recommended={best['kind'] if best else 'none'} "
+          f"width={best['width_mil'] if best else '-'}mil")
+    for c in rep["candidates"]:
+        if not c["feasible"]:
+            print(f"  [infeasible] {c['kind']}: {c['reasons'][0]}")
+    return 0
+
+
 def cmd_eco(args: argparse.Namespace) -> int:
     """ECO 一键闭环：局部重布 → 护栏 → 双通道门禁 → 写回。"""
     from .eco_flow import eco_write_back
@@ -506,6 +522,15 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--schematic", help="原理图网表 .enet 路径（真实基准，替代自比对）")
     pv.add_argument("--output", default=str(DEFAULT_OUT / "verify_report.json"))
     pv.set_defaults(func=cmd_verify)
+
+    pp = sub.add_parser("plan", help="阻抗规划求解：目标阻抗 → 反推线宽/线距")
+    pp.add_argument("target", type=float, help="目标阻抗（欧姆）")
+    pp.add_argument("--height", type=float, default=1.6, help="介质厚度 mm（默认1.6）")
+    pp.add_argument("--er", type=float, default=4.5, help="介电常数（默认FR4 4.5）")
+    pp.add_argument("--copper-oz", type=float, default=1.0)
+    pp.add_argument("--min-width", type=float, default=4.0, help="制造最小线宽 mil")
+    pp.add_argument("--report", default=str(DEFAULT_OUT / "impedance_plan.json"))
+    pp.set_defaults(func=cmd_plan)
 
     po = sub.add_parser("offline", help="离线通道构图（制造包 → 语义图 + 5项指标）")
     po.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")
