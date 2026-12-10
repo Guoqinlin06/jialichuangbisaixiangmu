@@ -1,16 +1,4 @@
 {
-  "summary": {
-    "before": {
-      "lane_count": 1,
-      "total_violations": 1,
-      "worst_margin_ps": -82.074
-    },
-    "after": {
-      "lane_count": 1,
-      "total_violations": 0,
-      "worst_margin_ps": 40.601
-    }
-  },
   "lanes": {
     "before": [
       {
@@ -120,5 +108,17 @@
         }
       }
     ]
+  },
+  "summary": {
+    "before": {
+      "lane_count": 1,
+      "total_violations": 1,
+      "worst_margin_ps": -82.074
+    },
+    "after": {
+      "lane_count": 1,
+      "total_violations": 0,
+      "worst_margin_ps": 40.601
+    }
   }
 }
