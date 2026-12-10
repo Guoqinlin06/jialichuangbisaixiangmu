@@ -340,6 +340,20 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dual_check(args: argparse.Namespace) -> int:
+    """真实 EDA 双通道交叉校验：两条独立 API 路径实测指标一致性。"""
+    from .dual_channel_live import live_cross_check_from_files
+    rep = live_cross_check_from_files(args.channel_a, args.channel_b)
+    _dump(Path(args.report), rep)
+    ok = rep["cross_check_passed"]
+    print(f"dual-check passed={ok} comparisons={len(rep['gate']['comparisons'])}")
+    if not ok:
+        for c in rep["gate"]["comparisons"]:
+            if not c["within"]:
+                print(f"  [MISMATCH] {c['name']}: A={c['cli']} B={c['alt']}")
+    return 0 if ok else 1
+
+
 def cmd_plan(args: argparse.Namespace) -> int:
     """阻抗规划求解：目标阻抗 → 反推线宽与建议线距。"""
     from .solvers.impedance_plan import impedance_plan
@@ -486,6 +500,12 @@ def build_parser() -> argparse.ArgumentParser:
     pw.add_argument("--alt-graph", help="第二通道（离线/.eprj3）构图 JSON；不提供则门禁严格拒绝写回")
     pw.add_argument("--report", default=str(DEFAULT_OUT / "writeback_report.json"))
     pw.set_defaults(func=cmd_write_back)
+
+    pdc = sub.add_parser("dual-check", help="真实EDA双通道交叉校验（两条独立API路径）")
+    pdc.add_argument("--channel-a", required=True, help="export_graph.js 导出结果 JSON")
+    pdc.add_argument("--channel-b", required=True, help="channel_b_export.js 导出结果 JSON")
+    pdc.add_argument("--report", default=str(DEFAULT_OUT / "dual_channel_live.json"))
+    pdc.set_defaults(func=cmd_dual_check)
 
     pe = sub.add_parser("eco", help="ECO一键闭环：局部重布→护栏→门禁→写回")
     pe.add_argument("--graph", required=True, help="修复前语义图 JSON")

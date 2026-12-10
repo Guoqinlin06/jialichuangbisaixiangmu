@@ -1,0 +1,1 @@
+{"ok":true,"value":{"ok":true,"channel":"eda_channel_b","metrics":{"net_count":2,"net_length_sum":1200,"component_count":0,"line_count":2,"via_count":1,"region_count":0},"nets":["GND","DQ0"],"primitives":{"component_ids":[],"line_ids":["39dd3ea4686ca872","a97019cc9d16ec7e"],"via_ids":["84c70ea8f8595c76"]}},"logs":[],"durationMs":7}
