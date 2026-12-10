@@ -1,0 +1,2 @@
+
+{"ok":true,"value":{"ok":true,"checks":{"nets":{"pass":true,"count":0,"sample":[]},"pourCreate":{"pass":true,"pourCount":1,"netUsed":"GND","primitiveId":"8a72814bbaa72bb8"},"pourRebuildAll":{"pass":true,"value":[]},"pourDelete":{"pass":true,"before":1,"after":0},"drcDetailed":{"pass":true,"state":"failed","totalCount":1,"keys":["state","totalCount","failedItems","violations","checkedAt","groups"]}}},"logs":[],"durationMs":1373}
