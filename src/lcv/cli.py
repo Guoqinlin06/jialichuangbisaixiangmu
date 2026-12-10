@@ -257,11 +257,37 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 "pin_level_comparison": compare_flying_probe_to_schematic(fp, sch),
                 "rotation_errors": detect_rotation_errors(fp, sch),
             }
+            # 语义重建：用飞针+原理图真实网络标注 Gerber 焊盘，替代纯几何 130 假网络
+            from .manufacturing.semantic_rebuild import semantic_rebuild
+            rep["semantic_rebuild"] = semantic_rebuild(layers, drills, fp, sch)
+            # 五类错误真实注入：基于真实 BOM / 飞针 / .enet 三份文件
+            bom_path = Path(args.gerber_zip).parent / "BOM.csv"
+            if bom_path.exists():
+                from .manufacturing.real_faults import real_fault_report
+                rep["real_fault_injection"] = real_fault_report(
+                    bom_path.read_text(encoding="utf-8", errors="replace"),
+                    str(bom_path), fp, sch)
+
     _dump(Path(args.output), rep)
     i = rep["interception"]
     print(f"Gerber层={len(layers)} 钻孔={len(drills)} 重建网络={rep['rebuild_stats']['network_count']}")
     print(f"五类错误拦截率={i['rate_pct']}% 误报={i['false_positive_count']} "
           f"爬电告警={rep['clearance']['violation_count']}")
+    return 0
+
+
+def cmd_offline(args: argparse.Namespace) -> int:
+    """离线通道：制造包独立构图（不依赖 EDA 客户端）。"""
+    from .offline import build_offline_from_package
+    g, src = build_offline_from_package(args.gerber_zip, args.schematic)
+    _dump(Path(args.report), {"channel": src, "metrics": g.metrics(),
+                              "net_count": len(g.net_names()),
+                              "component_count": len(g.components)})
+    if args.save_graph:
+        Path(args.save_graph).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.save_graph).write_text(g.to_json(indent=2), encoding="utf-8")
+        print(f"[written] {args.save_graph}")
+    print(f"offline channel={src['channel']} metrics={g.metrics()}")
     return 0
 
 
@@ -375,6 +401,13 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--schematic", help="原理图网表 .enet 路径（真实基准，替代自比对）")
     pv.add_argument("--output", default=str(DEFAULT_OUT / "verify_report.json"))
     pv.set_defaults(func=cmd_verify)
+
+    po = sub.add_parser("offline", help="离线通道构图（制造包 → 语义图 + 5项指标）")
+    po.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")
+    po.add_argument("--schematic", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/网表.enet")
+    po.add_argument("--report", default=str(DEFAULT_OUT / "offline_metrics.json"))
+    po.add_argument("--save-graph")
+    po.set_defaults(func=cmd_offline)
     return p
 
 
