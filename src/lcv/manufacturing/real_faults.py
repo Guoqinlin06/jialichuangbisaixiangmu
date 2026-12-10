@@ -120,7 +120,7 @@ def detect_real_faults(contaminated: dict[str, Any], reference: dict[str, Any]) 
     cs, rs = contaminated["sch"], reference["sch"]
 
     # 短路/开路：网络成员集合变化
-    for net in set(rs["networks"]) | set(cs["networks"]):
+    for net in sorted(set(rs["networks"]) | set(cs["networks"])):
         a, b = set(rs["networks"].get(net, [])), set(cs["networks"].get(net, []))
         if a != b:
             if a < b:
@@ -143,12 +143,13 @@ def detect_real_faults(contaminated: dict[str, Any], reference: dict[str, Any]) 
                 found.append({"kind": "rotation", "ref": ref, "delta_deg": da})
 
     # 错件：BOM 值/型号变化（排除已判位号错的）
-    for ref in set(cb["refs"]) & set(rb["refs"]):
+    for ref in sorted(set(cb["refs"]) & set(rb["refs"])):
         if cb["refs"][ref]["value"] != rb["refs"][ref]["value"]:
             found.append({"kind": "wrong_part", "ref": ref,
                           "got": cb["refs"][ref]["value"],
                           "expected": rb["refs"][ref]["value"]})
-    return found
+    # 确定性：列表顺序按 (kind, net/ref) 稳定排序，避免 set 迭代顺序跨进程漂移
+    return sorted(found, key=lambda d: (d.get("kind", ""), str(d.get("net", d.get("ref", "")))))
 
 
 def real_fault_report(bom_text: str, bom_path: str, fp: dict[str, Any], sch: dict[str, Any],

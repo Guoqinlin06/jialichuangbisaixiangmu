@@ -40,7 +40,8 @@ FIXTURE_ENET = FIXTURE_MFG / "网表.enet"
 
 def _dump(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    # sort_keys: 报告字节级确定性（验收门⑤重复运行一致），防止 dict 插入序漂移
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
     print(f"[written] {path}")
 
 

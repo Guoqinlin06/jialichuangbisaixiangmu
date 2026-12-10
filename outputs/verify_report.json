@@ -145,17 +145,6 @@
   "real_fault_injection": {
     "detected": [
       {
-        "extra": [
-          "U1.2",
-          "U2.8",
-          "U5.4",
-          "U6.2",
-          "U7.4"
-        ],
-        "kind": "short",
-        "net": "CC1"
-      },
-      {
         "kind": "open",
         "missing": [
           "U1.2"
@@ -175,6 +164,17 @@
         "delta_deg": 90.0,
         "kind": "rotation",
         "ref": "C1"
+      },
+      {
+        "extra": [
+          "U1.2",
+          "U2.8",
+          "U5.4",
+          "U6.2",
+          "U7.4"
+        ],
+        "kind": "short",
+        "net": "CC1"
       },
       {
         "expected": "",
