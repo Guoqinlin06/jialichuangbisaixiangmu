@@ -566,7 +566,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     pv = sub.add_parser("verify", help="制造包反向核验（案例C）")
     pv.add_argument("--gerber-zip", default=str(FIXTURE_GERBER))
-    pv.add_argument("--schematic", help="原理图网表 .enet 路径（真实基准，替代自比对）")
+    pv.add_argument("--schematic", default=str(FIXTURE_ENET),
+                    help="原理图网表 .enet 路径（默认仓库自带真实基准；替代自比对）")
     pv.add_argument("--output", default=str(DEFAULT_OUT / "verify_report.json"))
     pv.set_defaults(func=cmd_verify)
 
