@@ -1,0 +1,305 @@
+{
+  "cases": {
+    "B": {
+      "thermal_before": {
+        "ambient_c": 25.0,
+        "peak_temperature_c": 29.56,
+        "temperature_rise_c": 4.56,
+        "hotspot_grid": [
+          1,
+          1
+        ],
+        "heat_source_count": 2,
+        "bottlenecks": [
+          {
+            "track_id": "vcc_main",
+            "net": "VCC",
+            "width_mil": 5,
+            "current_a": 3.0,
+            "capacity_a": 0.1,
+            "is_bottleneck": true,
+            "ratio": 30.0
+          },
+          {
+            "track_id": "vcc_out1",
+            "net": "VCC",
+            "width_mil": 30,
+            "current_a": 3.0,
+            "capacity_a": 0.6,
+            "is_bottleneck": true,
+            "ratio": 5.0
+          }
+        ],
+        "bottleneck_count": 2,
+        "source_scale": 20.0,
+        "copper_area_mil2": 20000000.0,
+        "area_factor": 0.3,
+        "method": "Joule + 2D steady FDM (Jacobi) + IPC-2152 simplified; disclose vs thermocouple"
+      },
+      "thermal_after_optimize": {
+        "ambient_c": 25.0,
+        "peak_temperature_c": 28.74,
+        "temperature_rise_c": 3.74,
+        "hotspot_grid": [
+          1,
+          1
+        ],
+        "heat_source_count": 2,
+        "bottlenecks": [
+          {
+            "track_id": "vcc_main",
+            "net": "VCC",
+            "width_mil": 5,
+            "current_a": 3.0,
+            "capacity_a": 0.1,
+            "is_bottleneck": true,
+            "ratio": 30.0
+          },
+          {
+            "track_id": "vcc_out1",
+            "net": "VCC",
+            "width_mil": 30,
+            "current_a": 3.0,
+            "capacity_a": 0.6,
+            "is_bottleneck": true,
+            "ratio": 5.0
+          }
+        ],
+        "bottleneck_count": 2,
+        "source_scale": 20.0,
+        "copper_area_mil2": 24400000.0,
+        "area_factor": 0.2459,
+        "method": "Joule + 2D steady FDM (Jacobi) + IPC-2152 simplified; disclose vs thermocouple"
+      },
+      "thermal_improvement_c": 0.82,
+      "optimization": {
+        "before_pour_area_mil2": 20000000.0,
+        "after_pour_area_mil2": 24400000.0,
+        "area_increase_pct": 22.0,
+        "stitching_vias_added": 6,
+        "actions": [
+          "expand_copper",
+          "stitching_vias",
+          "decoupling_separately"
+        ]
+      },
+      "pdn_before": {
+        "z_target_ohm": 0.03,
+        "resonance_peaks": [],
+        "max_impedance_ohm": 87.9646,
+        "over_target_bands": [
+          [
+            1.0,
+            0.0617
+          ],
+          [
+            1.04,
+            0.0628
+          ],
+          [
+            1.08,
+            0.064
+          ],
+          [
+            1.12,
+            0.0653
+          ],
+          [
+            1.17,
+            0.0666
+          ],
+          [
+            1.21,
+            0.0681
+          ],
+          [
+            1.26,
+            0.0696
+          ],
+          [
+            1.31,
+            0.0712
+          ],
+          [
+            1.36,
+            0.073
+          ],
+          [
+            1.41,
+            0.0748
+          ]
+        ],
+        "over_target_count": 200,
+        "capacitor_count": 1,
+        "freq_range_mhz": [
+          1.0,
+          2000.0
+        ],
+        "method": "lumped RLC + log sweep (disclose vs commercial PI)"
+      },
+      "pdn_after": {
+        "z_target_ohm": 0.03,
+        "resonance_peaks": [
+          {
+            "freq_mhz": 154.75,
+            "impedance_ohm": 21.701
+          },
+          {
+            "freq_mhz": 6.5,
+            "impedance_ohm": 0.6985
+          }
+        ],
+        "max_impedance_ohm": 27.1075,
+        "over_target_bands": [
+          [
+            1.0,
+            0.0619
+          ],
+          [
+            1.04,
+            0.0631
+          ],
+          [
+            1.08,
+            0.0643
+          ],
+          [
+            1.12,
+            0.0657
+          ],
+          [
+            1.17,
+            0.0671
+          ],
+          [
+            1.21,
+            0.0687
+          ],
+          [
+            1.26,
+            0.0704
+          ],
+          [
+            1.31,
+            0.0722
+          ],
+          [
+            1.36,
+            0.0741
+          ],
+          [
+            1.41,
+            0.0761
+          ]
+        ],
+        "over_target_count": 200,
+        "capacitor_count": 3,
+        "freq_range_mhz": [
+          1.0,
+          2000.0
+        ],
+        "method": "lumped RLC + log sweep (disclose vs commercial PI)"
+      },
+      "si_before": {
+        "net": "FB",
+        "segment_count": 1,
+        "total_length_mm": 15.24,
+        "insertion_loss_db": {
+          "at_1ghz": -0.305,
+          "at_5ghz": -0.305,
+          "at_10ghz": -0.305
+        },
+        "s21_magnitude": [
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552
+        ],
+        "frequencies_ghz": [
+          0.1,
+          1.357,
+          2.614,
+          3.871,
+          5.129,
+          6.386,
+          7.643,
+          8.9
+        ],
+        "eye": {
+          "eye_height": 3.16254,
+          "eye_width_ui": 1.0,
+          "eye_width_ps": 100.0,
+          "sample_count": 252
+        },
+        "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
+      },
+      "si_after": {
+        "net": "FB",
+        "segment_count": 1,
+        "total_length_mm": 15.24,
+        "insertion_loss_db": {
+          "at_1ghz": -0.305,
+          "at_5ghz": -0.305,
+          "at_10ghz": -0.305
+        },
+        "s21_magnitude": [
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552
+        ],
+        "frequencies_ghz": [
+          0.1,
+          1.357,
+          2.614,
+          3.871,
+          5.129,
+          6.386,
+          7.643,
+          8.9
+        ],
+        "eye": {
+          "eye_height": 3.16254,
+          "eye_width_ui": 1.0,
+          "eye_width_ps": 100.0,
+          "sample_count": 252
+        },
+        "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
+      }
+    },
+    "D": {
+      "bga_fanout": {
+        "bga_ref": "U1",
+        "pitch_mm": 0.5,
+        "mode": "dogbone",
+        "track_count": 9,
+        "via_count": 9,
+        "drc_pass": true,
+        "violations": []
+      },
+      "eco": {
+        "affected_net": "NET0",
+        "removed_ids": [
+          "net0_t"
+        ],
+        "added_ids": [
+          "eco_NET0_0",
+          "eco_NET0_1"
+        ],
+        "locked_objects_intact": true,
+        "netlist_signature_before": "ac70e86aa86e62c45e20c1ed710224f3dfd6b7eeaf9c200ebedf8cb6bc885390",
+        "netlist_signature_after": "ac70e86aa86e62c45e20c1ed710224f3dfd6b7eeaf9c200ebedf8cb6bc885390"
+      },
+      "locked_objects_intact": true,
+      "netlist_equiv": true
+    }
+  }
+}

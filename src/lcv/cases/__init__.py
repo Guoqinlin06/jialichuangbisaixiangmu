@@ -1,1 +1,1 @@
-placeholder
+"""验证案例包：A（DDR 高速板）/ B（电源板）/ D（ECO 回滚）。"""

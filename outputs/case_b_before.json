@@ -1,0 +1,294 @@
+{
+  "components": [
+    {
+      "footprint": "QFN",
+      "layer": 1,
+      "pins": [],
+      "ref": "U1",
+      "rotation": 0.0,
+      "value": "Buck Converter",
+      "x": 500.0,
+      "y": 500.0
+    }
+  ],
+  "name": "caseB-Power",
+  "nets": [
+    {
+      "diff_pair": "",
+      "is_differential": false,
+      "members": [],
+      "name": "FB",
+      "net_class": "default"
+    },
+    {
+      "diff_pair": "",
+      "is_differential": false,
+      "members": [],
+      "name": "GND",
+      "net_class": "default"
+    },
+    {
+      "diff_pair": "",
+      "is_differential": false,
+      "members": [],
+      "name": "SW",
+      "net_class": "default"
+    },
+    {
+      "diff_pair": "",
+      "is_differential": false,
+      "members": [],
+      "name": "VCC",
+      "net_class": "default"
+    }
+  ],
+  "pours": [
+    {
+      "fill_method": "solid",
+      "id": "gnd_pour",
+      "layer": 4,
+      "locked": false,
+      "net": "GND",
+      "polygon": [
+        0.0,
+        0.0,
+        4000.0,
+        0.0,
+        4000.0,
+        2500.0,
+        0.0,
+        2500.0
+      ],
+      "priority": 0
+    },
+    {
+      "fill_method": "solid",
+      "id": "vcc_pour",
+      "layer": 2,
+      "locked": false,
+      "net": "VCC",
+      "polygon": [
+        0.0,
+        0.0,
+        4000.0,
+        0.0,
+        4000.0,
+        2500.0,
+        0.0,
+        2500.0
+      ],
+      "priority": 0
+    }
+  ],
+  "stackup": {
+    "board_thickness_mm": 1.6,
+    "layers": [
+      {
+        "copper_oz": 2.0,
+        "id": 1,
+        "kind": "signal",
+        "material": {
+          "er": 4.5,
+          "loss_tangent": 0.0,
+          "name": "FR4"
+        },
+        "name": "L1",
+        "thickness": 1.4
+      },
+      {
+        "copper_oz": 2.0,
+        "id": 2,
+        "kind": "plane",
+        "material": {
+          "er": 4.5,
+          "loss_tangent": 0.0,
+          "name": "FR4"
+        },
+        "name": "PWR",
+        "thickness": 1.4
+      },
+      {
+        "copper_oz": 1.0,
+        "id": 3,
+        "kind": "signal",
+        "material": {
+          "er": 4.5,
+          "loss_tangent": 0.0,
+          "name": "FR4"
+        },
+        "name": "L3",
+        "thickness": 1.4
+      },
+      {
+        "copper_oz": 1.0,
+        "id": 4,
+        "kind": "plane",
+        "material": {
+          "er": 4.5,
+          "loss_tangent": 0.0,
+          "name": "FR4"
+        },
+        "name": "GND",
+        "thickness": 1.4
+      }
+    ],
+    "reference_impedance_ohms": null
+  },
+  "tracks": [
+    {
+      "end": [
+        1400.0,
+        900.0
+      ],
+      "id": "fb_sense",
+      "layer": 1,
+      "locked": false,
+      "net": "FB",
+      "start": [
+        800.0,
+        900.0
+      ],
+      "width": 8.0
+    },
+    {
+      "end": [
+        2000.0,
+        500.0
+      ],
+      "id": "gnd_ret",
+      "layer": 1,
+      "locked": false,
+      "net": "GND",
+      "start": [
+        200.0,
+        500.0
+      ],
+      "width": 30.0
+    },
+    {
+      "end": [
+        1200.0,
+        700.0
+      ],
+      "id": "sw_node",
+      "layer": 1,
+      "locked": false,
+      "net": "SW",
+      "start": [
+        600.0,
+        700.0
+      ],
+      "width": 20.0
+    },
+    {
+      "end": [
+        3000.0,
+        300.0
+      ],
+      "id": "vcc_main",
+      "layer": 1,
+      "locked": false,
+      "net": "VCC",
+      "start": [
+        200.0,
+        300.0
+      ],
+      "width": 5.0
+    },
+    {
+      "end": [
+        3600.0,
+        300.0
+      ],
+      "id": "vcc_out1",
+      "layer": 1,
+      "locked": false,
+      "net": "VCC",
+      "start": [
+        3000.0,
+        300.0
+      ],
+      "width": 30.0
+    }
+  ],
+  "vias": [
+    {
+      "diameter": 24.0,
+      "drill": 12.0,
+      "id": "gnd_via_0",
+      "layers": [
+        1,
+        2
+      ],
+      "locked": false,
+      "net": "GND",
+      "x": 400.0,
+      "y": 500.0
+    },
+    {
+      "diameter": 24.0,
+      "drill": 12.0,
+      "id": "gnd_via_1",
+      "layers": [
+        1,
+        2
+      ],
+      "locked": false,
+      "net": "GND",
+      "x": 900.0,
+      "y": 500.0
+    },
+    {
+      "diameter": 24.0,
+      "drill": 12.0,
+      "id": "gnd_via_2",
+      "layers": [
+        1,
+        2
+      ],
+      "locked": false,
+      "net": "GND",
+      "x": 1400.0,
+      "y": 500.0
+    },
+    {
+      "diameter": 24.0,
+      "drill": 12.0,
+      "id": "gnd_via_3",
+      "layers": [
+        1,
+        2
+      ],
+      "locked": false,
+      "net": "GND",
+      "x": 1900.0,
+      "y": 500.0
+    },
+    {
+      "diameter": 24.0,
+      "drill": 12.0,
+      "id": "gnd_via_4",
+      "layers": [
+        1,
+        2
+      ],
+      "locked": false,
+      "net": "GND",
+      "x": 2400.0,
+      "y": 500.0
+    },
+    {
+      "diameter": 24.0,
+      "drill": 12.0,
+      "id": "gnd_via_5",
+      "layers": [
+        1,
+        2
+      ],
+      "locked": false,
+      "net": "GND",
+      "x": 2900.0,
+      "y": 500.0
+    }
+  ]
+}

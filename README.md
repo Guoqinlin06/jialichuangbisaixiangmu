@@ -16,7 +16,7 @@
 | CLI 能力探针（阶段 1） | ✅ 完成，走线/过孔/铜皮增删改实测全通过 |
 | 语义图底座 / 叠层阻抗 / 高速通道（核心，阶段 2） | ✅ 已实现，案例 A 端到端闭环通过 |
 | 事务护栏（快照/网表等价/DRC复验/回滚/3轮上限） | ✅ 已实现 + 11 项回归测试通过 |
-| SI-PI / 电热 EMI / BGA-ECO（进阶，阶段 3） | ⏳ 未开始 |
+| SI-PI / 电热 EMI / BGA-ECO（进阶，阶段 3） | ✅ 已实现，案例 B/D 进阶报告通过 |
 | 制造包反向核验（加分，阶段 4） | ⏳ 未开始 |
 | 三形态（CLI / Python SDK / MCP） | 🟡 CLI 已实现；SDK 待封装、MCP 待阶段 4 |
 
@@ -69,6 +69,7 @@ lcv fix ddr-skew|return-path --graph <case.json> --dry-run   # 护栏预演，�
 lcv fix ddr-skew --graph <case.json> --commit --output <fixed.json>
 lcv diff <before.json> <after.json>       # 前后量化对照
 lcv rollback --to <hash>                  # 回滚到快照
+lcv advanced                              # 进阶项一键报告（案例B电热/PD/SI + 案例D BGA/ECO）
 lcv mcp serve                             # 启动 MCP Server（阶段 4）
 ```
 
@@ -79,9 +80,9 @@ Python SDK 可直接 import：`from lcv.graph import SemanticGraph, build_from_f
 | 案例 | 档位 | 内容 | 状态 |
 |---|---|---|---|
 | A | 核心 | 6 层 DDR3 高速板，注入 skew/叠层/跨分割三类故障，端到端闭环 | ✅ 通过 |
-| B | 进阶 | 功率板（电源/电热） | ⏳ 阶段 3 |
+| B | 进阶 | 功率板（电源/电热/SI/PDN） | ✅ 通过（阶段3） |
 | C | 加分 | 制造包反向核验（故意注入错误，测拦截率） | ⏳ 阶段 4 |
-| D | 核心保障 | 异常与原子回滚 | 🟡 护栏已测试，端到端案例待阶段 3 |
+| D | 核心保障 | 异常与原子回滚 + BGA/ECO | ✅ 通过（阶段3） |
 
 ## 7. 分阶段执行计划
 

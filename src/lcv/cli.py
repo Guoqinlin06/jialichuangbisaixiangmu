@@ -26,6 +26,10 @@ from .solvers.ddr import (
 )
 from .solvers.impedance import solve_stackup_report
 from .solvers.returnpath import scan_return_path, inject_split_fault
+from .solvers.si import si_report
+from .solvers.pdn import pdn_report, Capacitor
+from .solvers.thermal import thermal_report, thermal_fixes
+from .solvers.eco import fanout_bga, eco_local_reroute
 
 DEFAULT_OUT = Path("outputs")
 
@@ -141,6 +145,67 @@ def cmd_fix(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_advanced(args: argparse.Namespace) -> int:
+    """进阶项报告：案例 B（SI/PDN/电热/版图优化）+ 案例 D（BGA/ECO）。"""
+    from .cases.case_b import build_case_b, capacitors_from_case, CURRENT_BY_NET
+
+    rep: dict[str, Any] = {"cases": {}}
+
+    # 案例 B：故障态 vs 优化态
+    b_before = build_case_b(faults=True)
+    b_after = build_case_b(faults=False)
+    caps_before = capacitors_from_case(b_before)
+    caps_after = capacitors_from_case(b_after)
+
+    th_before = thermal_report(b_before, current_by_net=CURRENT_BY_NET)
+    th_fix = thermal_fixes(b_before, target_net="VCC")
+    th_after = thermal_report(th_fix["graph"], current_by_net=CURRENT_BY_NET)
+    pdn_before = pdn_report(caps_before)
+    pdn_after = pdn_report(caps_after)
+    si_before = si_report(b_before, "FB")
+    si_after = si_report(b_after, "FB")
+
+    rep["cases"]["B"] = {
+        "thermal_before": th_before,
+        "thermal_after_optimize": th_after,
+        "thermal_improvement_c": round(th_before["temperature_rise_c"] - th_after["temperature_rise_c"], 2),
+        "optimization": {k: v for k, v in th_fix.items() if k != "graph"},
+        "pdn_before": pdn_before,
+        "pdn_after": pdn_after,
+        "si_before": si_before,
+        "si_after": si_after,
+    }
+
+    # 案例 D：BGA 扇出 + ECO 局部重布线（锁定哈希不变）
+    from .graph.model import Component, Net, Track, Via, Pin
+    st = b_before.stackup
+    d = SemanticGraph("caseD-ECO", st)
+    d.nets = [Net("NET0"), Net("NET1"), Net("LOCKED")]
+    d.components = [Component("U1", "BGA", "FPGA", 1000, 1000)]
+    d.tracks = [Track("locked_t", "LOCKED", 1, 0, 0, 500, 0, 10),
+                Track("net0_t", "NET0", 1, 100, 100, 300, 100, 10)]
+    d.vias = [Via("locked_v", "LOCKED", 200, 200, 24, 12)]
+    fo = fanout_bga(d, "U1", pitch_mm=0.5, mode="dogbone")
+    eco = eco_local_reroute(d, "NET0", locked_ids={"locked_t", "locked_v"},
+                            new_path=[(100, 100), (400, 100), (400, 300)])
+    rep["cases"]["D"] = {
+        "bga_fanout": fo.to_dict(),
+        "eco": {k: v for k, v in eco.items() if k != "graph"},
+        "locked_objects_intact": eco["locked_objects_intact"],
+        "netlist_equiv": eco["netlist_signature_before"] == eco["netlist_signature_after"],
+    }
+
+    _dump(Path(args.output or (DEFAULT_OUT / "advanced_report.json")), rep)
+    b = rep["cases"]["B"]
+    print(f"[B] 温升 {b['thermal_before']['temperature_rise_c']}C -> "
+          f"{b['thermal_after_optimize']['temperature_rise_c']}C "
+          f"(改善 {b['thermal_improvement_c']}C), "
+          f"PDN 谐振峰 {len(b['pdn_before']['resonance_peaks'])} -> {len(b['pdn_after']['resonance_peaks'])}")
+    print(f"[D] BGA 扇出 DRC={rep['cases']['D']['bga_fanout']['drc_pass']}, "
+          f"ECO 锁定不变={rep['cases']['D']['locked_objects_intact']}")
+    return 0
+
+
 def cmd_diff(args: argparse.Namespace) -> int:
     a, b = json.loads(Path(args.before).read_text()), json.loads(Path(args.after).read_text())
     diff: dict[str, Any] = {}
@@ -202,6 +267,10 @@ def build_parser() -> argparse.ArgumentParser:
     pr = sub.add_parser("rollback", help="回滚到快照")
     pr.add_argument("--to", required=True)
     pr.set_defaults(func=cmd_rollback)
+
+    pa = sub.add_parser("advanced", help="进阶项报告（案例B电热力SI/PD + 案例D BGA/ECO）")
+    pa.add_argument("--output", default=str(DEFAULT_OUT / "advanced_report.json"))
+    pa.set_defaults(func=cmd_advanced)
     return p
 
 
