@@ -89,8 +89,16 @@ def graph_from_json(raw: dict[str, Any]) -> SemanticGraph:
     )
 
     # 网络
-    nets = [Net(name=str(n["name"]), net_class=str(n.get("net_class", "default")))
-            for n in raw.get("nets") or []]
+    nets = []
+    for n in raw.get("nets") or []:
+        # 差分对/成员字段必须往返保留（阶段5第4轮发现丢失）
+        nets.append(Net(
+            name=str(n["name"]),
+            net_class=str(n.get("net_class", "default")),
+            is_differential=bool(n.get("is_differential", False)),
+            diff_pair=str(n.get("diff_pair") or ""),
+            members=list(n.get("members") or []),
+        ))
 
     # 器件与引脚
     components = []
