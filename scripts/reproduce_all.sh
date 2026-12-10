@@ -44,7 +44,7 @@ python src/lcv/cases/case_b.py
 python -m lcv.cli advanced --output outputs/advanced_report.json
 
 echo "========== 案例 C：制造包核验 =========="
-SCH="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/网表.enet"
+SCH="$(cd "$(dirname "$0")/.." && pwd)/fixtures/manufacturing/网表.enet"
 if [ -f "$SCH" ]; then
   python -m lcv.cli offline --schematic "$SCH" --report outputs/offline_metrics.json
   python -m lcv.cli verify --schematic "$SCH" --output outputs/verify_report.json

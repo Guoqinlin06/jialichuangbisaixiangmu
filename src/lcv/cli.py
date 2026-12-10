@@ -32,6 +32,10 @@ from .solvers.thermal import thermal_report, thermal_fixes
 from .solvers.eco import fanout_bga, eco_local_reroute
 
 DEFAULT_OUT = Path("outputs")
+# 仓库内自带的真实制造样本（clone 后无需外部路径即可复现，阶段5验收）
+FIXTURE_MFG = Path(__file__).resolve().parents[2] / "fixtures" / "manufacturing"
+FIXTURE_GERBER = FIXTURE_MFG / "Gerber.zip"
+FIXTURE_ENET = FIXTURE_MFG / "网表.enet"
 
 
 def _dump(path: Path, obj: Any) -> None:
@@ -560,7 +564,7 @@ def build_parser() -> argparse.ArgumentParser:
     ps.set_defaults(func=lambda a: _serve_mcp())
 
     pv = sub.add_parser("verify", help="制造包反向核验（案例C）")
-    pv.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")
+    pv.add_argument("--gerber-zip", default=str(FIXTURE_GERBER))
     pv.add_argument("--schematic", help="原理图网表 .enet 路径（真实基准，替代自比对）")
     pv.add_argument("--output", default=str(DEFAULT_OUT / "verify_report.json"))
     pv.set_defaults(func=cmd_verify)
@@ -581,8 +585,8 @@ def build_parser() -> argparse.ArgumentParser:
     pj.set_defaults(func=cmd_eprj3)
 
     po = sub.add_parser("offline", help="离线通道构图（制造包 → 语义图 + 5项指标）")
-    po.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")
-    po.add_argument("--schematic", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/网表.enet")
+    po.add_argument("--gerber-zip", default=str(FIXTURE_GERBER))
+    po.add_argument("--schematic", default=str(FIXTURE_ENET))
     po.add_argument("--report", default=str(DEFAULT_OUT / "offline_metrics.json"))
     po.add_argument("--save-graph")
     po.set_defaults(func=cmd_offline)
