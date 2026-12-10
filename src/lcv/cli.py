@@ -124,6 +124,47 @@ def _ops_for(kind: str, g: SemanticGraph, threshold: float) -> list[FixOp]:
 def cmd_fix(args: argparse.Namespace) -> int:
     g = _load(args.graph)
     locked = set(args.lock.split(",")) if args.lock else set()
+    # 多轮迭代修复（立项护栏：3轮上限 + 原子回滚）
+    if getattr(args, "iterative", False):
+        from .iterative import iterative_fix
+        from .drc import make_drc_backend
+        from .solvers.ddr import extract_byte_lanes, check_skew, fix_skew
+        if args.kind != "ddr-skew":
+            print("[iterative] only ddr-skew supported currently")
+            return 1
+
+        def detector(graph):
+            total = 0
+            for lane in extract_byte_lanes(graph):
+                total += len(check_skew(graph, lane, threshold_ps=args.threshold).violations)
+            return total
+
+        def fixer(graph):
+            ops = []
+            for lane in extract_byte_lanes(graph):
+                res = check_skew(graph, lane, threshold_ps=args.threshold)
+                if not res.violations:
+                    continue
+                fixed = fix_skew(graph, lane, res)
+                def apply(x, _f=fixed):
+                    x.tracks = _f.tracks
+                    x.meta = _f.meta
+                ops.append(FixOp(f"iterative:{lane.name}", apply))
+            return ops
+
+        def tx_factory(graph):
+            return Transaction(graph, locked_ids=locked,
+                               drc_check=make_drc_backend(getattr(args, "drc", "geometry")))
+
+        rep = iterative_fix(g, detector, fixer, max_rounds=args.round,
+                            tx_factory=tx_factory, locked_ids=locked)
+        _dump(Path(args.report or (DEFAULT_OUT / "iterative_report.json")), rep.to_dict())
+        print(f"[iterative] ok={rep.ok} converged={rep.converged} rounds={len(rep.rounds)} "
+              f"rollback={rep.rollback_performed} reason={rep.reason}")
+        if rep.ok and args.commit:
+            canonical = json.loads(rep.final_graph.to_json())
+            _dump(Path(args.output or (DEFAULT_OUT / "iterative_fixed.json")), canonical)
+        return 0 if rep.ok else 1
     ops = _ops_for(args.kind, g, args.threshold)
     if not ops:
         print(f"no fix needed for {args.kind}")
@@ -383,6 +424,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="DRC 护栏后端：geometry=离线几何近似（默认，CI友好）；eda=真实EDA检查")
     pf.add_argument("--eda-session", help="EDA 会话 id（--drc eda 时用于写后复验）")
     pf.add_argument("--erc-netlist", help="原理图网表 .enet（启用 ERC 复验护栏）")
+    pf.add_argument("--iterative", action="store_true",
+                    help="多轮迭代修复：检测→修复→复验循环，--round 轮次上限，失败原子回滚")
     pf.set_defaults(func=cmd_fix)
 
     pw = sub.add_parser("write-back", help="把修复后的图写回 EDA 工程（闭环写回）")

@@ -20,7 +20,8 @@
     "loop_area_mm2": 145.6672,
     "field_v_per_m": 0.00103586,
     "field_dbuv_m": 60.31,
-    "over_limit": true
+    "over_limit": true,
+    "source": "return_path_split"
   },
   "radiators": [
     {
@@ -35,7 +36,8 @@
       "loop_area_mm2": 145.6672,
       "field_v_per_m": 0.00103586,
       "field_dbuv_m": 60.31,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ7",
@@ -49,7 +51,8 @@
       "loop_area_mm2": 126.6608,
       "field_v_per_m": 0.0009007,
       "field_dbuv_m": 59.09,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ6",
@@ -63,7 +66,8 @@
       "loop_area_mm2": 111.684,
       "field_v_per_m": 0.0007942,
       "field_dbuv_m": 58.0,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ5",
@@ -77,7 +81,8 @@
       "loop_area_mm2": 97.7572,
       "field_v_per_m": 0.00069516,
       "field_dbuv_m": 56.84,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ4",
@@ -91,7 +96,8 @@
       "loop_area_mm2": 82.8199,
       "field_v_per_m": 0.00058894,
       "field_dbuv_m": 55.4,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ3",
@@ -105,7 +111,8 @@
       "loop_area_mm2": 68.0003,
       "field_v_per_m": 0.00048356,
       "field_dbuv_m": 53.69,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ2",
@@ -119,7 +126,8 @@
       "loop_area_mm2": 53.7665,
       "field_v_per_m": 0.00038234,
       "field_dbuv_m": 51.65,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "ADDR0",
@@ -133,7 +141,8 @@
       "loop_area_mm2": 48.4814,
       "field_v_per_m": 0.00034476,
       "field_dbuv_m": 50.75,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQ1",
@@ -147,7 +156,8 @@
       "loop_area_mm2": 38.9815,
       "field_v_per_m": 0.0002772,
       "field_dbuv_m": 48.86,
-      "over_limit": true
+      "over_limit": true,
+      "source": "return_path_split"
     },
     {
       "net": "DQS0",
@@ -161,7 +171,8 @@
       "loop_area_mm2": 3.0242,
       "field_v_per_m": 2.151e-05,
       "field_dbuv_m": 26.65,
-      "over_limit": false
+      "over_limit": false,
+      "source": "return_path_split"
     }
   ],
   "over_limit_count": 9,
