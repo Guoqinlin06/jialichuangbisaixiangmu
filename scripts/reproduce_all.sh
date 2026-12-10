@@ -63,7 +63,7 @@ mods = [__import__(n) for n in (
     "test_si_impairments", "test_eco_flow", "test_stencil", "test_impedance_plan",
     "test_dual_channel_live", "test_determinism", "test_cli_errors", "test_roundtrip",
     "test_units", "test_gate_boundary", "test_thermal_idempotent",
-    "test_serpentine_legal", "test_report_schema", "test_pdn_grid",
+    "test_serpentine_legal", "test_report_schema", "test_pdn_grid", "test_eprj3",
 )]
 t = p = f = 0
 for mod in mods:

@@ -345,6 +345,23 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eprj3(args: argparse.Namespace) -> int:
+    """解析 .eprj3 离线工程文件，输出版本探测与 5 项构图指标。"""
+    from .graph.eprj3 import load_eprj3_dir
+    rep = load_eprj3_dir(args.path)
+    if rep.get("graph") is not None:
+        rep["metrics"] = rep["graph"].metrics()
+        rep.pop("graph") if not args.save_graph else None
+        if args.save_graph:
+            Path(args.save_graph).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.save_graph).write_text(rep["graph"].to_json(indent=2), encoding="utf-8")
+            rep["saved_graph"] = args.save_graph
+            rep.pop("graph")
+    _dump(Path(args.report), rep)
+    print(f"[eprj3] files={rep.get('file_count', 0)} metrics={rep.get('metrics', {})}")
+    return 0 if "error" not in rep else 1
+
+
 def cmd_dual_check(args: argparse.Namespace) -> int:
     """真实 EDA 双通道交叉校验：两条独立 API 路径实测指标一致性。"""
     from .dual_channel_live import live_cross_check_from_files
@@ -556,6 +573,12 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--min-width", type=float, default=4.0, help="制造最小线宽 mil")
     pp.add_argument("--report", default=str(DEFAULT_OUT / "impedance_plan.json"))
     pp.set_defaults(func=cmd_plan)
+
+    pj = sub.add_parser("eprj3", help="离线.eprj3工程解析（行式记录流 → 语义图 + 版本探测）")
+    pj.add_argument("--path", required=True, help=".eprj3文件夹或其内部.epcb2/.esch2文档")
+    pj.add_argument("--report", default=str(DEFAULT_OUT / "eprj3_report.json"))
+    pj.add_argument("--save-graph")
+    pj.set_defaults(func=cmd_eprj3)
 
     po = sub.add_parser("offline", help="离线通道构图（制造包 → 语义图 + 5项指标）")
     po.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")

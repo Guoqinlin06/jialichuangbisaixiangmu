@@ -1,0 +1,7 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","uuid":"a1b2c3d4e5f60718","client":"lcv-fixture","updateTime":1733884800,"version":"1.0.0"}
+{"type":"META","id":"META"}||{"board":"0000000000000000","parent":"","title":"LCV Fixture PCB","source":"lcv-fixture","zIndex":null}
+{"type":"GROUP","id":"g1"}||{"groupName":"default"}
+{"type":"LINE","id":"trk_001"}||{"partitionId":null,"groupId":"g1","layerId":1,"locked":false,"zIndex":null,"netName":"VCC","startX":0,"startY":0,"endX":1000,"endY":0,"width":8}
+{"type":"LINE","id":"trk_002"}||{"partitionId":null,"groupId":"g1","layerId":1,"locked":false,"zIndex":null,"netName":"VCC","startX":1000,"startY":0,"endX":1000,"endY":500,"width":8}
+{"type":"LINE","id":"trk_003"}||{"partitionId":null,"groupId":"g1","layerId":2,"locked":false,"zIndex":null,"netName":"GND","startX":0,"startY":200,"endX":800,"endY":200,"width":10}
+{"type":"VIA","id":"via_001"}||{"groupId":"g1","locked":false,"partitionId":null,"zIndex":null,"netName":"VCC","ruleName":"via_default","centerX":1000,"centerY":0,"holeDiameter":12,"viaDiameter":24,"viaType":"THROUGH","topSolderExpansion":null,"bottomSolderExpansion":null,"unusedInnerLayers":[]}
