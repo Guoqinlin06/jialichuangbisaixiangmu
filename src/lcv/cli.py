@@ -219,6 +219,9 @@ def cmd_advanced(args: argparse.Namespace) -> int:
     pdn_after = pdn_report(caps_after)
     si_before = si_report(b_before, "FB")
     si_after = si_report(b_after, "FB")
+    # SI 眼图对照：理想 vs 含噪声+串扰（验收4.1精度提升）
+    si_impair = si_report(b_before, "FB", noise_v=0.03, coupling=0.08,
+                          include_crosstalk=True)
 
     rep["cases"]["B"] = {
         "thermal_before": th_before,
@@ -229,6 +232,7 @@ def cmd_advanced(args: argparse.Namespace) -> int:
         "pdn_after": pdn_after,
         "si_before": si_before,
         "si_after": si_after,
+        "si_with_impairments": si_impair,
         "emi": emi_report(b_before, freq_hz=5.0e5, current_a=3.0),
     }
 

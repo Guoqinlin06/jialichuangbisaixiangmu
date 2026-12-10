@@ -55,7 +55,10 @@ class LcvProject:
             rep = emi_report(self.graph, freq_hz=kwargs.get("freq_hz", 8.0e8),
                              current_a=kwargs.get("current_a", 0.05))
         elif kind == "si":
-            rep = si_report(self.graph, kwargs.get("net", "DQ0"))
+            rep = si_report(self.graph, kwargs.get("net", "DQ0"),
+                            noise_v=kwargs.get("noise_v", 0.0),
+                            coupling=kwargs.get("coupling", 0.0),
+                            include_crosstalk=kwargs.get("include_crosstalk", False))
         elif kind == "pdn":
             caps = kwargs.get("caps") or self.graph.meta.get("caps", [])
             rep = pdn_report(caps)

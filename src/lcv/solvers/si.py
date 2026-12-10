@@ -96,8 +96,21 @@ def prbs7(length: int, seed: int = 0x41) -> list[int]:
 
 
 def eye_diagram(h: list[float], bits: list[int], samples_per_bit: int = 8,
-                ui_ps: float = 100.0) -> dict[str, Any]:
-    """统计眼图：卷积脉冲响应后按 UI 折叠，估计眼高/眼宽。"""
+                ui_ps: float = 100.0, *, noise_v: float = 0.0,
+                crosstalk: tuple[list[float], list[int]] | None = None,
+                coupling: float = 0.0, seed: int = 42) -> dict[str, Any]:
+    """统计眼图：卷积脉冲响应后按 UI 折叠，估计眼高/眼宽。
+
+    noise_v: 接收端高斯噪声幅度（确定性 seed，可复现）
+    crosstalk: 邻近网络的 (脉冲响应, PRBS bits)，按 coupling 系数容性耦合叠加
+    """
+    import random
+
+    def _gauss(rng):
+        # Box-Muller，标准正态
+        u1 = max(rng.random(), 1e-12)
+        u2 = max(rng.random(), 1e-12)
+        return math.sqrt(-2 * math.log(u1)) * math.cos(TWO_PI * u2)
     # 上采样 + 卷积
     tx = []
     for b in bits:
@@ -109,6 +122,24 @@ def eye_diagram(h: list[float], bits: list[int], samples_per_bit: int = 8,
         for k, hh in enumerate(h):
             if i + k < len(y):
                 y[i + k] += v * hh
+    # 注入接收端噪声（确定性 seed，保证报告可复现）
+    rng = random.Random(seed)
+    if noise_v > 0:
+        y = [v + noise_v * _gauss(rng) for v in y]
+    # 注入邻近网络串扰：容性耦合近似 = 串扰网络响应 × 耦合系数（反相）
+    if crosstalk is not None and coupling > 0:
+        hx, bx = crosstalk
+        tx_x = []
+        for b in bx:
+            tx_x.extend([1.0 if b else -1.0] * samples_per_bit)
+        yx = [0.0] * len(tx_x)
+        for i, v in enumerate(tx_x):
+            for k, hh in enumerate(hx):
+                if i + k < len(yx):
+                    yx[i + k] += v * hh
+        # 对齐长度后叠加（反相耦合）
+        for i in range(min(len(y), len(yx))):
+            y[i] -= coupling * yx[i]
     # 折叠眼图（去掉前若干个 UI 的瞬态）
     skip = min(4 * samples_per_bit, len(y) // 4)
     t = y[skip:]
@@ -117,12 +148,25 @@ def eye_diagram(h: list[float], bits: list[int], samples_per_bit: int = 8,
              for i in range(n_ui) if len(t[i * samples_per_bit:(i + 1) * samples_per_bit]) == samples_per_bit]
     if not folds:
         return {"eye_height": 0.0, "eye_width_ui": 0.0, "sample_count": 0}
-    # 每采样点取 min/max → 各时刻开口，眼高取最大开口
-    lo = [min(f[j] for f in folds) for j in range(samples_per_bit)]
-    hi = [max(f[j] for f in folds) for j in range(samples_per_bit)]
+    # 每采样点取分位数(5%/95%)而非绝对 min/max：抗离群噪声，避免噪声"撑大"眼高
+    def q(vals, frac):
+        s = sorted(vals)
+        k = min(len(s) - 1, max(0, int(frac * (len(s) - 1))))
+        return s[k]
+    lo = [q([f[j] for f in folds], 0.05) for j in range(samples_per_bit)]
+    hi = [q([f[j] for f in folds], 0.95) for j in range(samples_per_bit)]
     openings = [hi[j] - lo[j] for j in range(samples_per_bit)]
-    eye_height = max(openings)
-    # 眼宽：开口 ≥ 眼高 50% 的采样点占比（开口闭合处即抖动交叉点）
+    # 眼高 = 眼图中央"逻辑1的最低分位 - 逻辑0的最高分位"。
+    # 噪声会让 1 的下沿降低、0 的上沿升高 → 分离度下降（符合物理直觉）。
+    center = samples_per_bit // 2
+    samples_at_center = sorted(f[center] for f in folds)
+    n = len(samples_at_center)
+    low_group = samples_at_center[:max(1, n // 2)]     # 逻辑 0
+    high_group = samples_at_center[max(1, n // 2):]    # 逻辑 1
+    l0_high = q(low_group, 0.95)
+    l1_low = q(high_group, 0.05)
+    eye_height = max(l1_low - l0_high, 0.0)
+    # 眼宽：开口 ≥ 眼高 50% 的连续采样点占比
     threshold = eye_height * 0.5 if eye_height > 0 else 0
     open_points = sum(1 for o in openings if o >= threshold)
     eye_width_ui = open_points / samples_per_bit if samples_per_bit else 0.0
@@ -131,6 +175,9 @@ def eye_diagram(h: list[float], bits: list[int], samples_per_bit: int = 8,
         "eye_width_ui": round(eye_width_ui, 4),
         "eye_width_ps": round(eye_width_ui * ui_ps, 3),
         "sample_count": n_ui,
+        "noise_v": round(noise_v, 5),
+        "coupling": round(coupling, 5),
+        "seeded": True,
     }
 
 
@@ -150,7 +197,8 @@ def build_segments_from_graph(graph: SemanticGraph, net: str, *,
 
 
 def si_report(graph: SemanticGraph, net: str, *, before: bool = True,
-              z0: float = 50.0) -> dict[str, Any]:
+              z0: float = 50.0, noise_v: float = 0.0,
+              coupling: float = 0.0, include_crosstalk: bool = False) -> dict[str, Any]:
     """SI 报告：S21 插损 + 眼图（优化前后由调用方分别构造图）。"""
     segs = build_segments_from_graph(graph, net, z0=z0)
     if not segs:
@@ -158,7 +206,21 @@ def si_report(graph: SemanticGraph, net: str, *, before: bool = True,
     freqs, s21 = sweep_s21(segs)
     insert_loss = [20 * math.log10(abs(s)) if abs(s) > 0 else -200 for s in s21]
     h = idft(s21)
-    eye = eye_diagram(h, prbs7(256))
+    # 串扰源：取长度最接近的另一网络作为容性耦合近似（同层、相邻走线）
+    crosstalk = None
+    xt_net = None
+    if include_crosstalk and coupling > 0:
+        others = [n for n in graph.net_names() if n != net]
+        if others:
+            xt_net = min(others, key=lambda n: abs(
+                sum(t.length() for t in graph.tracks_of_net(n)) -
+                sum(t.length() for t in graph.tracks_of_net(net))))
+            xt_segs = build_segments_from_graph(graph, xt_net, z0=z0)
+            if xt_segs:
+                xt_freqs, xt_s21 = sweep_s21(xt_segs)
+                crosstalk = (idft(xt_s21), prbs7(256))
+    eye = eye_diagram(h, prbs7(256), noise_v=noise_v,
+                      crosstalk=crosstalk, coupling=coupling)
     return {
         "net": net,
         "segment_count": len(segs),
@@ -171,5 +233,11 @@ def si_report(graph: SemanticGraph, net: str, *, before: bool = True,
         "s21_magnitude": [round(abs(s), 5) for s in s21[::8]],
         "frequencies_ghz": [round(f, 3) for f in freqs[::8]],
         "eye": eye,
+        "crosstalk_source_net": xt_net,
+        "noise_coupling_assumptions": {
+            "noise_v": noise_v, "coupling": coupling,
+            "model": "deterministic gaussian noise + inverted capacitive coupling from nearest-length neighbor",
+            "caveat": "trend only; no full-wave coupling extraction, disclose vs commercial SI tool",
+        },
         "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)",
     }
