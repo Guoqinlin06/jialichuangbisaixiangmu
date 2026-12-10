@@ -113,11 +113,14 @@ Python SDK 可直接 import：`from lcv.graph import SemanticGraph, build_from_f
 
 ## 8. 安装与运行
 
-环境：Python ≥ 3.10。核心功能纯标准库即可运行。
+环境：Python ≥ 3.10。核心功能纯标准库即可运行（已实测：屏蔽 numpy/scipy/shapely/rtree 后全功能可用）。
 
 ```bash
-# 安装（可选依赖：numpy/scipy/rtree 用于 fd2d 精度校验与 R-tree 加速；缺席时自动降级）
-pip install -e .
+# 安装：dependencies 为空，离线环境也能装；第三方加速库为可选 extra
+pip install -e .                    # 纯标准库，无外部依赖
+pip install -e '.[accel]'           # 可选：numpy/scipy/shapely/rtree 加速与精度校验
+
+# 两种方式等价：装好后可用 `lcv ...`；未安装时可在仓库内用 `python -m lcv.cli ...`
 
 # 一键复现全部 4 个案例 + 143 项测试（仓库自带真实制造样本，无需外部路径）
 bash scripts/reproduce_all.sh

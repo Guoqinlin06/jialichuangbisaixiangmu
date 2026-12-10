@@ -4,18 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lcv"
-version = "0.2.0"
-description = "嘉立创EDA 版图验证与修复工具链 · 升级版（AI 创作比赛工具生态赛道）"
+version = "1.0.0"
+description = "嘉立创EDA 版图验证与修复工具链 · v1.0（AI 创作比赛工具生态赛道）"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
+# 核心功能纯标准库实现（已实测：屏蔽 numpy/scipy/shapely/rtree 仍全功能运行）。
+# 第三方库仅用于可选加速/精度校验，放入 optional-dependencies，保证离线环境可 pip install。
+dependencies = []
+
+[project.optional-dependencies]
+accel = [
   "numpy>=1.24",
   "scipy>=1.10",
   "shapely>=2.0",
   "rtree>=1.2",
 ]
-
-[project.optional-dependencies]
 dev = ["pytest>=7.4"]
 
 [project.scripts]
