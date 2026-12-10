@@ -18,30 +18,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: 纯标准库回归（无第三方依赖）
-        run: |
-          PYTHONPATH=src python -c "
-import sys
-sys.path.insert(0,'tests')
-import test_core as c, test_advanced as a, test_manufacturing as m
-import test_drc as d, test_upgrade as u, test_offline as o
-import test_emi as em, test_erc as er, test_iterative as it
-import test_flight as fl, test_si_impairments as si, test_eco_flow as ef
-import test_stencil as st, test_impedance_plan as ip
-import test_dual_channel_live as dl
-import test_determinism as det, test_cli_errors as ce, test_roundtrip as rt
-import test_units as un, test_gate_boundary as gb, test_thermal_idempotent as ti
-import test_serpentine_legal as sl, test_report_schema as rs
-import test_pdn_grid as pg, test_eprj3 as ej
-total=passed=failed=0
-for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef,st,ip,dl,det,ce,rt,un,gb,ti,sl,rs,pg,ej):
-    for name in sorted(x for x in dir(mod) if x.startswith('test_')):
-        total+=1
-        try: getattr(mod,name)(); passed+=1
-        except Exception as e:
-            print('FAIL', mod.__name__, name, repr(e)); failed+=1
-print('TOTAL', total, 'passed', passed, 'failed', failed)
-sys.exit(1 if failed else 0)
-"
+        run: PYTHONPATH=src python scripts/ci_run_tests.py
       - name: 案例 A 端到端闭环复现
         run: |
           PYTHONPATH=src python src/lcv/cases/case_a.py
@@ -49,11 +26,4 @@ sys.exit(1 if failed else 0)
           PYTHONPATH=src python -m lcv.cli check ddr-skew --graph outputs/case_a_before.json --report outputs/ci_before.json
           PYTHONPATH=src python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --commit --output outputs/ci_fixed.json
           PYTHONPATH=src python -m lcv.cli check ddr-skew --graph outputs/ci_fixed.json --report outputs/ci_after.json
-          PYTHONPATH=src python -c "
-import json
-b=json.load(open('outputs/ci_before.json',encoding='utf-8'))
-a=json.load(open('outputs/ci_after.json',encoding='utf-8'))
-assert a['summary']['total_violations']==0, 'skew fix must close violations'
-assert a['summary']['worst_margin_ps']>b['summary']['worst_margin_ps'], 'margin must improve'
-print('CI CLOSURE OK: violations',b['summary']['total_violations'],'->',a['summary']['total_violations'])
-"
+          PYTHONPATH=src python scripts/ci_verify_closure.py
