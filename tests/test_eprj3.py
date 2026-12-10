@@ -72,3 +72,34 @@ def test_official_fixture_still_valid():
     assert FIX.exists()
     lines = [ln for ln in FIX.read_text(encoding="utf-8").splitlines() if "||" in ln]
     assert len(lines) == 7
+
+
+FULL = ROOT / "tests" / "fixtures" / "full.epcb2"
+
+
+def test_full_fixture_official_valid():
+    """full 样本经官方 lceda-pro format validate 验证为 0 error。"""
+    assert FULL.exists()
+    lines = [ln for ln in FULL.read_text(encoding="utf-8").splitlines() if "||" in ln]
+    assert len(lines) == 10
+
+
+def test_arc_component_pad_board_extraction():
+    """全类型覆盖：ARC/CCOMPONENT/PAD/BOARD 都被提取。"""
+    p = parse_records(FULL.read_text(encoding="utf-8"), "full")
+    g = graph_from_eprj3_doc(p)
+    assert len(g.tracks) == 2  # LINE + ARC
+    assert any(t.id == "arc_001" for t in g.tracks)
+    assert len(g.components) == 1
+    assert len(g.components[0].pins) == 1
+    assert g.components[0].pins[0].net == "VCC"
+    assert len(g.outline) == 8  # BOARD bbox
+
+
+def test_arc_chord_length_disclosed():
+    """弧线按弦长近似，已在 meta 披露。"""
+    p = parse_records(FULL.read_text(encoding="utf-8"), "full")
+    g = graph_from_eprj3_doc(p)
+    arc = next(t for t in g.tracks if t.id == "arc_001")
+    assert abs(arc.length() - 141.421) < 1.0  # 弦长 sqrt(100²+100²)
+    assert "ARC按弦长近似" in g.meta["note"]

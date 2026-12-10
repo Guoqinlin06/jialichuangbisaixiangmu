@@ -20,12 +20,14 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from .model import (  # noqa: E402
     SemanticGraph, Stackup, Layer, Material, Net, Track, Via, Pour,
+    Component, Pin,
 )
 
 KNOWN_TYPES = {"DOCHEAD", "META", "GROUP", "LINE", "ARC", "VIA", "POUR",
@@ -129,6 +131,17 @@ def graph_from_eprj3_doc(parsed: dict[str, Any], *, name: str = "eprj3",
                 drill=float(p.get("holeDiameter", 12) or 12),
                 locked=bool(p.get("locked", False)),
             ))
+        elif rec.type == "ARC" and all(k in p for k in
+                                       ("startX", "startY", "endX", "endY", "angle")):
+            # 弧线按起终点弦长近似（披露：真实弧长 = R·θ，需半径，本近似偏保守）
+            g.tracks.append(Track(
+                id=rec.id or f"arc_{rec.line_no}", net=net,
+                layer=int(p.get("layerId", 1) or 1),
+                x1=float(p["startX"]), y1=float(p["startY"]),
+                x2=float(p["endX"]), y2=float(p["endY"]),
+                width=float(p.get("width", 6) or 6),
+                locked=bool(p.get("locked", False)),
+            ))
         elif rec.type == "POUR" and isinstance(p.get("path"), dict):
             poly = p["path"].get("path") or []
             if isinstance(poly, list) and len(poly) >= 6:
@@ -139,12 +152,60 @@ def graph_from_eprj3_doc(parsed: dict[str, Any], *, name: str = "eprj3",
                     priority=int(p.get("order", 0) or 0),
                     locked=bool(p.get("locked", False)),
                 ))
+        elif rec.type == "BOARD" and isinstance(p.get("path"), dict):
+            poly = p["path"].get("path") or []
+            if isinstance(poly, list) and len(poly) >= 6:
+                # 板框取轴对齐 bbox（披露：复杂板框用 bbox 近似）
+                xs, ys = poly[0::2], poly[1::2]
+                g.outline = [min(xs), min(ys), max(xs), min(ys),
+                             max(xs), max(ys), min(xs), max(ys)]
+    # 器件与焊盘：COMPONENT 给位置，PAD 给引脚；按 groupId 关联(PAD_NET 权威映射未解析)
+    comps: dict[str, Component] = {}
+    for rec in doc.records:
+        p = rec.payload
+        if rec.type == "COMPONENT" and "x" in p:
+            attrs = p.get("attrs") or {}
+            device = attrs.get("DeviceName", "") if isinstance(attrs, dict) else ""
+            if isinstance(device, str) and device.startswith("{"):
+                try:
+                    device = json.loads(device).get("uuid", device)
+                except json.JSONDecodeError:
+                    pass
+            ref = rec.id or f"cmp_{rec.line_no}"
+            comps[ref] = Component(ref=ref, footprint=str(device),
+                                   x=float(p["x"]), y=float(p["y"]),
+                                   rotation=float(p.get("angle", 0) or 0))
+    pads: list[dict[str, Any]] = []
+    for rec in doc.records:
+        if rec.type == "PAD":
+            p = rec.payload
+            d = float(p.get("diameter", 0) or 0)
+            if not d and isinstance(p.get("defaultPad"), dict):
+                dp = p["defaultPad"]
+                d = float(dp.get("width", 0) or 0)
+            pads.append({"num": str(p.get("num", "")),
+                         "net": str(p.get("netName", "")),
+                         "x": float(p.get("centerX", 0) or 0),
+                         "y": float(p.get("centerY", 0) or 0),
+                         "d": d})
+    # 归属启发式：.eprj3 的 PAD 无显式父器件字段（refs 是反向引用），
+    # 故按焊盘中心到器件中心的最近距离归组；权威归属需 COMPONENT.footprintPrimitives。
+    for pad in pads:
+        if not comps:
+            break
+        nearest = min(comps.values(),
+                      key=lambda c: math.hypot(c.x - pad["x"], c.y - pad["y"]))
+        nearest.pins.append(Pin(number=pad["num"], net=pad["net"],
+                                x=pad["x"], y=pad["y"], pad_diameter=pad["d"]))
+    g.components = list(comps.values())
     g.nets = [Net(n) for n in sorted(net_names)]
     g.meta = {
         "source_format": "eprj3",
         "doc_uuid": doc.uuid,
         "unknown_types_passthrough": dict(doc.unknown_types),
-        "note": "坐标 mil；未知图元类型/字段保留在解析记录中，不写入语义图",
+        "note": "坐标 mil；ARC按弦长近似、BOARD按bbox近似、PAD按最近器件启发式归组"
+                "(.eprj3无显式父器件字段，权威归属需footprintPrimitives)；"
+                "未知图元类型/字段保留在解析记录中，不写入语义图",
     }
     return g
 
