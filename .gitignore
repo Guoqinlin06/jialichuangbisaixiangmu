@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Node (如 MCP Server 用 TS/JS)
+node_modules/
+
+# 工程包与大体积中间文件（不入库）
+*.eprj3
+*.zip
+*.kicad_pcb
+*.brd
+*.step
+*.stp
+
+# 生成物（报告可按需要选择性入库，这里默认忽略 outputs 明细）
+outputs/*
+!outputs/.gitkeep
+
+# 探针/调试临时产物
+probe/tmp/
+*.log
+
+# 密钥与凭据（严禁入库）
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.env
+.env.*
+token*
+*token*.txt
+
+# 编辑器/系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
