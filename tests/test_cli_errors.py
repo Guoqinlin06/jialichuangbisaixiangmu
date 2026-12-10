@@ -36,8 +36,12 @@ def test_bad_json_error_code():
 
 
 def test_normal_path_returns_zero():
-    code, err = _capture(["check", "ddr-skew",
-                          "--graph", str(ROOT / "outputs" / "case_a_before.json"),
-                          "--report", str(ROOT / "outputs" / "cli_ok.json")])
-    assert code == 0
-    assert "E001" not in err and "E002" not in err
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        report = str(Path(td) / "cli_ok.json")
+        code, err = _capture(["check", "ddr-skew",
+                              "--graph", str(ROOT / "outputs" / "case_a_before.json"),
+                              "--report", report])
+        assert code == 0
+        assert "E001" not in err and "E002" not in err
+        assert Path(report).exists()

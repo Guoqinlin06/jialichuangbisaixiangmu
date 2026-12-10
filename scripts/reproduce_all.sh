@@ -53,4 +53,29 @@ else
   python -m lcv.cli verify --output outputs/verify_report.json
 fi
 
+echo "========== 阶段5第10轮：全量测试 + 报告契约 =========="
+PYTHONPATH=src python - <<'PY'
+import sys
+sys.path.insert(0, "tests")
+mods = [__import__(n) for n in (
+    "test_core", "test_advanced", "test_manufacturing", "test_drc", "test_upgrade",
+    "test_offline", "test_emi", "test_erc", "test_iterative", "test_flight",
+    "test_si_impairments", "test_eco_flow", "test_stencil", "test_impedance_plan",
+    "test_dual_channel_live", "test_determinism", "test_cli_errors", "test_roundtrip",
+    "test_units", "test_gate_boundary", "test_thermal_idempotent",
+    "test_serpentine_legal", "test_report_schema",
+)]
+t = p = f = 0
+for mod in mods:
+    for name in sorted(x for x in dir(mod) if x.startswith("test_")):
+        t += 1
+        try:
+            getattr(mod, name)(); p += 1
+        except Exception as e:
+            print(f"FAIL {mod.__name__}.{name}: {str(e)[:120]}"); f += 1
+print(f"[TESTS] total={t} passed={p} failed={f}")
+if f:
+    raise SystemExit(1)
+PY
+
 echo "========== 全部复现完成 =========="
