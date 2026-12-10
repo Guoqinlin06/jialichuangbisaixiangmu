@@ -334,6 +334,31 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eco(args: argparse.Namespace) -> int:
+    """ECO 一键闭环：局部重布 → 护栏 → 双通道门禁 → 写回。"""
+    from .eco_flow import eco_write_back
+    from .drc import make_drc_backend
+    before = _load(args.graph)
+    locked = set(args.lock.split(",")) if args.lock else set()
+    path = None
+    if args.path:
+        path = [tuple(float(v) for v in pt.split(",")) for pt in args.path.split(";") if pt]
+    alt = _load(args.alt_graph) if args.alt_graph else None
+    rep = eco_write_back(before, args.net, locked_ids=locked, new_path=path,
+                         session=args.session, alt_graph=alt,
+                         drc_check=make_drc_backend("geometry"))
+    _dump(Path(args.report), rep.to_dict())
+    print(f"[eco] ok={rep.ok} stage={rep.stage} reason={rep.reason}")
+    if args.output and rep.guards:
+        # 保存 ECO 后的图（若护栏通过）
+        from .solvers.eco import eco_local_reroute
+        ec = eco_local_reroute(before, args.net, locked_ids=locked, new_path=path)
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.output).write_text(ec["graph"].to_json(indent=2), encoding="utf-8")
+        print(f"[written] {args.output}")
+    return 0 if rep.ok else 1
+
+
 def cmd_offline(args: argparse.Namespace) -> int:
     """离线通道：制造包独立构图（不依赖 EDA 客户端）。"""
     from .offline import build_offline_from_package
@@ -439,6 +464,17 @@ def build_parser() -> argparse.ArgumentParser:
     pw.add_argument("--alt-graph", help="第二通道（离线/.eprj3）构图 JSON；不提供则门禁严格拒绝写回")
     pw.add_argument("--report", default=str(DEFAULT_OUT / "writeback_report.json"))
     pw.set_defaults(func=cmd_write_back)
+
+    pe = sub.add_parser("eco", help="ECO一键闭环：局部重布→护栏→门禁→写回")
+    pe.add_argument("--graph", required=True, help="修复前语义图 JSON")
+    pe.add_argument("--net", required=True, help="ECO 目标网络")
+    pe.add_argument("--lock", help="逗号分隔的锁定图元 id")
+    pe.add_argument("--path", help="新走线路径，格式 x1,y1;x2,y2;...")
+    pe.add_argument("--session", help="EDA会话；不提供则只到门禁(dry-run)")
+    pe.add_argument("--alt-graph", help="第二通道构图 JSON（双通道门禁）")
+    pe.add_argument("--output", help="ECO后语义图保存路径")
+    pe.add_argument("--report", default=str(DEFAULT_OUT / "eco_flow_report.json"))
+    pe.set_defaults(func=cmd_eco)
 
     pd = sub.add_parser("diff", help="前后对照")
     pd.add_argument("before")

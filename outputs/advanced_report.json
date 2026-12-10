@@ -230,10 +230,20 @@
           8.9
         ],
         "eye": {
-          "eye_height": 3.16254,
+          "eye_height": 1.36395,
           "eye_width_ui": 1.0,
           "eye_width_ps": 100.0,
-          "sample_count": 252
+          "sample_count": 252,
+          "noise_v": 0.0,
+          "coupling": 0.0,
+          "seeded": true
+        },
+        "crosstalk_source_net": null,
+        "noise_coupling_assumptions": {
+          "noise_v": 0.0,
+          "coupling": 0.0,
+          "model": "deterministic gaussian noise + inverted capacitive coupling from nearest-length neighbor",
+          "caveat": "trend only; no full-wave coupling extraction, disclose vs commercial SI tool"
         },
         "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
       },
@@ -267,10 +277,67 @@
           8.9
         ],
         "eye": {
-          "eye_height": 3.16254,
+          "eye_height": 1.36395,
           "eye_width_ui": 1.0,
           "eye_width_ps": 100.0,
-          "sample_count": 252
+          "sample_count": 252,
+          "noise_v": 0.0,
+          "coupling": 0.0,
+          "seeded": true
+        },
+        "crosstalk_source_net": null,
+        "noise_coupling_assumptions": {
+          "noise_v": 0.0,
+          "coupling": 0.0,
+          "model": "deterministic gaussian noise + inverted capacitive coupling from nearest-length neighbor",
+          "caveat": "trend only; no full-wave coupling extraction, disclose vs commercial SI tool"
+        },
+        "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
+      },
+      "si_with_impairments": {
+        "net": "FB",
+        "segment_count": 1,
+        "total_length_mm": 15.24,
+        "insertion_loss_db": {
+          "at_1ghz": -0.305,
+          "at_5ghz": -0.305,
+          "at_10ghz": -0.305
+        },
+        "s21_magnitude": [
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552,
+          0.96552
+        ],
+        "frequencies_ghz": [
+          0.1,
+          1.357,
+          2.614,
+          3.871,
+          5.129,
+          6.386,
+          7.643,
+          8.9
+        ],
+        "eye": {
+          "eye_height": 1.2525,
+          "eye_width_ui": 1.0,
+          "eye_width_ps": 100.0,
+          "sample_count": 252,
+          "noise_v": 0.03,
+          "coupling": 0.08,
+          "seeded": true
+        },
+        "crosstalk_source_net": "SW",
+        "noise_coupling_assumptions": {
+          "noise_v": 0.03,
+          "coupling": 0.08,
+          "model": "deterministic gaussian noise + inverted capacitive coupling from nearest-length neighbor",
+          "caveat": "trend only; no full-wave coupling extraction, disclose vs commercial SI tool"
         },
         "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
       },

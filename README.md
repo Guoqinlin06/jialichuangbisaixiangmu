@@ -8,7 +8,7 @@
 
 ## 0. 当前状态（如实标注）
 
-> **本版为可迭代版本（v0.8），不是终版。** 本轮深度升级报告见 [深度升级执行报告](docs/深度升级执行报告.md)，后续方向见 [后续升级优化清单](docs/后续升级优化清单.md)。
+> **本版为可迭代版本（v0.9），不是终版。** 本轮深度升级报告见 [深度升级执行报告](docs/深度升级执行报告.md)，后续方向见 [后续升级优化清单](docs/后续升级优化清单.md)。
 > 每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)。
 
 | 项目 | 状态 |
@@ -22,7 +22,8 @@
 | 三形态（CLI / Python SDK / MCP） | ✅ 三形态均跑通案例 A，结果一致 |
 | 深度升级（v0.6） | ✅ 真实DRC护栏 / 闭环写回EDA / 真实网表基准 / 双通道门禁 |
 | 追加升级（v0.7） | ✅ 制造包离线通道 / 语义重建42网络 / 五类错误真实注入 |
-| 补字面缺口（v0.8） | ✅ EMI辐射点 / ERC护栏 / 3轮上限+原子回滚，59项测试通过 |
+| 补字面缺口（v0.8） | ✅ EMI辐射点 / ERC护栏 / 3轮上限+原子回滚 |
+| 补验收落差（v0.9） | ✅ DDR飞行时间 / SI眼图噪声串扰 / ECO一键写回，73项测试通过 |
 
 ## 1. 定位与边界
 
@@ -73,7 +74,9 @@ lcv fix ddr-skew|return-path --graph <case.json> --dry-run   # 护栏预演，�
 lcv fix ddr-skew --graph <case.json> --commit --output <fixed.json>
 lcv diff <before.json> <after.json>       # 前后量化对照
 lcv rollback --to <hash>                  # 回滚到快照
+lcv check ddr-skew --graph outputs/case_a_before.json  # 报告含 fly-by 飞行时间核查
 lcv check emi --graph outputs/case_a_before.json   # EMI 辐射点（跨分割环路 + 开关节点）
+lcv eco --graph before.json --net NET0 --path "x1,y1;x2,y2" --alt-graph offline.json --session <id>  # ECO一键写回
 lcv check erc --graph outputs/case_a_before.json   # 语义图简化 ERC
 lcv fix ddr-skew --graph outputs/case_a_before.json --iterative --round 3  # 多轮修复+3轮上限+原子回滚
 lcv advanced                              # 进阶项一键报告（案例B电热/EMI/PD/SI + 案例D BGA/ECO）
