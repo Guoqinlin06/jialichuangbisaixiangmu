@@ -73,8 +73,10 @@ def compare_graphs(cli_graph: SemanticGraph, alt_graph: SemanticGraph, *,
         av, bv = float(a[name]), float(b[name])
         d = abs(av - bv)
         rel = (d / abs(av) * 100) if abs(av) > 1e-9 else (0.0 if d == 0 else 100.0)
-        # 计数类用绝对差；几何类用相对偏差
-        within = d <= abs_tol if abs_tol > 0 else rel <= rel_tol
+        # 计数类(specs中rel_tol==0)始终用绝对差; 几何类用相对偏差。
+        # 阶段5第6轮修复: 原`abs_tol>0`判断使count_tolerance=0(默认)误走相对分支,
+        # 导致50→51过孔(d=1,rel=2%)被误放行。现在按rel_tol==0明确区分类型。
+        within = (d <= abs_tol) if rel_tol == 0 else (rel <= rel_tol)
         comps.append(MetricComparison(name, av, bv, d, rel, abs_tol, rel_tol, within))
     allow = all(c.within for c in comps)
     failed = [c.name for c in comps if not c.within]
