@@ -80,8 +80,11 @@ def parse_gerber(text: str, name: str = "layer") -> GerberLayer:
     # 格式与单位
     fs = re.search(r"%FSLAX(\d)(\d)Y(\d)(\d)\*%", text)
     int_digits, dec_digits = (int(fs.group(1)), int(fs.group(2))) if fs else (4, 5)
-    unit_scale = MIL_PER_MM if "%MOMM*%" in text else 1.0
-    unit = "mm" if unit_scale == MIL_PER_MM else "inch"
+    # 单位：mm→mil 乘 39.37；inch→mil 乘 1000（阶段5第5轮修复：原 inch 分支为1.0，
+    # 导致英制坐标与孔径缩小1000倍，制造核验完全失真）
+    is_mm = "%MOMM" in text.replace(" ", "")
+    unit_scale = MIL_PER_MM if is_mm else 1000.0
+    unit = "mm" if is_mm else "inch"
 
     # 孔径表 Dxx → 直径(mil)
     apertures: dict[str, float] = {}
