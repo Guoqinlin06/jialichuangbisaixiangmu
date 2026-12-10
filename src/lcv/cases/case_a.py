@@ -62,11 +62,12 @@ def build_case_a(*, faults: bool = True, variant: str = "before") -> SemanticGra
     ref_len = 1500.0
     g.tracks.append(Track("t_dqs", "DQS0", 1, 500, 500, 500 + ref_len, 500, 7))
     base_len = 1480.0  # 微小于参考，skew 在阈值内
+    # DQ 线间距 60mil（物理合理：7mil 线宽 + 蛇形绕线空间），真实 DDR 布线间距远大于线宽
     for i, net in enumerate(dq_nets):
         length = base_len + (i % 3) * 5
-        g.tracks.append(Track(f"t_{net}", net, 1, 500, 600 + i * 20,
-                              500 + length, 600 + i * 20, 7))
-    g.tracks.append(Track("t_dm", "DM0", 1, 500, 800, 500 + base_len, 800, 7))
+        g.tracks.append(Track(f"t_{net}", net, 1, 500, 600 + i * 60,
+                              500 + length, 600 + i * 60, 7))
+    g.tracks.append(Track("t_dm", "DM0", 1, 500, 1100, 500 + base_len, 1100, 7))
     # 地址线 fly-by：三段链状
     g.tracks += [
         Track("t_addr0_1", "ADDR0", 1, 400, 300, 1200, 300, 6),

@@ -149,7 +149,8 @@ def check_skew(graph: SemanticGraph, lane: ByteLane, *, threshold_ps: float = 50
     )
 
 
-def _serpentine_length(track: Track, extra_mil: float, amplitude: float = 40.0) -> list[Track]:
+def _serpentine_length(track: Track, extra_mil: float, amplitude: float = 40.0,
+                       direction: int = 1) -> list[Track]:
     """把一段走线替换为蛇形折线，增加约 extra_mil 的长度。
 
     返回若干段 Track（id Suffix 编号）。锁定的图元不在此处理。
@@ -160,14 +161,16 @@ def _serpentine_length(track: Track, extra_mil: float, amplitude: float = 40.0) 
     if L <= 0:
         return []
     ux, uy = dx / L, dy / L
-    px, py = -uy, ux  # 法向
+    px, py = -uy * direction, ux * direction  # 法向（direction 选择空旷一侧）
 
-    # 固定折返对数（4 对），只调振幅 —— 保证总长随振幅单调增，二分可收敛
-    pairs = 4
-    n_pts = pairs * 2
-    step = L / (n_pts + 1)
+    # 关键约束：相邻蛇形段中心距 = 2*amp 必须 ≥ 线宽 + 安全间距，
+    # 否则修复后会产生短路风险（真实 DRC 会检出）。因此振幅有下限。
+    min_amp = max(amplitude, track.width + 6.0)  # 线宽 10 + 6mil clearance → 16mil
+    target = L + extra_mil
 
-    def build(amp: float) -> tuple[list[tuple[float, float]], float]:
+    def build(pairs: int, amp: float) -> tuple[list[tuple[float, float]], float]:
+        n_pts = max(2, pairs * 2)
+        step = L / (n_pts + 1)
         pts = [(x1, y1)]
         sign = 1
         for i in range(1, n_pts + 1):
@@ -179,17 +182,24 @@ def _serpentine_length(track: Track, extra_mil: float, amplitude: float = 40.0) 
         total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
         return pts, total
 
-    # 二分搜索振幅，使折线总长 ≈ 原长 + 目标增量
-    lo, hi = 0.1, max(amplitude * 6, extra_mil)
-    best_pts, _ = build(hi)
-    for _ in range(50):
+    # 先固定最小振幅，找能达到目标长度的最少折返对数（避免过密）
+    pairs = 1
+    while pairs < 40:
+        _, total = build(pairs, min_amp)
+        if total >= target:
+            break
+        pairs += 1
+    # 精确微调振幅（只在 ≥ min_amp 范围内二分，保证间距约束）
+    lo, hi = min_amp, min_amp * 3
+    best_pts, best_total = build(pairs, hi)
+    for _ in range(40):
         mid = (lo + hi) / 2
-        pts_mid, total = build(mid)
-        if total < L + extra_mil:
+        pts_mid, total = build(pairs, mid)
+        if total < target:
             lo = mid
         else:
             hi = mid
-            best_pts = pts_mid
+            best_pts, best_total = pts_mid, total
     segs = []
     for i in range(len(best_pts) - 1):
         a, b = best_pts[i], best_pts[i + 1]
@@ -223,7 +233,33 @@ def fix_skew(graph: SemanticGraph, lane: ByteLane, result: SkewResult, *,
             continue
         t = max(candidates, key=lambda x: x.length())
         idx = g.tracks.index(t)
-        segs = _serpentine_length(t, needed_mil)
+        # 选蛇形摆动方向：比较法向两侧到其他网络走线的最近距离，取更空旷一侧
+        ux, uy = (t.x2 - t.x1) / t.length(), (t.y2 - t.y1) / t.length()
+        px, py = -uy, ux
+        mx, my = (t.x1 + t.x2) / 2, (t.y1 + t.y2) / 2
+        def clear_side(sign: int) -> float:
+            best = 1e9
+            for other in g.tracks:
+                if other.net == t.net or other.id == t.id:
+                    continue
+                # 其他线中点到本线法向的投影距离
+                ox, oy = (other.x1 + other.x2) / 2 - mx, (other.y1 + other.y2) / 2 - my
+                proj = ox * px * sign + oy * py * sign
+                if proj > 0:
+                    best = min(best, proj)
+            return best
+        direction = 1 if clear_side(1) >= clear_side(-1) else -1
+        # 空间预检：蛇形最小摆幅需 2×(线宽+clearance)，空间不足则拒绝硬塞
+        min_half_swing = t.width + 6.0  # 与 _serpentine_length 的 min_amp 一致
+        available = clear_side(direction)
+        skipped = g.meta.get("skew_fix_skipped", [])
+        if available < 2 * min_half_swing:
+            skipped.append({"net": net, "reason": "insufficient routing space",
+                            "available_mil": round(available, 2),
+                            "required_mil": round(2 * min_half_swing, 2)})
+            g.meta = {**g.meta, "skew_fix_skipped": skipped}
+            continue
+        segs = _serpentine_length(t, needed_mil, direction=direction)
         if segs:
             g.tracks[idx:idx + 1] = segs
             g.meta = {**g.meta, "skew_fix": f"{lane.name}/{net}", "added_length_mil": round(needed_mil, 2)}

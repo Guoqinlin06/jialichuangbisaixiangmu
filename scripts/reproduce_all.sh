@@ -9,8 +9,9 @@ python -c "
 import sys
 sys.path.insert(0,'tests')
 import test_core as c, test_advanced as a, test_manufacturing as m
+import test_drc as d, test_upgrade as u
 t=p=f=0
-for mod in (c,a,m):
+for mod in (c,a,m,d,u):
     for n in sorted(x for x in dir(mod) if x.startswith('test_')):
         t+=1
         try: getattr(mod,n)(); p+=1
@@ -35,6 +36,12 @@ python src/lcv/cases/case_b.py
 python -m lcv.cli advanced --output outputs/advanced_report.json
 
 echo "========== 案例 C：制造包核验 =========="
-python -m lcv.cli verify --output outputs/verify_report.json
+# 若有真实原理图网表则接入基准（位号级核验）
+SCH="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/网表.enet"
+if [ -f "$SCH" ]; then
+  python -m lcv.cli verify --schematic "$SCH" --output outputs/verify_report.json
+else
+  python -m lcv.cli verify --output outputs/verify_report.json
+fi
 
 echo "========== 全部复现完成 =========="

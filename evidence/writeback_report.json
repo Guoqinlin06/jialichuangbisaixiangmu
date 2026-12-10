@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "op_count": 1,
+  "executed": [
+    {
+      "op": "modify",
+      "kind": "line",
+      "id": "39dd3ea4686ca872",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "readback": {
+    "line": 10,
+    "via": 1,
+    "pour": 0
+  },
+  "expected_delta": {
+    "line": 0,
+    "via": 0,
+    "pour": 0
+  },
+  "verified": true
+}

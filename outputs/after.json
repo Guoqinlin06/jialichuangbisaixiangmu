@@ -15,7 +15,7 @@
         ],
         "dqs_net": "DQS0",
         "dm_net": "DM0",
-        "track_count": 18
+        "track_count": 28
       },
       "topology": "fly-by",
       "skew": {
@@ -23,7 +23,7 @@
         "reference_net": "DQS0",
         "reference_delay_ps": 220.123,
         "per_net_delay_ps": {
-          "DQ0": 220.123,
+          "DQ0": 229.522,
           "DQ1": 217.922,
           "DQ2": 218.655,
           "DQ3": 217.188,
@@ -35,7 +35,7 @@
           "DQS0": 220.123
         },
         "per_net_skew_ps": {
-          "DQ0": -0.0,
+          "DQ0": 9.399,
           "DQ1": -2.201,
           "DQ2": -1.467,
           "DQ3": -2.935,
@@ -45,16 +45,16 @@
           "DQ7": -2.201,
           "DM0": -2.935
         },
-        "max_skew_ps": 2.935,
+        "max_skew_ps": 9.399,
         "threshold_ps": 50.0,
         "violations": [],
-        "margin_ps": 47.065
+        "margin_ps": 40.601
       }
     }
   ],
   "summary": {
     "lane_count": 1,
     "total_violations": 0,
-    "worst_margin_ps": 47.065
+    "worst_margin_ps": 40.601
   }
 }

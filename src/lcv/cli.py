@@ -122,7 +122,9 @@ def cmd_fix(args: argparse.Namespace) -> int:
     if not ops:
         print(f"no fix needed for {args.kind}")
         return 0
-    tx = Transaction(g)
+    from .drc import make_drc_backend
+    drc_kind = getattr(args, "drc", "geometry")
+    tx = Transaction(g, drc_check=make_drc_backend(drc_kind, session=getattr(args, "eda_session", None)))
     # FixOp 用锁定集合过滤：把锁定图元从 affected 中剔除并阻止修改
     safe_ops = []
     for op in ops:
@@ -216,7 +218,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     """制造包反向核验：解析真实 Gerber.zip → 重建网表 → 五类错误拦截。"""
     import zipfile
     from .manufacturing.gerber import parse_gerber, parse_excellon
-    from .manufacturing.verify import verification_report
+    from .manufacturing.verify import verification_report, rebuild_netlist
 
     z = zipfile.ZipFile(args.gerber_zip)
     layers = []
@@ -228,12 +230,62 @@ def cmd_verify(args: argparse.Namespace) -> int:
         if n.endswith(".DRL") and "PTH_Through" in n:
             drills.extend(parse_excellon(z.read(n).decode("utf-8", errors="replace"), n))
     rep = verification_report(layers, drills)
+    # 接入真实原理图网表基准（如有）
+    schematic_path = getattr(args, "schematic", None)
+    if schematic_path and Path(schematic_path).exists():
+        from .manufacturing.netlist import parse_schematic_netlist, compare_rebuilt_to_schematic
+        sch = parse_schematic_netlist(schematic_path)
+        rebuilt = rebuild_netlist(layers, drills)
+        cmp = compare_rebuilt_to_schematic(rebuilt, sch)
+        rep["schematic_baseline"] = {
+            "source": sch["source"], "stats": sch["stats"],
+            "comparison": cmp,
+            "note": "真实原理图网表基准（替代自比对）；拓扑层比对，语义层限制已披露",
+        }
+        # 飞针测试点：位号级精确核验（制造包自带位号-引脚-网络映射）
+        import zipfile as _zf
+        fp_name = next((n for n in _zf.ZipFile(args.gerber_zip).namelist()
+                        if "FlyingProbe" in n and n.endswith(".json")), None)
+        if fp_name:
+            from .manufacturing.flying_probe import (
+                parse_flying_probe_dict, compare_flying_probe_to_schematic, detect_rotation_errors,
+            )
+            fp_data = json.loads(_zf.ZipFile(args.gerber_zip).read(fp_name).decode("utf-8"))
+            fp = parse_flying_probe_dict(fp_data, source=f"{args.gerber_zip}::{fp_name}")
+            rep["flying_probe_check"] = {
+                "source": fp["source"], "stats": fp["stats"],
+                "pin_level_comparison": compare_flying_probe_to_schematic(fp, sch),
+                "rotation_errors": detect_rotation_errors(fp, sch),
+            }
     _dump(Path(args.output), rep)
     i = rep["interception"]
     print(f"Gerber层={len(layers)} 钻孔={len(drills)} 重建网络={rep['rebuild_stats']['network_count']}")
     print(f"五类错误拦截率={i['rate_pct']}% 误报={i['false_positive_count']} "
           f"爬电告警={rep['clearance']['violation_count']}")
     return 0
+
+
+def cmd_write_back(args: argparse.Namespace) -> int:
+    """闭环写回：双通道门禁 → 语义图 diff → EDA 图元 API → 回读核对。"""
+    from .writeback import write_back
+    from .dual_channel import gate_for_write_back
+    before = _load(args.before)
+    after = _load(args.after)
+    # 立项硬要求：双通道构图比对，超阈值拒绝写回
+    alt = _load(args.alt_graph) if getattr(args, "alt_graph", None) else None
+    gate = gate_for_write_back(before, after, alt)
+    _dump(Path(args.report).with_name("dual_channel_gate.json"), gate.to_dict())
+    if not gate.allow_write_back:
+        print(f"[GATE BLOCKED] {gate.reason}")
+        _dump(Path(args.report), {"ok": False, "gate": gate.to_dict()})
+        return 1
+    rep = write_back(args.session, before, after)
+    _dump(Path(args.report), rep.to_dict())
+    print(f"write-back ok={rep.ok} ops={rep.op_count} verified={rep.verified} "
+          f"readback={rep.readback}")
+    if rep.errors:
+        print(f"[errors] {rep.errors[:3]}")
+    return 0 if rep.ok else 1
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
@@ -286,7 +338,18 @@ def build_parser() -> argparse.ArgumentParser:
     pf.add_argument("--report")
     pf.add_argument("--output")
     pf.add_argument("--threshold", type=float, default=50.0)
+    pf.add_argument("--drc", choices=["geometry", "eda"], default="geometry",
+                    help="DRC 护栏后端：geometry=离线几何近似（默认，CI友好）；eda=真实EDA检查")
+    pf.add_argument("--eda-session", help="EDA 会话 id（--drc eda 时用于写后复验）")
     pf.set_defaults(func=cmd_fix)
+
+    pw = sub.add_parser("write-back", help="把修复后的图写回 EDA 工程（闭环写回）")
+    pw.add_argument("--session", required=True, help="lceda-pro 会话 id")
+    pw.add_argument("--before", required=True, help="修复前的语义图 JSON（EDA 当前状态）")
+    pw.add_argument("--after", required=True, help="修复后的语义图 JSON")
+    pw.add_argument("--alt-graph", help="第二通道（离线/.eprj3）构图 JSON；不提供则门禁严格拒绝写回")
+    pw.add_argument("--report", default=str(DEFAULT_OUT / "writeback_report.json"))
+    pw.set_defaults(func=cmd_write_back)
 
     pd = sub.add_parser("diff", help="前后对照")
     pd.add_argument("before")
@@ -309,6 +372,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pv = sub.add_parser("verify", help="制造包反向核验（案例C）")
     pv.add_argument("--gerber-zip", default="D:/AI/WORKBUDDY/嘉立创比赛/music-player/outputs/Gerber.zip")
+    pv.add_argument("--schematic", help="原理图网表 .enet 路径（真实基准，替代自比对）")
     pv.add_argument("--output", default=str(DEFAULT_OUT / "verify_report.json"))
     pv.set_defaults(func=cmd_verify)
     return p

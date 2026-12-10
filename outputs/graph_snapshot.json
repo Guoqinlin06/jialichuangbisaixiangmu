@@ -1,7 +1,7 @@
 {
   "name": "caseA-DDR3-before",
   "source": "cli",
-  "graph_hash": "4ccc3b5c305c891a3b8fca1f858d1a20fc1c91270812f58f2842ad14b9e91138",
+  "graph_hash": "fe29bad0d1df5a5e983a3d46b576af0e3d4064747b9a62c453f5df5f59a5825c",
   "netlist_signature": "d446e7bdfc4d8b55c6dae7d846ee60aeb90fef9ffe1ed012d4c60bf0b9f7b60d",
   "metrics": {
     "component_count": 5,

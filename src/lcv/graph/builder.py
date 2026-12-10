@@ -21,16 +21,27 @@ class EDAUnavailableError(RuntimeError):
     """EDA 客户端或 lceda-pro 不可用。"""
 
 
-def find_export_script() -> Path:
-    """定位 export_graph.js：优先仓库内 probe/，其次安装包的 scripts/。"""
+def find_probe_script(name: str = "export_graph.js") -> Path:
+    """定位 probe/ 下的 JS 脚本。
+
+    __file__ = src/lcv/graph/builder.py → parents[3] 为项目根。
+    也兼容 pip 安装后的包内 scripts/ 布局。
+    """
+    here = Path(__file__).resolve()
     candidates = [
-        Path(__file__).resolve().parents[2] / "probe" / "export_graph.js",
-        Path(__file__).resolve().parents[1] / "scripts" / "export_graph.js",
+        here.parents[3] / "probe" / name,
+        here.parents[1] / "scripts" / name,
+        Path.cwd() / "probe" / name,
     ]
     for c in candidates:
         if c.exists():
             return c
-    raise FileNotFoundError(f"export_graph.js not found in: {[str(c) for c in candidates]}")
+    raise FileNotFoundError(f"{name} not found in: {[str(c) for c in candidates]}")
+
+
+def find_export_script() -> Path:
+    """定位 export_graph.js（保留旧 API 名）。"""
+    return find_probe_script("export_graph.js")
 
 
 def run_invoke(session: str, code_file: Path, timeout_ms: int = 120000) -> dict[str, Any]:

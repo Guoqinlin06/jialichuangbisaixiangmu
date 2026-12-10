@@ -63,7 +63,8 @@ class LcvProject:
         return rep
 
     def fix(self, kind: str, *, commit: bool = False, output: str | Path | None = None,
-            locked: set[str] | None = None) -> dict[str, Any]:
+            locked: set[str] | None = None, drc: str = "geometry",
+            eda_session: str | None = None) -> dict[str, Any]:
         locked = locked or set()
         if kind == "ddr-skew":
             lanes = extract_byte_lanes(self.graph)
@@ -77,8 +78,10 @@ class LcvProject:
                     x.tracks = gf.tracks
                     x.meta = gf.meta
                 ops.append(FixOp(f"fix:{lane.name}", apply))
-            # 用事务护栏预演
-            tx = Transaction(self.graph, locked_ids=locked)
+            # 用事务护栏预演（DRC 真实后端，默认几何近似并披露）
+            from .drc import make_drc_backend
+            tx = Transaction(self.graph, locked_ids=locked,
+                             drc_check=make_drc_backend(drc, session=eda_session))
             trial, tx_report = tx.dry_run(ops, round=1)
             if not tx_report.ok:
                 return {"ok": False, "guards": tx_report.to_dict()["guards"]}

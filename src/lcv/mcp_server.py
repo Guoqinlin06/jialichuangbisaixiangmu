@@ -150,7 +150,9 @@ def tool_plan_fix(args: dict[str, Any]) -> dict[str, Any]:
     if kind != "ddr-skew":
         raise ValueError(f"plan_fix not implemented for {kind}")
     ops = _ddr_ops(g)
-    tx = Transaction(g, locked_ids=CTX.locked)
+    from .drc import make_drc_backend
+    tx = Transaction(g, locked_ids=CTX.locked,
+                     drc_check=make_drc_backend("geometry"))
     trial, rep = tx.dry_run(ops, round=1)
     return {"kind": kind, "op_count": len(ops), "guards": rep.to_dict()["guards"], "ok": rep.ok,
             "before_hash": rep.before_hash, "after_hash": rep.after_hash}
@@ -162,7 +164,9 @@ def tool_commit_fix(args: dict[str, Any]) -> dict[str, Any]:
     if kind != "ddr-skew":
         raise ValueError(f"commit_fix not implemented for {kind}")
     ops = _ddr_ops(g)
-    tx = Transaction(g, locked_ids=CTX.locked)
+    from .drc import make_drc_backend
+    tx = Transaction(g, locked_ids=CTX.locked,
+                     drc_check=make_drc_backend("geometry"))
     trial, rep = tx.dry_run(ops, round=1)
     if not rep.ok:
         return {"ok": False, "reason": "guards failed", "guards": rep.to_dict()["guards"]}

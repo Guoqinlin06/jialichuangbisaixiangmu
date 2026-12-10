@@ -35,6 +35,11 @@ outputs/*
 # 探针/调试临时产物
 probe/tmp/
 *.log
+# evidence 下只保留关键证据，调试中间态不入库
+evidence/cur*.json
+evidence/*envelope*.json
+evidence/fp_test.json
+evidence/graph-export-test-envelope.json
 
 # 密钥与凭据（严禁入库）
 *.pem

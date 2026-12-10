@@ -66,7 +66,7 @@ def test_slice_by_net():
 def test_transaction_allows_safe_change():
     g = sample_graph()
     op = FixOp("widen", lambda x: setattr(x.get_primitive("t1"), "width", 20), ["t1"])
-    tx = Transaction(g, locked_ids={"t2"})
+    tx = Transaction(g, locked_ids={"t2"}, require_drc=False)
     trial, rep = tx.dry_run([op])
     assert rep.ok and trial.get_primitive("t1").width == 20
     assert g.get_primitive("t1").width == 10, "original graph must be untouched"
@@ -75,7 +75,7 @@ def test_transaction_allows_safe_change():
 def test_transaction_blocks_locked_change():
     g = sample_graph()
     op = FixOp("touch locked", lambda x: setattr(x.get_primitive("t2"), "width", 99))
-    tx = Transaction(g, locked_ids={"t2"})
+    tx = Transaction(g, locked_ids={"t2"}, require_drc=False)
     _, rep = tx.dry_run([op])
     assert not rep.ok
     assert any(g.name == "locked_hash" and not g.passed for g in rep.guards)
@@ -85,7 +85,7 @@ def test_transaction_blocks_netlist_change():
     g = sample_graph()
     def break_net(x):
         x.components[0].pins[0].net = "OTHER"
-    _, rep = Transaction(g).dry_run([FixOp("net change", break_net)])
+    _, rep = Transaction(g, require_drc=False).dry_run([FixOp("net change", break_net)])
     assert not rep.ok
     assert any(g.name == "netlist_equiv" and not g.passed for g in rep.guards)
 

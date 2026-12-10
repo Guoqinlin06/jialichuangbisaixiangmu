@@ -8,7 +8,7 @@
 
 ## 0. 当前状态（如实标注）
 
-> **本版为可迭代版本（v0.5），不是终版。** 后续升级优化方向见 [后续升级优化清单](docs/后续升级优化清单.md)。
+> **本版为可迭代版本（v0.6），不是终版。** 本轮深度升级报告见 [深度升级执行报告](docs/深度升级执行报告.md)，后续方向见 [后续升级优化清单](docs/后续升级优化清单.md)。
 > 每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)。
 
 | 项目 | 状态 |
@@ -20,6 +20,7 @@
 | SI-PI / 电热 EMI / BGA-ECO（进阶，阶段 3） | ✅ 已实现，案例 B/D 进阶报告通过 |
 | 制造包反向核验（加分，阶段 4） | ✅ 已实现，真实 Gerber 五类错误拦截率 100% |
 | 三形态（CLI / Python SDK / MCP） | ✅ 三形态均跑通案例 A，结果一致 |
+| 深度升级（v0.6） | ✅ 真实DRC护栏 / 闭环写回EDA / 真实网表基准 / 双通道门禁，39项测试通过 |
 
 ## 1. 定位与边界
 
@@ -71,6 +72,8 @@ lcv fix ddr-skew --graph <case.json> --commit --output <fixed.json>
 lcv diff <before.json> <after.json>       # 前后量化对照
 lcv rollback --to <hash>                  # 回滚到快照
 lcv advanced                              # 进阶项一键报告（案例B电热/PD/SI + 案例D BGA/ECO）
+lcv verify --schematic <网表.enet>        # 制造核验（真实原理图网表 + 飞针位号级比对）
+lcv write-back --session <id> --before a.json --after b.json --alt-graph offline.json  # 闭环写回（双通道门禁）
 lcv mcp serve                             # 启动 MCP Server（阶段 4）
 ```
 

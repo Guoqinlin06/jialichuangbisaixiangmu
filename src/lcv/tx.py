@@ -80,11 +80,17 @@ class Transaction:
 
     def __init__(self, graph: SemanticGraph, *, max_rounds: int = MAX_ROUNDS,
                  locked_ids: Optional[set[str]] = None,
-                 drc_check: Optional[Callable[[SemanticGraph], dict[str, Any]]] = None):
+                 drc_check: Optional[Callable[[SemanticGraph], Any]] = None,
+                 require_drc: bool = True):
+        """require_drc=True（默认，严格模式）：没有真实 DRC 钩子则护栏失败。
+        设 False 仅供离线受控测试，报告会标注"DRC 护栏已跳过"。
+        """
         self.original = graph
         self.max_rounds = max_rounds
         self.locked_ids = set(locked_ids or set())
         self.drc_check = drc_check
+        self.require_drc = require_drc
+        self.drc_backend: str = "none"
         self._locks_before = self._snapshot_locks(graph)
 
     def _snapshot_locks(self, g: SemanticGraph) -> dict[str, str]:
@@ -107,16 +113,32 @@ class Transaction:
         return GuardResult("netlist_equiv", b == a,
                            f"before={b[:12]}, after={a[:12]}" if b != a else "网表签名一致")
 
+    @staticmethod
+    def _drc_count(r: Any) -> int:
+        if hasattr(r, "total"):
+            return int(r.total)
+        if isinstance(r, dict):
+            if "total" in r:
+                return int(r["total"])
+            v = r.get("violations")
+            return len(v) if isinstance(v, list) else int(bool(v))
+        return 0
+
     def _check_drc(self, before: SemanticGraph, after: SemanticGraph) -> GuardResult:
         if self.drc_check is None:
-            return GuardResult("drc_recheck", True, "未提供 DRC 钩子（跳过，CLI 侧复验仍执行）")
+            if self.require_drc:
+                return GuardResult("drc_recheck", False,
+                                   "严格模式：未提供 DRC 后端，护栏不通过（须显式 drc_check 或 require_drc=False）")
+            return GuardResult("drc_recheck", True, "DRC 护栏已显式跳过（非严格模式，仅测试用）")
         try:
             b = self.drc_check(before)
             a = self.drc_check(after)
-            bt = int(b.get("total", b.get("violations", 0)))
-            at = int(a.get("total", a.get("violations", 0)))
-            return GuardResult("drc_recheck", at <= bt, f"修复前违规={bt}, 修复后违规={at}")
-        except Exception as e:  # DRC 钩子失败 → 视为护栏失败，禁止提交
+            # 记录后端名，供报告披露近似性
+            self.drc_backend = str(getattr(a, "backend", "custom"))
+            bt, at = self._drc_count(b), self._drc_count(a)
+            return GuardResult("drc_recheck", at <= bt,
+                               f"backend={self.drc_backend}, 修复前违规={bt}, 修复后违规={at}")
+        except Exception as e:  # DRC 钩子失败 → 护栏失败，禁止提交
             return GuardResult("drc_recheck", False, f"DRC 复验异常: {e}")
 
     def dry_run(self, ops: list[FixOp], round: int = 1) -> tuple[SemanticGraph, TxReport]:
