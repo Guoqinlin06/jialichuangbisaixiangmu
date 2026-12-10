@@ -261,6 +261,19 @@ def fix_skew(graph: SemanticGraph, lane: ByteLane, result: SkewResult, *,
             continue
         segs = _serpentine_length(t, needed_mil, direction=direction)
         if segs:
+            # 板框合法性（阶段5第8轮）：蛇形折点必须在 outline bbox 内，
+            # 有板框却越界则放弃本次修复（宁可 skew 超差也不制造越界走线）。
+            if g.outline and len(g.outline) >= 8:
+                xs = g.outline[0::2]
+                ys = g.outline[1::2]
+                xlo, xhi = min(xs), max(xs)
+                ylo, yhi = min(ys), max(ys)
+                pts = [(s.x1, s.y1) for s in segs] + [(segs[-1].x2, segs[-1].y2)]
+                if any(not (xlo <= x <= xhi and ylo <= y <= yhi) for x, y in pts):
+                    skipped = g.meta.get("skew_fix_skipped", [])
+                    skipped.append({"net": net, "reason": "serpentine_outside_board_outline"})
+                    g.meta = {**g.meta, "skew_fix_skipped": skipped}
+                    continue
             g.tracks[idx:idx + 1] = segs
             g.meta = {**g.meta, "skew_fix": f"{lane.name}/{net}", "added_length_mil": round(needed_mil, 2)}
     return g
