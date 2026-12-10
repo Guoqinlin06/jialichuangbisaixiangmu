@@ -35,21 +35,25 @@ TOOLS: dict[str, dict[str, Any]] = {
     "graph_summary": {"description": "返回语义图摘要（器件/网络/走线/过孔/覆铜计数 + 哈希）", "input": {"graph": "path", "level": "summary|slice|detail"}},
     "graph_slice": {"description": "按网络/层/区域切片返回图元明细（分页）", "input": {"graph": "path", "by": "net|layer|region", "value": "value", "offset": 0, "limit": 20}},
     "run_check": {"description": "运行检查：ddr-skew / return-path / impedance", "input": {"graph": "path", "kind": "ddr-skew", "level": "summary|detail"}},
-    "plan_fix": {"description": "生成修复计划（Dry-Run + 护栏预演，不写盘）", "input": {"graph": "path", "kind": "ddr-skew"}},
-    "commit_fix": {"description": "提交修复（护栏全通过才产出新图）", "input": {"graph": "path", "kind": "ddr-skew", "output": "path"}},
+    "plan_fix": {"description": "生成修复计划（Dry-Run + 护栏预演，不写盘）。当前支持 kind=ddr-skew；return-path/impedance 为检测/规划类，无自动修复器（立项范围）", "input": {"graph": "path", "kind": "ddr-skew"}, "enums": {"kind": ["ddr-skew"]}},
+    "commit_fix": {"description": "提交修复（护栏全通过才产出新图）。当前仅 ddr-skew 有自动修复器；return-path/impedance 为检测/规划类", "input": {"graph": "path", "kind": "ddr-skew", "output": "path"}, "enums": {"kind": ["ddr-skew"]}},
     "rollback": {"description": "回滚到指定快照哈希", "input": {"graph": "path", "to": "hash"}},
     "lock_objects": {"description": "登记锁定对象 id（护栏1：修复前后哈希不变）", "input": {"graph": "path", "ids": ["id"]}},
 }
 
 
-def _input_schema(example: dict[str, Any]) -> dict[str, Any]:
+def _input_schema(example: dict[str, Any], enums: dict[str, list[str]] | None = None) -> dict[str, Any]:
     """把 TOOLS 的示例值转成标准 JSON Schema（MCP 客户端要求 properties 为 schema 对象）。
 
     示例约定：字符串含 '|' → enum；'path'/'hash'/'value' → string+description；
     数字 → integer/number；list → array。
     """
     props: dict[str, Any] = {}
+    enums = enums or {}
     for name, sample in example.items():
+        if name in enums:
+            props[name] = {"type": "string", "enum": list(enums[name])}
+            continue
         if isinstance(sample, bool):
             props[name] = {"type": "boolean"}
         elif isinstance(sample, int):
@@ -250,7 +254,7 @@ def handle(msg: dict[str, Any]) -> dict[str, Any]:
                            "capabilities": {"tools": {}}}}
     if method == "tools/list":
         tools = [{"name": n, "description": v["description"],
-                  "inputSchema": _input_schema(v["input"])}
+                  "inputSchema": _input_schema(v["input"], v.get("enums"))}
                  for n, v in TOOLS.items()]
         return {"jsonrpc": "2.0", "id": mid, "result": {"tools": tools}}
     if method == "tools/call":

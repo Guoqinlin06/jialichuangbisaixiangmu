@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from lcv.mcp_server import handle, _input_schema, TOOLS, TOOL_IMPL  # noqa: E402
+from lcv.mcp_server import CTX, handle, _input_schema, TOOLS, TOOL_IMPL  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 GRAPH = str(ROOT / "outputs" / "case_a_before.json")
@@ -57,14 +57,60 @@ def test_tools_call_graph_summary():
     assert data["hash"] and data["metrics"]["net_count"] == 15
 
 
+def test_all_seven_tools_callable():
+    """七工具逐个实际调用（安全参数），不得抛异常/不得未实现。"""
+    calls = {
+        "graph_summary": {"graph": GRAPH, "level": "summary"},
+        "graph_slice": {"graph": GRAPH, "by": "net", "value": "DQ0", "offset": 0, "limit": 5},
+        "run_check": {"graph": GRAPH, "kind": "ddr-skew", "level": "summary"},
+        "plan_fix": {"graph": GRAPH, "kind": "ddr-skew"},
+        "commit_fix": {"graph": GRAPH, "kind": "ddr-skew", "output": "outputs/_mcp_fixed.json"},
+        "rollback": {"graph": GRAPH, "to": "nosuchhash"},
+        "lock_objects": {"graph": GRAPH, "ids": ["t1"]},
+    }
+    try:
+        for name, args in calls.items():
+            r = handle({"jsonrpc": "2.0", "id": 10, "method": "tools/call",
+                        "params": {"name": name, "arguments": args}})
+            assert "error" not in r, f"{name}: {r.get('error')}"
+            assert "result" in r, f"{name}: no result"
+    finally:
+        # CTX 是全局单例，锁对象/快照栈须复位，避免污染后续测试
+        CTX.locked.clear()
+        CTX.snapshots.clear()
+
+
+def test_fix_tools_declare_supported_kinds():
+    """plan_fix/commit_fix 的 schema 与 description 必须明示仅 ddr-skew 可修复。"""
+    r = handle({"jsonrpc": "2.0", "id": 11, "method": "tools/list"})
+    tools = {t["name"]: t for t in r["result"]["tools"]}
+    for name in ("plan_fix", "commit_fix"):
+        t = tools[name]
+        assert t["inputSchema"]["properties"]["kind"]["enum"] == ["ddr-skew"]
+        assert "ddr-skew" in t["description"]
+        assert "return-path" in t["description"] or "检测" in t["description"]
+
+
 def test_three_forms_consistent():
-    """CLI/SDK/MCP 三形态对同一图应给出同一 net_count / 完整 hash。"""
+    """CLI/SDK/MCP 三形态对同一图应给出同一 net_count / 完整 hash。
+
+    MCP 是有状态会话：前一个 commit_fix 会把内存图改为修复后版本，
+    故这里显式重置 CTX 再从磁盘加载未修改的图，保证比对基准一致。
+    """
     from lcv.sdk import LcvProject
     from lcv.graph import build_from_file
+    CTX.graph, CTX.graph_path = None, ""
+    CTX.locked.clear()
+    CTX.snapshots.clear()
     sdk = LcvProject.load(GRAPH)
     cli_graph = build_from_file(GRAPH)
-    mcp = handle({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
-                  "params": {"name": "graph_summary", "arguments": {"graph": GRAPH}}})
+    # 用临时副本路径强制 CTX 重载（规避任何残留 graph_path 相等导致的内存图复用）
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        copy = str(Path(td) / "g.json")
+        Path(copy).write_text(Path(GRAPH).read_text(encoding="utf-8"), encoding="utf-8")
+        mcp = handle({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                      "params": {"name": "graph_summary", "arguments": {"graph": copy}}})
     mcp_data = json.loads(mcp["result"]["content"][0]["text"])
     expected = cli_graph.hash()
     assert sdk.summary()["hash"] == expected
