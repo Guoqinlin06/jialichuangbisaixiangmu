@@ -266,6 +266,84 @@ def fix_skew(graph: SemanticGraph, lane: ByteLane, result: SkewResult, *,
     return g
 
 
+def flight_time_report(graph: SemanticGraph, *, er_eff: float = 3.0,
+                       tolerance_ps: float = 100.0) -> dict[str, Any]:
+    """Fly-by 链路飞行时间核查（补齐验收 3.1 的"飞行时间"字面要求）。
+
+    对每条网络，把其走线按端点相接关系串成链（fly-by），从起点累计传播延时，
+    得到到达每个负载节点（端点）的飞行时间。检查：
+      - 链路总飞行时间
+      - 相邻负载到达时间差（DDR fly-by 要求逐级等间隔，偏差超 tolerance 则告警）
+      - 同为地址/命令组的多条链路之间的末端飞行时间差（skew）
+    """
+    # 按网络分组走线
+    by_net: dict[str, list[Track]] = {}
+    for t in graph.tracks:
+        by_net.setdefault(t.net, []).append(t)
+
+    def chained_order(segs: list[Track]) -> list[Track]:
+        """按端点相接顺序串链，返回排序后的段列表。"""
+        if not segs:
+            return []
+        remaining = list(segs)
+        order = [remaining.pop(0)]
+        while remaining:
+            tail = (order[-1].x2, order[-1].y2)
+            hit = next((i for i, t in enumerate(remaining)
+                        if math.hypot(t.x1 - tail[0], t.y1 - tail[1]) < 2.0), None)
+            if hit is None:
+                break
+            order.append(remaining.pop(hit))
+        return order
+
+    results = []
+    for net, segs in by_net.items():
+        order = chained_order(segs)
+        if len(order) < 2:  # 单段无 fly-by 链，只报总延时
+            total = sum(_delay_ps(t, er_eff) for t in order)
+            results.append({"net": net, "topology": "point-to-point",
+                            "segment_count": len(order),
+                            "total_flight_ps": round(total, 3),
+                            "per_hop_ps": [round(_delay_ps(t, er_eff), 3) for t in order],
+                            "hop_skew_ps": 0.0, "violations": []})
+            continue
+        cum = 0.0
+        arrivals = []
+        for t in order:
+            cum += _delay_ps(t, er_eff)
+            arrivals.append(round(cum, 3))
+        hops = [round(_delay_ps(t, er_eff), 3) for t in order]
+        # 相邻负载到达间隔差：fly-by 要求每段传播延时大致相等
+        deviations = [abs(hops[i] - hops[i - 1]) for i in range(1, len(hops))]
+        worst = max(deviations, default=0.0)
+        violations = [f"hop{i + 1}" for i, d in enumerate(deviations) if d > tolerance_ps]
+        results.append({
+            "net": net, "topology": "fly-by", "segment_count": len(order),
+            "total_flight_ps": round(cum, 3),
+            "per_hop_ps": hops,
+            "arrival_ps": arrivals,
+            "hop_skew_ps": round(worst, 3),
+            "tolerance_ps": tolerance_ps,
+            "violations": violations,
+        })
+
+    # 末端飞行时间差（跨网络）
+    endpoint_delays = {r["net"]: r["total_flight_ps"] for r in results}
+    max_spread = round(max(endpoint_delays.values(), default=0.0) -
+                       min(endpoint_delays.values(), default=0.0), 3)
+    return {
+        "method": "accumulated segment propagation delay along fly-by chain",
+        "assumptions": {"er_eff": er_eff, "hop_tolerance_ps": tolerance_ps},
+        "chains": results,
+        "summary": {
+            "chain_count": len(results),
+            "flyby_chain_count": sum(1 for r in results if r["topology"] == "fly-by"),
+            "max_end_to_end_spread_ps": max_spread,
+            "total_violations": sum(len(r["violations"]) for r in results),
+        },
+    }
+
+
 def ddr_report(graph: SemanticGraph, *, threshold_ps: float = 50.0,
                er_eff: float = 3.0) -> dict[str, Any]:
     """DDR 拓扑 + Skew 总报告。"""
@@ -278,11 +356,15 @@ def ddr_report(graph: SemanticGraph, *, threshold_ps: float = 50.0,
             "topology": infer_topology(graph, lane),
             "skew": res.to_dict(),
         })
+    ft = flight_time_report(graph, er_eff=er_eff)
     return {
         "lanes": out,
+        "flight_time": ft,
         "summary": {
             "lane_count": len(lanes),
             "total_violations": sum(len(x["skew"]["violations"]) for x in out),
             "worst_margin_ps": round(min((x["skew"]["margin_ps"] for x in out), default=0), 3),
+            "max_flight_time_ps": max((c["total_flight_ps"] for c in ft["chains"]), default=0.0),
+            "flight_time_violations": sum(len(c["violations"]) for c in ft["chains"]),
         },
     }
