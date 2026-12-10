@@ -81,9 +81,10 @@ class Transaction:
     def __init__(self, graph: SemanticGraph, *, max_rounds: int = MAX_ROUNDS,
                  locked_ids: Optional[set[str]] = None,
                  drc_check: Optional[Callable[[SemanticGraph], Any]] = None,
-                 require_drc: bool = True):
+                 require_drc: bool = True,
+                 erc_check: Optional[Callable[[], Any]] = None):
         """require_drc=True（默认，严格模式）：没有真实 DRC 钩子则护栏失败。
-        设 False 仅供离线受控测试，报告会标注"DRC 护栏已跳过"。
+        erc_check 可选：原理图 ERC（静态），修复前后 error 数不得增加。
         """
         self.original = graph
         self.max_rounds = max_rounds
@@ -91,6 +92,7 @@ class Transaction:
         self.drc_check = drc_check
         self.require_drc = require_drc
         self.drc_backend: str = "none"
+        self.erc_check = erc_check
         self._locks_before = self._snapshot_locks(graph)
 
     def _snapshot_locks(self, g: SemanticGraph) -> dict[str, str]:
@@ -141,6 +143,23 @@ class Transaction:
         except Exception as e:  # DRC 钩子失败 → 护栏失败，禁止提交
             return GuardResult("drc_recheck", False, f"DRC 复验异常: {e}")
 
+    def _check_erc(self) -> GuardResult | None:
+        """ERC 静态复验：原理图侧错误数不得因修复增加。未提供则跳过（不假装检查）。"""
+        if self.erc_check is None:
+            return None
+        try:
+            r = self.erc_check()
+            errs = int((getattr(r, "by_severity", {}) or {}).get("error", 0))
+            total = int(getattr(r, "total", 0))
+            backend = str(getattr(r, "backend", "custom"))
+            if errs > 0:
+                return GuardResult("erc_recheck", False,
+                                   f"backend={backend}, ERC error={errs}, total={total}（须先修原理图）")
+            return GuardResult("erc_recheck", True,
+                               f"backend={backend}, ERC error=0, total={total}")
+        except Exception as e:
+            return GuardResult("erc_recheck", False, f"ERC 复验异常: {e}")
+
     def dry_run(self, ops: list[FixOp], round: int = 1) -> tuple[SemanticGraph, TxReport]:
         """在深拷贝上预演修复，返回 (新图, 事务报告)。不修改原图。"""
         if round > self.max_rounds:
@@ -157,6 +176,9 @@ class Transaction:
             self._check_netlist(before, trial),
             self._check_drc(before, trial),
         ]
+        erc_guard = self._check_erc()
+        if erc_guard is not None:
+            guards.append(erc_guard)
         ok = all(g.passed for g in guards)
         report = TxReport(
             ok=ok, round=round, guards=guards,

@@ -70,6 +70,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     elif args.kind == "emi":
         from .solvers.emi import emi_report
         rep = emi_report(g, freq_hz=args.freq_hz, current_a=args.current_a)
+    elif args.kind == "erc":
+        from .erc import erc_from_semantic_graph
+        rep = erc_from_semantic_graph(g).to_dict()
     else:
         print(f"unknown check kind: {args.kind}", file=sys.stderr)
         return 2
@@ -127,7 +130,12 @@ def cmd_fix(args: argparse.Namespace) -> int:
         return 0
     from .drc import make_drc_backend
     drc_kind = getattr(args, "drc", "geometry")
-    tx = Transaction(g, drc_check=make_drc_backend(drc_kind, session=getattr(args, "eda_session", None)))
+    erc_check = None
+    if getattr(args, "erc_netlist", None):
+        from .erc import check_erc
+        erc_check = lambda: check_erc(args.erc_netlist)
+    tx = Transaction(g, drc_check=make_drc_backend(drc_kind, session=getattr(args, "eda_session", None)),
+                     erc_check=erc_check)
     # FixOp 用锁定集合过滤：把锁定图元从 affected 中剔除并阻止修改
     safe_ops = []
     for op in ops:
@@ -353,7 +361,7 @@ def build_parser() -> argparse.ArgumentParser:
     pb.set_defaults(func=cmd_graph)
 
     pc = sub.add_parser("check", help="核查")
-    pc.add_argument("kind", choices=["ddr-skew", "impedance", "return-path", "emi"])
+    pc.add_argument("kind", choices=["ddr-skew", "impedance", "return-path", "emi", "erc"])
     pc.add_argument("--graph", default=str(DEFAULT_OUT / "case_a.json"))
     pc.add_argument("--report")
     pc.add_argument("--threshold", type=float, default=50.0)
@@ -374,6 +382,7 @@ def build_parser() -> argparse.ArgumentParser:
     pf.add_argument("--drc", choices=["geometry", "eda"], default="geometry",
                     help="DRC 护栏后端：geometry=离线几何近似（默认，CI友好）；eda=真实EDA检查")
     pf.add_argument("--eda-session", help="EDA 会话 id（--drc eda 时用于写后复验）")
+    pf.add_argument("--erc-netlist", help="原理图网表 .enet（启用 ERC 复验护栏）")
     pf.set_defaults(func=cmd_fix)
 
     pw = sub.add_parser("write-back", help="把修复后的图写回 EDA 工程（闭环写回）")

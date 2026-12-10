@@ -1,0 +1,25 @@
+{
+  "backend": "semantic-graph-simplified",
+  "total": 3,
+  "by_severity": {
+    "warning": 3
+  },
+  "violations": [
+    {
+      "kind": "floating_net",
+      "net": "ADDR1",
+      "severity": "warning"
+    },
+    {
+      "kind": "floating_net",
+      "net": "CLK",
+      "severity": "warning"
+    },
+    {
+      "kind": "floating_net",
+      "net": "VDD",
+      "severity": "warning"
+    }
+  ],
+  "state": "simplified_no_schematic"
+}
