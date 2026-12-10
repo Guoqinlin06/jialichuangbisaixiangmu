@@ -35,11 +35,16 @@ class LcvProject:
         return cls(build_from_file(Path(path)))
 
     def summary(self) -> dict[str, Any]:
+        # 完整哈希是三形态一致性的权威依据（截断只作显示），2026-12-11 修复
+        full_hash = self.graph.hash()
+        sig = self.graph.netlist_signature()
         return {
             "name": self.graph.name,
             "source": self.graph.source,
-            "hash": self.graph.hash()[:16],
-            "netlist_signature": self.graph.netlist_signature()[:16],
+            "hash": full_hash,
+            "hash_short": full_hash[:16],
+            "netlist_signature": sig,
+            "netlist_signature_short": sig[:16],
             "metrics": self.graph.metrics(),
         }
 

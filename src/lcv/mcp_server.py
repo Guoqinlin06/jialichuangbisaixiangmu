@@ -42,6 +42,36 @@ TOOLS: dict[str, dict[str, Any]] = {
 }
 
 
+def _input_schema(example: dict[str, Any]) -> dict[str, Any]:
+    """把 TOOLS 的示例值转成标准 JSON Schema（MCP 客户端要求 properties 为 schema 对象）。
+
+    示例约定：字符串含 '|' → enum；'path'/'hash'/'value' → string+description；
+    数字 → integer/number；list → array。
+    """
+    props: dict[str, Any] = {}
+    for name, sample in example.items():
+        if isinstance(sample, bool):
+            props[name] = {"type": "boolean"}
+        elif isinstance(sample, int):
+            props[name] = {"type": "integer", "default": sample}
+        elif isinstance(sample, float):
+            props[name] = {"type": "number", "default": sample}
+        elif isinstance(sample, list):
+            item_type = "string"
+            if sample and isinstance(sample[0], int):
+                item_type = "integer"
+            props[name] = {"type": "array", "items": {"type": item_type}}
+        elif isinstance(sample, str) and "|" in sample:
+            props[name] = {"type": "string", "enum": sample.split("|")}
+        elif isinstance(sample, str):
+            props[name] = {"type": "string", "description": sample}
+        else:
+            props[name] = {}
+    return {"type": "object", "properties": props,
+            "required": [k for k, v in example.items()
+                         if isinstance(v, str) and v in ("path", "hash")]}
+
+
 class MCPContext:
     """会话状态：当前图、锁定对象、快照栈。"""
 
@@ -81,8 +111,11 @@ def _page(items: list[Any], offset: int, limit: int) -> dict[str, Any]:
 def tool_graph_summary(args: dict[str, Any]) -> dict[str, Any]:
     g = CTX.ensure()
     level = args.get("level", "summary")
+    # 完整哈希保证 CLI/SDK/MCP 三形态一致（截断值另给 short 字段），2026-12-11 修复
+    full_hash, sig = g.hash(), g.netlist_signature()
     base = {
-        "name": g.name, "hash": g.hash()[:16], "netlist_signature": g.netlist_signature()[:16],
+        "name": g.name, "hash": full_hash, "hash_short": full_hash[:16],
+        "netlist_signature": sig, "netlist_signature_short": sig[:16],
         "metrics": g.metrics(),
     }
     if level == "detail":
@@ -216,7 +249,8 @@ def handle(msg: dict[str, Any]) -> dict[str, Any]:
                 "result": {"protocolVersion": "2024-11-05", "serverInfo": {"name": "lcv", "version": "0.4.0"},
                            "capabilities": {"tools": {}}}}
     if method == "tools/list":
-        tools = [{"name": n, "description": v["description"], "inputSchema": {"type": "object", "properties": v["input"]}}
+        tools = [{"name": n, "description": v["description"],
+                  "inputSchema": _input_schema(v["input"])}
                  for n, v in TOOLS.items()]
         return {"jsonrpc": "2.0", "id": mid, "result": {"tools": tools}}
     if method == "tools/call":
