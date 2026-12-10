@@ -119,6 +119,9 @@ Python SDK 可直接 import：`from lcv.graph import SemanticGraph, build_from_f
 # 安装（可选依赖：numpy/scipy/rtree 用于 fd2d 精度校验与 R-tree 加速；缺席时自动降级）
 pip install -e .
 
+# 一键复现全部 4 个案例 + 132 项测试（仓库自带真实制造样本，无需外部路径）
+bash scripts/reproduce_all.sh
+
 # 1) 生成案例 A（含三类故障注入）
 PYTHONPATH=src python src/lcv/cases/case_a.py
 
