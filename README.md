@@ -75,6 +75,8 @@ lcv fix ddr-skew|return-path --graph <case.json> --dry-run   # 护栏预演，�
 lcv fix ddr-skew --graph <case.json> --commit --output <fixed.json>
 lcv diff <before.json> <after.json>       # 前后量化对照
 lcv rollback --to <hash>                  # 回滚到快照
+bash scripts/reproduce_dual_channel_live.sh  # 真实EDA会话双通道实测（两条独立API路径+门禁）
+lcv dual-check --channel-a a.json --channel-b b.json  # 对两份导出做双通道门禁比对
 lcv plan 50 --height 0.2 --er 4.5           # 阻抗规划：目标50Ω反推线宽/线距
 lcv check ddr-skew --graph outputs/case_a_before.json  # 报告含 fly-by 飞行时间核查
 lcv check emi --graph outputs/case_a_before.json   # EMI 辐射点（跨分割环路 + 开关节点）

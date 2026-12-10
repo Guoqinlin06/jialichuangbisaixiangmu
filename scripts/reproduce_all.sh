@@ -13,8 +13,9 @@ import test_drc as d, test_upgrade as u, test_offline as o
 import test_emi as em, test_erc as er, test_iterative as it
 import test_flight as fl, test_si_impairments as si, test_eco_flow as ef
 import test_stencil as st, test_impedance_plan as ip
+import test_dual_channel_live as dl
 t=p=f=0
-for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef,st,ip):
+for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef,st,ip,dl):
     for n in sorted(x for x in dir(mod) if x.startswith('test_')):
         t+=1
         try: getattr(mod,n)(); p+=1
