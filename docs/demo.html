@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>lcv 演示 · 嘉立创EDA AI 生态热身赛</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0d1117; color:#e6edf3; font-family:"Microsoft YaHei",sans-serif; overflow:hidden; }
+.slide { display:none; position:absolute; inset:0; padding:8vh 10vw; flex-direction:column; justify-content:center; }
+.slide.active { display:flex; }
+.tag { color:#58a6ff; font-size:1.2rem; letter-spacing:2px; margin-bottom:2vh; }
+h1 { font-size:3.2rem; margin-bottom:2vh; }
+h2 { font-size:1.6rem; color:#8b949e; font-weight:normal; margin-bottom:3vh; }
+p { font-size:1.25rem; line-height:1.9; color:#c9d1d9; max-width:80vw; word-break:break-all; }
+.num { position:absolute; bottom:5vh; right:8vw; color:#484f58; font-size:1rem; }
+.bar { position:fixed; bottom:0; left:0; height:4px; background:#58a6ff; width:0; }
+.hint { position:fixed; top:3vh; right:3vw; color:#484f58; font-size:.9rem; }
+</style></head><body>
+
+<div class="slide active" data-i="0">
+  <div class="tag">片头</div>
+  <h1>lcv · 签核前版图快速检查</h1>
+  <h2>一次构图 · 多求解器共享 · 检测→修复→复验闭环</h2>
+  <p>CLI / Python SDK / MCP 三形态　|　全本地运行，不上传工程数据</p>
+  <div class="num">1 / 10</div>
+</div>
+<div class="slide" data-i="1">
+  <div class="tag">总览</div>
+  <h1>16 项验收 · 五阶段路线</h1>
+  <h2>阶段1探针 → 阶段2核心闭环 → 阶段3进阶求解 → 阶段4加分三形态 → 阶段5深度优化+验收</h2>
+  <p>1.1–8.1 共 15 项 ✅　|　8.2 交付项（README/视频/CI/话题/提交）</p>
+  <div class="num">2 / 10</div>
+</div>
+<div class="slide" data-i="2">
+  <div class="tag">案例A</div>
+  <h1>案例 A · DDR 闭环（核心）</h1>
+  <h2>构图 → skew 检查 → Dry-Run 护栏 → 提交复算 → 量化对照</h2>
+  <p>DDR 摘要：{&quot;lane_count&quot;: 1, &quot;total_violations&quot;: 0, &quot;worst_margin_ps&quot;: 40.601, &quot;max_flight_time_ps&quot;: 352.196, &quot;flight_time_violations&quot;: 0}</p>
+  <div class="num">3 / 10</div>
+</div>
+<div class="slide" data-i="3">
+  <div class="tag">护栏</div>
+  <h1>四道护栏 · 原子回滚</h1>
+  <h2>锁定哈希不变 / 网表等价 / DRC 复验 / ERC 复验</h2>
+  <p>3 轮上限 + 失败原子回滚（哈希一致）；Dry-Run 全过才允许提交</p>
+  <div class="num">4 / 10</div>
+</div>
+<div class="slide" data-i="4">
+  <div class="tag">案例B</div>
+  <h1>案例 B · PDN 与电热（进阶）</h1>
+  <h2>去耦重排 / 扩铜 / 缝合过孔 / EMI 辐射点</h2>
+  <p>PDN: {}　热: {}</p>
+  <div class="num">5 / 10</div>
+</div>
+<div class="slide" data-i="5">
+  <div class="tag">SI</div>
+  <h1>眼图损伤 · 物理趋势</h1>
+  <h2>确定性噪声 + 邻近网络容性串扰</h2>
+  <p>眼高随损伤单调退化：理想 → 加噪声 → 加串扰 → 两者叠加（详见 advanced_report.json）</p>
+  <div class="num">6 / 10</div>
+</div>
+<div class="slide" data-i="6">
+  <div class="tag">案例C</div>
+  <h1>案例 C · 制造包反向核验（加分）</h1>
+  <h2>Gerber/钻孔/钢网/坐标/BOM 五类制造文件反向提取</h2>
+  <p>五类错误拦截率=100.0% 误报=0　语义重建真实网络=42/42　钢网开口=133</p>
+  <div class="num">7 / 10</div>
+</div>
+<div class="slide" data-i="7">
+  <div class="tag">实测</div>
+  <h1>双通道交叉校验 · 真实 EDA 实测</h1>
+  <h2>通道A 图元get接口 ↔ 通道B 网络/ID接口（两条独立API路径）</h2>
+  <p>实测门禁通过=True，5 项指标一致（网络/走线/过孔/铜皮/线长）</p>
+  <div class="num">8 / 10</div>
+</div>
+<div class="slide" data-i="8">
+  <div class="tag">深度优化</div>
+  <h1>阶段5 · 十轮深度优化</h1>
+  <h2>一次一次来，每轮独立提交推送</h2>
+  <p>修复6个真bug（差分字段/英制单位/门禁边界/优化幂等/蛇形越界/眼高算法）；测试 85→117 项全通过</p>
+  <div class="num">9 / 10</div>
+</div>
+<div class="slide" data-i="9">
+  <div class="tag">结尾</div>
+  <h1>#嘉立创EDA AI 生态热身赛</h1>
+  <h2>偏差与失败样本全部公示 · 一键复现全部验收证据</h2>
+  <p>bash scripts/reproduce_all.sh　|　bash scripts/reproduce_dual_channel_live.sh</p>
+  <div class="num">10 / 10</div>
+</div>
+<div class="bar" id="bar"></div>
+<div class="hint">← → 切换 · 空格暂停</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')]; let i=0,timer=null,paused=false;
+const bar=document.getElementById('bar'); const DUR=4500;
+function show(n){ i=(n+slides.length)%slides.length; slides.forEach((s,k)=>s.classList.toggle('active',k===i)); bar.style.width='0'; }
+function play(){ clearInterval(timer); if(paused)return; let t=0; timer=setInterval(()=>{ t+=50; bar.style.width=(t/DUR*100)+'%'; if(t>=DUR)show(i+1); },50); }
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){show(i+1);play();} if(e.key==='ArrowLeft'){show(i-1);play();} if(e.code==='Space'){paused=!paused;play();e.preventDefault();} });
+play();
+</script></body></html>

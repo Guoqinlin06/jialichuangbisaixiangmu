@@ -28,8 +28,11 @@ import test_emi as em, test_erc as er, test_iterative as it
 import test_flight as fl, test_si_impairments as si, test_eco_flow as ef
 import test_stencil as st, test_impedance_plan as ip
 import test_dual_channel_live as dl
+import test_determinism as det, test_cli_errors as ce, test_roundtrip as rt
+import test_units as un, test_gate_boundary as gb, test_thermal_idempotent as ti
+import test_serpentine_legal as sl, test_report_schema as rs
 total=passed=failed=0
-for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef,st,ip,dl):
+for mod in (c,a,m,d,u,o,em,er,it,fl,si,ef,st,ip,dl,det,ce,rt,un,gb,ti,sl,rs):
     for name in sorted(x for x in dir(mod) if x.startswith('test_')):
         total+=1
         try: getattr(mod,name)(); passed+=1
