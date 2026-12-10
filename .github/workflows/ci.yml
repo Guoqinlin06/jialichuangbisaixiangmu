@@ -1,0 +1,50 @@
+name: lcv regression CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: 纯标准库回归（无第三方依赖）
+        run: |
+          PYTHONPATH=src python -c "
+import sys
+sys.path.insert(0,'tests')
+import test_core as c, test_advanced as a, test_manufacturing as m
+total=passed=failed=0
+for mod in (c,a,m):
+    for name in sorted(x for x in dir(mod) if x.startswith('test_')):
+        total+=1
+        try: getattr(mod,name)(); passed+=1
+        except Exception as e:
+            print('FAIL', mod.__name__, name, repr(e)); failed+=1
+print('TOTAL', total, 'passed', passed, 'failed', failed)
+sys.exit(1 if failed else 0)
+"
+      - name: 案例 A 端到端闭环复现
+        run: |
+          PYTHONPATH=src python src/lcv/cases/case_a.py
+          PYTHONPATH=src python -m lcv.cli graph build outputs/case_a_before.json
+          PYTHONPATH=src python -m lcv.cli check ddr-skew --graph outputs/case_a_before.json --report outputs/ci_before.json
+          PYTHONPATH=src python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --commit --output outputs/ci_fixed.json
+          PYTHONPATH=src python -m lcv.cli check ddr-skew --graph outputs/ci_fixed.json --report outputs/ci_after.json
+          PYTHONPATH=src python -c "
+import json
+b=json.load(open('outputs/ci_before.json',encoding='utf-8'))
+a=json.load(open('outputs/ci_after.json',encoding='utf-8'))
+assert a['summary']['total_violations']==0, 'skew fix must close violations'
+assert a['summary']['worst_margin_ps']>b['summary']['worst_margin_ps'], 'margin must improve'
+print('CI CLOSURE OK: violations',b['summary']['total_violations'],'->',a['summary']['total_violations'])
+"

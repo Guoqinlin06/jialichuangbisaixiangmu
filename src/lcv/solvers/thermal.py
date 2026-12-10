@@ -44,16 +44,24 @@ def ipc2152_bottleneck(width_mil: float, current_a: float, copper_oz: float = 1.
 
 def _solve_laplace_with_sources(a: list[list[float]], b: list[float],
                                 tol: float = 1e-6, max_iter: int = 800) -> list[float]:
-    """Jacobi 迭代解热传导离散方程（对角占优，收敛有保证）。"""
+    """Jacobi 迭代解热传导离散方程。
+
+    稀疏优化：预提取每行的非零邻居，迭代时只算 O(非零元) 而非 O(n)。
+    24×24 网格从 O(n²) 降为 O(n)，耗时从分钟级降到秒级。
+    """
     n = len(b)
+    rows = [[(j, a[i][j]) for j in range(n) if j != i and a[i][j] != 0.0] for i in range(n)]
+    diag = [a[i][i] for i in range(n)]
     x = [0.0] * n
     for _ in range(max_iter):
         new, max_diff = [], 0.0
         for i in range(n):
-            s = b[i] - sum(a[i][j] * x[j] for j in range(n) if j != i)
-            v = s / a[i][i] if abs(a[i][i]) > 1e-15 else 0.0
+            s = b[i] - sum(coef * x[j] for j, coef in rows[i])
+            v = s / diag[i] if abs(diag[i]) > 1e-15 else 0.0
             new.append(v)
-            max_diff = max(max_diff, abs(v - x[i]))
+            d = abs(v - x[i])
+            if d > max_diff:
+                max_diff = d
         x = new
         if max_diff < tol:
             break

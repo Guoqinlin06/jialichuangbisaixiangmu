@@ -8,6 +8,7 @@
 
 ## 0. 当前状态（如实标注）
 
+> **本版为可迭代版本（v0.5），不是终版。** 后续升级优化方向见 [后续升级优化清单](docs/后续升级优化清单.md)。
 > 每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)。
 
 | 项目 | 状态 |
@@ -107,18 +108,41 @@ python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --commit --out
 python -m lcv.cli check ddr-skew --graph outputs/case_a_fixed.json --report outputs/after.json
 python -m lcv.cli diff outputs/before.json outputs/after.json
 
-# 3) 一键复现（Windows）
-scripts\run_case_a.bat
+# 3) 一键复现全部案例（A/B/C/D + 27 项回归）
+bash scripts/reproduce_all.sh        # Windows: Git Bash 运行
 
-# 回归测试（无需 pytest，纯标准库）
-PYTHONPATH=src python -c "import sys;sys.path.insert(0,'tests');import test_core as t;fns=sorted(x for x in dir(t) if x.startswith('test_'));[getattr(t,f)() for f in fns];print('PASS',len(fns))"
+# 4) 进阶与制造包核验
+python src/lcv/cases/case_b.py
+python -m lcv.cli advanced --output outputs/advanced_report.json
+python -m lcv.cli verify --output outputs/verify_report.json
 
-# 4. 接真实 EDA 工程（需先 lceda-pro open 取得 session）
+# 5) 接真实 EDA 工程（需先 lceda-pro open 取得 session）
 lceda-pro open --headless true
 lceda-pro invoke --session <id> --code-file probe/export_graph.js    # 导出语义图 JSON
 ```
 
-预期结果：案例 A 修复前后 skew 违规 1 → 0，裕量 -82.1 → +47.1 ps；三道护栏（锁定哈希/网表等价/DRC）全通过。
+**三形态用法（同一输入、同一结果）**：
+
+```bash
+# CLI
+python -m lcv.cli check ddr-skew --graph outputs/case_a_before.json
+
+# Python SDK
+python -c "from lcv.sdk import LcvProject; p=LcvProject.load('outputs/case_a_before.json'); print(p.summary()); print(p.check('ddr-skew')['summary'])"
+
+# MCP Server（七工具，stdio JSON-RPC）
+python -m lcv.cli mcp serve
+# 另开终端：echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python -m lcv.cli mcp serve
+```
+
+预期结果：案例 A 修复前后 skew 违规 1 → 0，裕量 -82.1 → +47.1 ps；三道护栏（锁定哈希/网表等价/DRC）全通过。案例 C 五类错误拦截率 100%、误报 0。
+
+## 8.1 文档导航
+
+- 立项对齐：[立项方案摘要](docs/立项方案摘要.md) · [五阶段执行计划](docs/阶段执行计划.md) · [16 项目标验收表](docs/目标验收表.md)
+- 阶段报告：[阶段1探针](probe/结论报告.md) · [阶段2核心](docs/阶段2执行报告.md) · [阶段3进阶](docs/阶段3执行报告.md) · [阶段4三形态](docs/阶段4执行报告.md)
+- 交付材料：[演示视频脚本](docs/演示视频脚本.md) · [偏差与失败样本公示](docs/偏差与失败样本.md)
+- 证据：`evidence/`（运行时探针）· `outputs/*.json`（案例报告，可复现）
 
 ## 9. 已知局限
 
@@ -127,6 +151,9 @@ lceda-pro invoke --session <id> --code-file probe/export_graph.js    # 导出语
 - 坐标单位为 mil（实测结论）。
 - 阻抗的二维有限差分校验（fd2d）在 numpy/scipy 可用时才启用，缺席时跳过并披露；解析公式（Hammerstad/IPC-2141）纯 Python 实现，不依赖第三方库。
 - 本环境 Python 3.13 的 PyPI 镜像无匹配的 numpy/scipy wheel，核心功能以纯标准库实现，依赖库缺席不影响主流程。
+- 精度定位：签核前快速检查，非商业场求解器替代。每项求解器均披露对标偏差，详见 [偏差与失败样本公示](docs/偏差与失败样本.md)。
+- 制造包反向核验以"干净重建网表"为基准自比对（样本未附原理图网表机器映射）；完整多层连通需全部铜层 + 层间过孔映射。
+- 工具不调用大模型、不上传工程数据；MCP 为受控接口，是否接入 Agent 由使用者决定。
 
 ## 10. 参考
 

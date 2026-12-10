@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# lcv 全案例一键复现（CI 与本地通用）
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONPATH=src
+
+echo "========== 回归测试 =========="
+python -c "
+import sys
+sys.path.insert(0,'tests')
+import test_core as c, test_advanced as a, test_manufacturing as m
+t=p=f=0
+for mod in (c,a,m):
+    for n in sorted(x for x in dir(mod) if x.startswith('test_')):
+        t+=1
+        try: getattr(mod,n)(); p+=1
+        except Exception as e: print('FAIL',mod.__name__,n,repr(e)); f+=1
+print('TOTAL',t,'passed',p,'failed',f)
+sys.exit(1 if f else 0)
+"
+
+echo "========== 案例 A：DDR 闭环 =========="
+python src/lcv/cases/case_a.py
+python -m lcv.cli graph build outputs/case_a_before.json
+python -m lcv.cli check ddr-skew --graph outputs/case_a_before.json --report outputs/before.json
+python -m lcv.cli check impedance --graph outputs/case_a_before.json --report outputs/check_imp_before.json
+python -m lcv.cli check return-path --graph outputs/case_a_before.json --report outputs/check_rp_before.json
+python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --dry-run --report outputs/fix_dry.json
+python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --commit --output outputs/case_a_fixed.json --report outputs/fix_commit.json
+python -m lcv.cli check ddr-skew --graph outputs/case_a_fixed.json --report outputs/after.json
+python -m lcv.cli diff outputs/before.json outputs/after.json --output outputs/diff.json
+
+echo "========== 案例 B/D：进阶报告 =========="
+python src/lcv/cases/case_b.py
+python -m lcv.cli advanced --output outputs/advanced_report.json
+
+echo "========== 案例 C：制造包核验 =========="
+python -m lcv.cli verify --output outputs/verify_report.json
+
+echo "========== 全部复现完成 =========="
