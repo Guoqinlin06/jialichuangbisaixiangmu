@@ -563,7 +563,24 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return int(args.func(args))
+    # 统一错误翻译：CLI 主通道不向用户抛裸 traceback（阶段5第3轮）
+    try:
+        return int(args.func(args))
+    except FileNotFoundError as e:
+        print(f"[ERROR E001] 文件不存在: {e.filename or e}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"[ERROR E002] JSON 解析失败（第{e.lineno}行第{e.colno}列）: {e.msg}", file=sys.stderr)
+        return 3
+    except ValueError as e:
+        print(f"[ERROR E003] 参数或数据无效: {e}", file=sys.stderr)
+        return 4
+    except KeyError as e:
+        print(f"[ERROR E004] 缺少必需字段: {e}", file=sys.stderr)
+        return 5
+    except PermissionError as e:
+        print(f"[ERROR E005] 权限不足: {e}", file=sys.stderr)
+        return 6
 
 
 if __name__ == "__main__":
