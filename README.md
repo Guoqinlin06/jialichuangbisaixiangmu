@@ -8,16 +8,17 @@
 
 ## 0. 当前状态（如实标注）
 
-> ⚠️ 本仓库处于**骨架阶段**：以下功能均为**立项规划**，尚未实现。每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)，会随开发逐项更新。
+> 每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)。
 
 | 项目 | 状态 |
 |---|---|
 | 仓库骨架 / 验收表 | ✅ 已建立 |
-| CLI 能力探针 | ⏳ 待执行（阶段一） |
-| 语义图底座 / 叠层阻抗 / 高速通道（核心） | ⏳ 未开始 |
-| SI-PI / 电热 EMI / BGA-ECO（进阶） | ⏳ 未开始 |
-| 制造包反向核验（加分） | ⏳ 未开始 |
-| 三形态（CLI / Python SDK / MCP） | ⏳ 未开始 |
+| CLI 能力探针（阶段 1） | ✅ 完成，走线/过孔/铜皮增删改实测全通过 |
+| 语义图底座 / 叠层阻抗 / 高速通道（核心，阶段 2） | ✅ 已实现，案例 A 端到端闭环通过 |
+| 事务护栏（快照/网表等价/DRC复验/回滚/3轮上限） | ✅ 已实现 + 11 项回归测试通过 |
+| SI-PI / 电热 EMI / BGA-ECO（进阶，阶段 3） | ⏳ 未开始 |
+| 制造包反向核验（加分，阶段 4） | ⏳ 未开始 |
+| 三形态（CLI / Python SDK / MCP） | 🟡 CLI 已实现；SDK 待封装、MCP 待阶段 4 |
 
 ## 1. 定位与边界
 
@@ -59,26 +60,28 @@
 - **降级/交叉校验**：`.eprj3` 离线解析。
 - **双通道一致性**：构图后比对器件数 / 网络数 / 走线总长 / 铜皮面积 / 过孔数，超阈值拒绝写回。
 
-## 5. 命令骨架（规划，尚未实现）
+## 5. 命令（CLI 已实现）
 
 ```
-lcv graph build      # 构图 + 切片
-lcv check            # 运行检查
-lcv fix --dry-run    # 生成修复方案并预览
-lcv fix --commit     # 提交修复并复验
-lcv diff             # 前后量化对照
-lcv rollback         # 回滚到快照
-lcv mcp serve        # 启动 MCP Server（七个工具）
+lcv graph build <case.json>              # 构图 + 落快照
+lcv check ddr-skew|impedance|return-path --graph <case.json> --report <out.json>
+lcv fix ddr-skew|return-path --graph <case.json> --dry-run   # 护栏预演，不写盘
+lcv fix ddr-skew --graph <case.json> --commit --output <fixed.json>
+lcv diff <before.json> <after.json>       # 前后量化对照
+lcv rollback --to <hash>                  # 回滚到快照
+lcv mcp serve                             # 启动 MCP Server（阶段 4）
 ```
 
-## 6. 验证案例（规划）
+Python SDK 可直接 import：`from lcv.graph import SemanticGraph, build_from_file`、`from lcv.tx import Transaction`、`from lcv.solvers import ...`。
 
-| 案例 | 档位 | 内容 |
-|---|---|---|
-| A | 核心 | 含 DDR 的多层高速板，第一个端到端验收门 |
-| B | 进阶 | 功率板（电源/电热） |
-| C | 加分 | 制造包反向核验（故意注入错误，测拦截率） |
-| D | 核心保障 | 异常与原子回滚 |
+## 6. 验证案例
+
+| 案例 | 档位 | 内容 | 状态 |
+|---|---|---|---|
+| A | 核心 | 6 层 DDR3 高速板，注入 skew/叠层/跨分割三类故障，端到端闭环 | ✅ 通过 |
+| B | 进阶 | 功率板（电源/电热） | ⏳ 阶段 3 |
+| C | 加分 | 制造包反向核验（故意注入错误，测拦截率） | ⏳ 阶段 4 |
+| D | 核心保障 | 异常与原子回滚 | 🟡 护栏已测试，端到端案例待阶段 3 |
 
 ## 7. 分阶段执行计划
 
@@ -86,13 +89,43 @@ lcv mcp serve        # 启动 MCP Server（七个工具）
 
 ## 8. 安装与运行
 
-> 待阶段一完成后补充。届时会给出：安装步骤、三形态用法、各案例运行命令与预期结果、一键复现脚本。
+环境：Python ≥ 3.10。核心功能纯标准库即可运行。
+
+```bash
+# 安装（可选依赖：numpy/scipy/rtree 用于 fd2d 精度校验与 R-tree 加速；缺席时自动降级）
+pip install -e .
+
+# 1) 生成案例 A（含三类故障注入）
+PYTHONPATH=src python src/lcv/cases/case_a.py
+
+# 2) 端到端闭环
+python -m lcv.cli graph build outputs/case_a_before.json
+python -m lcv.cli check ddr-skew --graph outputs/case_a_before.json --report outputs/before.json
+python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --dry-run
+python -m lcv.cli fix ddr-skew --graph outputs/case_a_before.json --commit --output outputs/case_a_fixed.json
+python -m lcv.cli check ddr-skew --graph outputs/case_a_fixed.json --report outputs/after.json
+python -m lcv.cli diff outputs/before.json outputs/after.json
+
+# 3) 一键复现（Windows）
+scripts\run_case_a.bat
+
+# 回归测试（无需 pytest，纯标准库）
+PYTHONPATH=src python -c "import sys;sys.path.insert(0,'tests');import test_core as t;fns=sorted(x for x in dir(t) if x.startswith('test_'));[getattr(t,f)() for f in fns];print('PASS',len(fns))"
+
+# 4. 接真实 EDA 工程（需先 lceda-pro open 取得 session）
+lceda-pro open --headless true
+lceda-pro invoke --session <id> --code-file probe/export_graph.js    # 导出语义图 JSON
+```
+
+预期结果：案例 A 修复前后 skew 违规 1 → 0，裕量 -82.1 → +47.1 ps；三道护栏（锁定哈希/网表等价/DRC）全通过。
 
 ## 9. 已知局限
 
 - 依赖本机安装嘉立创 EDA 专业版客户端 + 终端执行权限；纯云端或无终端环境不可用。
 - 在线模式下文件系统白名单为空，制造文件需通过 API 读回内容后本地落盘。
 - 坐标单位为 mil（实测结论）。
+- 阻抗的二维有限差分校验（fd2d）在 numpy/scipy 可用时才启用，缺席时跳过并披露；解析公式（Hammerstad/IPC-2141）纯 Python 实现，不依赖第三方库。
+- 本环境 Python 3.13 的 PyPI 镜像无匹配的 numpy/scipy wheel，核心功能以纯标准库实现，依赖库缺席不影响主流程。
 
 ## 10. 参考
 

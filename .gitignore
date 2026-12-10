@@ -18,9 +18,16 @@ node_modules/
 *.step
 *.stp
 
-# 生成物（报告可按需要选择性入库，这里默认忽略 outputs 明细）
+# 生成物：默认忽略，但案例输入与 JSON 报告需入库（比赛要求可复现 + 附报告）
 outputs/*
 !outputs/.gitkeep
+!outputs/case_a_*.json
+!outputs/before.json
+!outputs/after.json
+!outputs/diff.json
+!outputs/check_*.json
+!outputs/fix_*.json
+!outputs/graph_snapshot.json
 
 # 探针/调试临时产物
 probe/tmp/

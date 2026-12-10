@@ -1,0 +1,127 @@
+"""阶段 2 核心回归测试：语义图 / 事务护栏 / 求解器 / 闭环。
+
+运行：python -m pytest tests/test_core.py -q
+"""
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from lcv.graph.model import (  # noqa: E402
+    Component, Layer, Material, Net, Pin, Pour, SemanticGraph, Stackup, Track, Via,
+)
+from lcv.graph.builder import graph_from_json  # noqa: E402
+from lcv.tx import Transaction, FixOp  # noqa: E402
+from lcv.solvers.impedance import microstrip_z0  # noqa: E402
+from lcv.solvers.returnpath import scan_return_path, inject_split_fault, point_in_polygon  # noqa: E402
+from lcv.solvers.ddr import extract_byte_lanes, check_skew, fix_skew  # noqa: E402
+
+
+def sample_graph():
+    st = Stackup(layers=[
+        Layer(1, "L1", "signal", 1.4, Material("FR4", 4.5)),
+        Layer(2, "GND1", "plane", 1.4, Material("FR4", 4.5)),
+    ])
+    g = SemanticGraph("t", st)
+    g.nets = [Net("DQ0"), Net("DQS0"), Net("GND")]
+    g.components = [Component("U1", pins=[Pin("1", "DQ0", 0, 0)])]
+    g.tracks = [
+        Track("t1", "DQ0", 1, 0, 0, 100, 0, 10),
+        Track("t2", "DQ0", 1, 100, 0, 200, 0, 10),
+    ]
+    g.vias = [Via("v1", "GND", 50, 0, 24, 12)]
+    g.pours = [Pour("p1", "GND", 2, [0, 0, 1000, 0, 1000, 1000, 0, 1000])]
+    return g
+
+
+def test_graph_hash_deterministic():
+    g = sample_graph()
+    assert g.hash() == copy.deepcopy(g).hash()
+
+
+def test_graph_canonical_roundtrip():
+    g = sample_graph()
+    raw = json.loads(g.to_json())
+    g2 = graph_from_json(raw)
+    assert g.hash() == g2.hash(), "canonical JSON roundtrip must preserve hash"
+
+
+def test_netlist_signature_ignores_geometry():
+    g = sample_graph()
+    sig = g.netlist_signature()
+    g.tracks[0].width = 999
+    assert g.netlist_signature() == sig
+
+
+def test_slice_by_net():
+    g = sample_graph()
+    s = g.slice_by_net(["DQ0"])
+    assert len(s.tracks) == 2
+    assert s.net_names() == ["DQ0"]
+
+
+def test_transaction_allows_safe_change():
+    g = sample_graph()
+    op = FixOp("widen", lambda x: setattr(x.get_primitive("t1"), "width", 20), ["t1"])
+    tx = Transaction(g, locked_ids={"t2"})
+    trial, rep = tx.dry_run([op])
+    assert rep.ok and trial.get_primitive("t1").width == 20
+    assert g.get_primitive("t1").width == 10, "original graph must be untouched"
+
+
+def test_transaction_blocks_locked_change():
+    g = sample_graph()
+    op = FixOp("touch locked", lambda x: setattr(x.get_primitive("t2"), "width", 99))
+    tx = Transaction(g, locked_ids={"t2"})
+    _, rep = tx.dry_run([op])
+    assert not rep.ok
+    assert any(g.name == "locked_hash" and not g.passed for g in rep.guards)
+
+
+def test_transaction_blocks_netlist_change():
+    g = sample_graph()
+    def break_net(x):
+        x.components[0].pins[0].net = "OTHER"
+    _, rep = Transaction(g).dry_run([FixOp("net change", break_net)])
+    assert not rep.ok
+    assert any(g.name == "netlist_equiv" and not g.passed for g in rep.guards)
+
+
+def test_point_in_polygon():
+    square = [0, 0, 100, 0, 100, 100, 0, 100]
+    assert point_in_polygon(50, 50, square)
+    assert not point_in_polygon(150, 50, square)
+
+
+def test_split_injection_detected():
+    g = sample_graph()
+    g.tracks = [Track("addr", "ADDR", 1, 100, 100, 900, 100, 6)]
+    assert scan_return_path(g)["summary"]["split_count"] == 0
+    gf = inject_split_fault(g, "ADDR", "addr", (400, 50), (600, 150))
+    assert scan_return_path(gf)["summary"]["split_count"] == 1
+
+
+def test_skew_fix_closes_violation():
+    st = Stackup(layers=[Layer(1, "L1", "signal", 1.4, Material("FR4", 4.5))])
+    g = SemanticGraph("ddr", st)
+    g.nets = [Net("DQ0"), Net("DQS0")]
+    g.tracks = [
+        Track("dqs", "DQS0", 1, 0, 0, 1000, 0, 7),
+        Track("dq0", "DQ0", 1, 0, 100, 300, 100, 7),
+    ]
+    lane = extract_byte_lanes(g)[0]
+    before = check_skew(g, lane, threshold_ps=50)
+    assert before.violations
+    fixed = fix_skew(g, lane, before)
+    after = check_skew(fixed, extract_byte_lanes(fixed)[0], threshold_ps=50)
+    assert not after.violations
+    assert after.margin_ps > before.margin_ps
+
+
+def test_microstrip_reasonable():
+    z, er = microstrip_z0(6 * 0.0254, 4 * 0.0254, 4.5)
+    assert 40 < z < 90
+    assert 2 < er < 4

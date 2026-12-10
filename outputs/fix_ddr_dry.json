@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "round": 1,
+  "guards": [
+    {
+      "name": "locked_hash",
+      "passed": true,
+      "detail": "锁定对象数=0, 全部不变"
+    },
+    {
+      "name": "netlist_equiv",
+      "passed": true,
+      "detail": "网表签名一致"
+    },
+    {
+      "name": "drc_recheck",
+      "passed": true,
+      "detail": "未提供 DRC 钩子（跳过，CLI 侧复验仍执行）"
+    }
+  ],
+  "before_hash": "4ccc3b5c305c891a3b8fca1f858d1a20fc1c91270812f58f2842ad14b9e91138",
+  "after_hash": "ca75036ff8438c76d569d8ed452c9e455dde35030f016add2e7a4bbb3521c8f2",
+  "before_metrics": {
+    "component_count": 5,
+    "net_count": 15,
+    "track_total_length_mil": 16375.0,
+    "pour_total_area_mil2": 24000000.0,
+    "via_count": 10
+  },
+  "after_metrics": {
+    "component_count": 5,
+    "net_count": 15,
+    "track_total_length_mil": 17674.348,
+    "pour_total_area_mil2": 24000000.0,
+    "via_count": 10
+  },
+  "ops": [
+    "skew_fix:DQ0:DQ0"
+  ],
+  "rollback_to": null,
+  "error": ""
+}

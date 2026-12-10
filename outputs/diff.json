@@ -1,0 +1,124 @@
+{
+  "summary": {
+    "before": {
+      "lane_count": 1,
+      "total_violations": 1,
+      "worst_margin_ps": -82.074
+    },
+    "after": {
+      "lane_count": 1,
+      "total_violations": 0,
+      "worst_margin_ps": 47.065
+    }
+  },
+  "lanes": {
+    "before": [
+      {
+        "lane": {
+          "name": "DQ0",
+          "dq_nets": [
+            "DQ0",
+            "DQ1",
+            "DQ2",
+            "DQ3",
+            "DQ4",
+            "DQ5",
+            "DQ6",
+            "DQ7"
+          ],
+          "dqs_net": "DQS0",
+          "dm_net": "DM0",
+          "track_count": 10
+        },
+        "topology": "point-to-point",
+        "skew": {
+          "lane": "DQ0",
+          "reference_net": "DQS0",
+          "reference_delay_ps": 220.123,
+          "per_net_delay_ps": {
+            "DQ0": 88.049,
+            "DQ1": 217.922,
+            "DQ2": 218.655,
+            "DQ3": 217.188,
+            "DQ4": 217.922,
+            "DQ5": 218.655,
+            "DQ6": 217.188,
+            "DQ7": 217.922,
+            "DM0": 217.188,
+            "DQS0": 220.123
+          },
+          "per_net_skew_ps": {
+            "DQ0": -132.074,
+            "DQ1": -2.201,
+            "DQ2": -1.467,
+            "DQ3": -2.935,
+            "DQ4": -2.201,
+            "DQ5": -1.467,
+            "DQ6": -2.935,
+            "DQ7": -2.201,
+            "DM0": -2.935
+          },
+          "max_skew_ps": 132.074,
+          "threshold_ps": 50.0,
+          "violations": [
+            "DQ0"
+          ],
+          "margin_ps": -82.074
+        }
+      }
+    ],
+    "after": [
+      {
+        "lane": {
+          "name": "DQ0",
+          "dq_nets": [
+            "DQ0",
+            "DQ1",
+            "DQ2",
+            "DQ3",
+            "DQ4",
+            "DQ5",
+            "DQ6",
+            "DQ7"
+          ],
+          "dqs_net": "DQS0",
+          "dm_net": "DM0",
+          "track_count": 18
+        },
+        "topology": "fly-by",
+        "skew": {
+          "lane": "DQ0",
+          "reference_net": "DQS0",
+          "reference_delay_ps": 220.123,
+          "per_net_delay_ps": {
+            "DQ0": 220.123,
+            "DQ1": 217.922,
+            "DQ2": 218.655,
+            "DQ3": 217.188,
+            "DQ4": 217.922,
+            "DQ5": 218.655,
+            "DQ6": 217.188,
+            "DQ7": 217.922,
+            "DM0": 217.188,
+            "DQS0": 220.123
+          },
+          "per_net_skew_ps": {
+            "DQ0": -0.0,
+            "DQ1": -2.201,
+            "DQ2": -1.467,
+            "DQ3": -2.935,
+            "DQ4": -2.201,
+            "DQ5": -1.467,
+            "DQ6": -2.935,
+            "DQ7": -2.201,
+            "DM0": -2.935
+          },
+          "max_skew_ps": 2.935,
+          "threshold_ps": 50.0,
+          "violations": [],
+          "margin_ps": 47.065
+        }
+      }
+    ]
+  }
+}
