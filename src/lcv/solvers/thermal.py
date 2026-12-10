@@ -137,15 +137,20 @@ def thermal_fixes(graph: SemanticGraph, target_net: str = "VCC") -> dict[str, An
     """版图优化：扩铜 + 缝合过孔，返回新图与量化收益。"""
     g = copy.deepcopy(graph)
     before_area = sum(p.area() for p in g.pours)
+    # 幂等性（阶段5第7轮）：已扩铜的层带标记，避免重复调用面积持续膨胀
+    expanded = set(g.meta.get("thermal_expanded_pours", []))
     for p in g.pours:
-        if p.net != target_net:
+        if p.net != target_net or p.id in expanded:
             continue
         x1, y1, x2, y2 = p.bbox()
         dx, dy = (x2 - x1) * 0.10, (y2 - y1) * 0.10
         p.polygon = [x1 - dx, y1 - dy, x2 + dx, y1 - dy,
                      x2 + dx, y2 + dy, x1 - dx, y2 + dy]
+        expanded.add(p.id)
     after_area = sum(p.area() for p in g.pours)
 
+    # 幂等性：缝合过孔按 id 去重，已存在则不再追加
+    existing_ids = {v.id for v in g.vias}
     added = 0
     for p in g.pours:
         if p.net != target_net:
@@ -153,11 +158,15 @@ def thermal_fixes(graph: SemanticGraph, target_net: str = "VCC") -> dict[str, An
         x1, y1, x2, y2 = p.bbox()
         for i in range(3):
             for j in range(2):
+                vid = f"stitch_{p.id}_{i}_{j}"
+                if vid in existing_ids:
+                    continue
                 x = x1 + (x2 - x1) * (i + 1) / 4
                 y = y1 + (y2 - y1) * (j + 1) / 3
-                g.vias.append(Via(id=f"stitch_{p.id}_{i}_{j}", net="GND",
-                                  x=x, y=y, diameter=24, drill=12))
+                g.vias.append(Via(id=vid, net="GND", x=x, y=y, diameter=24, drill=12))
+                existing_ids.add(vid)
                 added += 1
+    g.meta = {**g.meta, "thermal_expanded_pours": sorted(expanded)}
 
     return {
         "before_pour_area_mil2": round(before_area, 2),
