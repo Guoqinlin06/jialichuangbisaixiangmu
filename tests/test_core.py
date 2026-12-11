@@ -125,3 +125,18 @@ def test_microstrip_reasonable():
     z, er = microstrip_z0(6 * 0.0254, 4 * 0.0254, 4.5)
     assert 40 < z < 90
     assert 2 < er < 4
+
+
+def test_case_a_expected_counts_from_source():
+    """验收 1.1：案例 A 建图后比对器件数/网络数（对照构造时的已知期望，非循环自比对）。
+
+    期望来自 case_a.py 的显式构造：U1 控制器 + U2-U5 四颗 DDR = 5 器件；
+    DQ0-DQ7 + DQS0/DM0/ADDR0/ADDR1/CLK/GND/VDD = 15 网络。
+    """
+    from lcv.cases.case_a import build_case_a
+    g = build_case_a(variant="before")
+    m = g.metrics()
+    assert m["component_count"] == 5
+    assert m["net_count"] == 15
+    assert {c.ref for c in g.components} == {"U1", "U2", "U3", "U4", "U5"}
+    assert {"DQ0", "DQS0", "CLK", "GND", "VDD"} <= set(g.net_names())
