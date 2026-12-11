@@ -28,16 +28,26 @@ class _GridIndex:
                 self._cells.setdefault((gx, gy), []).append(item)
 
     def query(self, bbox: BBox) -> list[Any]:
+        """返回与 bbox 真正相交的图元（与 R-tree backend 行为一致）。
+
+        先前只按覆盖 cell 收集候选、未做精确相交过滤，会返回相邻 cell 中
+        实际不与查询框重叠的图元（假阳性），导致 grid 退化版与 rtree 版结果不一致。
+        2026-12-11 修正：缓存每个图元的 bbox，命中后做精确相交判定。
+        """
         x1, y1, x2, y2 = bbox
         seen: set[int] = set()
         out = []
+        boxes = {id(item): box for box, item in self._items}
         for gx in range(int(x1 // self.cell), int(x2 // self.cell) + 1):
             for gy in range(int(y1 // self.cell), int(y2 // self.cell) + 1):
                 for item in self._cells.get((gx, gy), []):
                     if id(item) in seen:
                         continue
                     seen.add(id(item))
-                    out.append(item)
+                    bx1, by1, bx2, by2 = boxes[id(item)]
+                    # 精确 bbox 相交（含边界接触）
+                    if bx1 <= x2 and bx2 >= x1 and by1 <= y2 and by2 >= y1:
+                        out.append(item)
         return out
 
     def __len__(self) -> int:

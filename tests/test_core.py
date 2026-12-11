@@ -279,3 +279,33 @@ def test_locked_hash_fails_closed_on_missing_lock_id():
     guard = next(g for g in rep.guards if g.name == "locked_hash")
     assert not guard.passed, "空锁定不得假通过"
     assert "未找到" in guard.detail
+
+
+def test_grid_index_query_exact_intersection():
+    """阶段二1.1：grid退化索引须只返回与查询框真正相交的图元（与rtree一致）。
+
+    旧实现按覆盖cell收集后不做精确过滤，相邻cell中不相交的图元会被误返回。
+    """
+    from lcv.graph.index import SpatialIndex, build_index, query_region
+    from lcv.graph.model import SemanticGraph, Stackup, Layer, Material, Track, Via
+
+    # 直接测底层索引
+    idx = SpatialIndex(use_rtree=False, cell=200)
+    idx.insert((0, 0, 100, 100), "A")
+    idx.insert((5000, 5000, 5100, 5100), "B")
+    assert idx.query((150, 150, 250, 250)) == []  # A的bbox(0-100)与此框不相交
+    assert idx.query((300, 300, 400, 400)) == []
+    assert idx.query((50, 50, 150, 150)) == ["A"]  # 真正相交
+
+    # 测公开API query_region
+    st = Stackup(layers=[Layer(1, "L", "signal", 1.4, Material("FR4", 4.5))])
+    g = SemanticGraph("t", st)
+    g.tracks = [Track("t1", "N", 1, 0, 0, 100, 100, 6),
+                Track("t2", "N", 1, 5000, 5000, 5100, 5100, 6)]
+    g.vias = [Via("v1", "N", 10, 10, 24, 12)]
+    gi = build_index(g, backend="grid")
+    near = query_region(gi, (0, 0, 200, 200))
+    assert {t.id for t in near["tracks"]} == {"t1"}
+    assert {v.id for v in near["vias"]} == {"v1"}
+    far = query_region(gi, (3000, 3000, 4000, 4000))
+    assert far["tracks"] == [] and far["vias"] == []
