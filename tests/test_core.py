@@ -204,3 +204,53 @@ def test_case_a_fixtures_data_integrity():
                 assert not net or net in nets, f"{name} {key} 悬空 net={net}"
                 layer = x.get("layer") if isinstance(x, dict) else None
                 assert layer is None or layer in layers, f"{name} {key} 非法 layer={layer}"
+
+
+def test_hash_semantic_sensitivity_all_primitives():
+    """语义图 hash 必须对每类图元变化敏感（护栏/一致性的信任基石）。
+
+    若 canonical() 漏序列化某类字段，两幅不同的图会 hash 相同，
+    锁定哈希护栏与三形态一致性会静默失效。
+    """
+    import copy
+    from lcv.graph import build_from_file
+    root = Path(__file__).resolve().parents[1]
+    base = build_from_file(root / "outputs" / "case_a_before.json")
+    h0 = base.hash()
+    assert base.components[1].pins  # 确保用有引脚的器件（U1 故意无引脚）
+
+    mutations = [
+        lambda g: setattr(g.tracks[0], "x1", g.tracks[0].x1 + 1),   # 走线几何
+        lambda g: setattr(g.tracks[0], "width", g.tracks[0].width + 2),
+        lambda g: g.tracks.append(copy.deepcopy(g.tracks[0])),       # 增走线
+        lambda g: g.tracks.pop(),                                    # 删走线
+        lambda g: setattr(g.vias[0], "x", g.vias[0].x + 1),          # 过孔
+        lambda g: setattr(g.components[1], "ref", "CHANGED"),        # 器件
+        lambda g: setattr(g.components[1].pins[0], "net", "CHANGED"),  # 引脚网络
+        lambda g: setattr(g.stackup.layers[0], "thickness",          # 层叠
+                          g.stackup.layers[0].thickness + 0.1),
+    ]
+    for i, mut in enumerate(mutations):
+        g = copy.deepcopy(base)
+        mut(g)
+        assert g.hash() != h0, f"mutation#{i} 未改变 hash（hash 对该字段不敏感）"
+
+
+def test_netlist_signature_ignores_geometry_but_tracks_netlist():
+    """网表签名须忽略几何、但对器件/引脚/网络映射敏感。"""
+    import copy
+    from lcv.graph import build_from_file
+    root = Path(__file__).resolve().parents[1]
+    base = build_from_file(root / "outputs" / "case_a_before.json")
+    n0 = base.netlist_signature()
+
+    # 纯几何变化 → 签名不变
+    g = copy.deepcopy(base)
+    g.tracks[0].x1 += 100
+    setattr(g.components[1], "x", g.components[1].x + 1)
+    assert g.netlist_signature() == n0
+
+    # 网表变化 → 签名必变
+    g = copy.deepcopy(base)
+    g.components[1].pins[0].net = "CHANGED"
+    assert g.netlist_signature() != n0
