@@ -10,7 +10,7 @@
 
 ## 0. 当前状态（如实标注）
 
-> **v1.0——16 项验收全部完成，阶段5十轮深度优化完成（166 项测试通过）。** GitHub Actions CI 在 Python 3.10/3.11/3.12 三版本全绿（见徽章）。五阶段执行见 [阶段5十轮优化计划](docs/阶段5十轮深度优化计划.md)，升级明细见 [深度升级执行报告](docs/深度升级执行报告.md)。
+> **v1.0——16 项验收全部完成，阶段5十轮深度优化完成（167 项测试通过）。** GitHub Actions CI 在 Python 3.10/3.11/3.12 三版本全绿（见徽章）。五阶段执行见 [阶段5十轮优化计划](docs/阶段5十轮深度优化计划.md)，升级明细见 [深度升级执行报告](docs/深度升级执行报告.md)。
 > **演示视频暂缓**：作者要求项目完全定案、明确确认后再最终制作；现有 `docs/demo.html` 等仅为预生成草稿，不作为最终交付依据。
 > 每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)。
 
@@ -29,7 +29,7 @@
 | 补验收落差（v0.9） | ✅ DDR飞行时间 / SI眼图噪声串扰 / ECO一键写回 |
 | v1.0-rc1 补最后遗漏 | ✅ 钢网GTP/GBP解析 / 阻抗规划反解，16项验收字面全覆盖，81项测试通过 |
 | 阶段5 · 十轮深度优化 | ✅ 修复6个真bug，测试 85→117 项，每轮独立提交推送 |
-| 补齐阶段1-4降级项 | ✅ 4.2 离散电阻网格IR-Drop + 7.1 .eprj3解析(全主要图元,官方format validate 0 error)，166 项测试 |
+| 补齐阶段1-4降级项 | ✅ 4.2 离散电阻网格IR-Drop + 7.1 .eprj3解析(全主要图元,官方format validate 0 error)，167 项测试 |
 | CI 修复 | ✅ 原42次运行全因YAML语法错误失败(测试从未执行)，抽离脚本后 run#43 三版本全绿 |
 
 ## 1. 定位与边界
@@ -85,7 +85,7 @@ lcv check ddr-skew|impedance|return-path --graph <case.json> --report <out.json>
 lcv fix ddr-skew|return-path --graph <case.json> --dry-run   # 护栏预演，不写盘
 lcv fix ddr-skew --graph <case.json> --commit --output <fixed.json>
 lcv diff <before.json> <after.json>       # 前后量化对照
-lcv rollback --to <hash>                  # 回滚到快照
+lcv rollback --to <hash>                  # 验证回滚点(快照存哈希/指标; 真正回滚在事务层自动完成)
 bash scripts/reproduce_dual_channel_live.sh  # 真实EDA会话双通道实测（两条独立API路径+门禁）
 lcv dual-check --channel-a a.json --channel-b b.json  # 对两份导出做双通道门禁比对
 lcv plan 50 --height 0.2 --er 4.5           # 阻抗规划：目标50Ω反推线宽/线距
@@ -127,7 +127,7 @@ pip install -e '.[accel]'           # 可选：numpy/scipy/shapely/rtree 加速�
 
 # 两种方式等价：装好后可用 `lcv ...`；未安装时可在仓库内用 `python -m lcv.cli ...`
 
-# 一键复现全部 4 个案例 + 166 项测试（仓库自带真实制造样本，无需外部路径）
+# 一键复现全部 4 个案例 + 167 项测试（仓库自带真实制造样本，无需外部路径）
 bash scripts/reproduce_all.sh
 
 # 16 项验收逐项自检（每项跑对应测试 + 检查证据报告，评审直接看结果）

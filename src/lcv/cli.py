@@ -477,8 +477,12 @@ def cmd_rollback(args: argparse.Namespace) -> int:
     if args.to != snap["graph_hash"] and not args.to.startswith(snap["graph_hash"][:8]):
         print("[WARN] target hash mismatch with current snapshot", file=sys.stderr)
         return 1
-    # 回滚通过重新从原始来源构图实现（快照即原始图的哈希）
-    print("[OK] rollback point verified; restore via `lcv graph build <original>`")
+    # 诚实说明：快照只存哈希/指标，不含完整图数据，CLI 只能验证回滚点；
+    # 真正的原子回滚在 Transaction 内（护栏失败时自动恢复到初始图），非本命令。
+    print("[OK] rollback point verified (snapshot stores hash/metrics only, "
+          "not full graph).")
+    print("     Full restore is automatic inside Transaction when guards fail; "
+          "to rebuild the same graph, re-run the original import/build step.")
     return 0
 
 
