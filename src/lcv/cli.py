@@ -515,7 +515,8 @@ def cmd_ai(args: argparse.Namespace) -> int:
         cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
                         base_url=args.base_url or "", model=args.model or "",
                         timeout_s=args.timeout,
-                        reasoning_effort=getattr(args, "reasoning_effort", "") or "")
+                        reasoning_effort=getattr(args, "reasoning_effort", "") or "",
+                        max_retries=getattr(args, "max_retries", 2))
         if getattr(args, "live", False):
             # 动态拉取：权威来源，覆盖该账号全部模型（国内+ChatGPT全系列）
             try:
@@ -554,7 +555,8 @@ def cmd_ai(args: argparse.Namespace) -> int:
     cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
                     base_url=args.base_url or "", model=args.model or "",
                     timeout_s=args.timeout,
-                    reasoning_effort=getattr(args, "reasoning_effort", "") or "")
+                    reasoning_effort=getattr(args, "reasoning_effort", "") or "",
+                    max_retries=getattr(args, "max_retries", 2))
 
     # 数据披露：把报告发给第三方模型前必须明示（本地 Ollama 除外）
     if args.ai_action in ("explain", "suggest"):
@@ -691,6 +693,8 @@ def build_parser() -> argparse.ArgumentParser:
     pai.add_argument("--timeout", type=float, default=60.0, help="请求超时秒")
     pai.add_argument("--reasoning-effort", default="", choices=["", "low", "medium", "high"],
                      help="推理模型(GPT-5/o系列)的思考强度；这些模型自动剔除 temperature")
+    pai.add_argument("--max-retries", type=int, default=2,
+                     help="瞬时错误(429/5xx/网络)重试次数，默认2；0=不重试")
     pai.set_defaults(func=cmd_ai)
 
     pv = sub.add_parser("verify", help="制造包反向核验（案例C）")

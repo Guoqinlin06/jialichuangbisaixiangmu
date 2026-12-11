@@ -34,6 +34,10 @@ lcv ai ask --provider openai --model gpt-5 --reasoning-effort low --question "..
 lcv ai explain --provider openai --model o3 --report outputs/check_ddr-skew.json
 ```
 
+### 瞬时错误自动重试
+
+网络抖动、429 限流、5xx 服务端临时错误会自动**指数退避重试**（默认最多 2 次，0.5s/1s）；参数/鉴权错误（400/401/403）不重试。`--max-retries 0` 可关闭。
+
 ## 一、工具主动调模型：`lcv ai`
 
 ### 1. 查看接入商与模型

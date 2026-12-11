@@ -260,3 +260,50 @@ def test_http400_temperature_fallback_retry():
         assert "temperature" in calls[0] and "temperature" not in calls[1]
     finally:
         lc._post_json = orig
+
+
+def test_retry_on_transient_errors_only():
+    """瞬时错误(429/5xx)重试，参数错误(400)不重试，max_retries=0禁用。"""
+    import lcv.llm.client as lc
+    orig_sleep, orig_post = lc.time.sleep, lc._post_json
+    lc.time.sleep = lambda s: None  # 测试中不真等待
+    def run(errors, cfg):
+        calls = []
+        seq = list(errors)
+        def fake(url, p, h, t):
+            calls.append(1)
+            if seq:
+                code = seq.pop(0)
+                if code:
+                    raise lc.LLMError("HTTP", kind="http", status=code)
+            return {"choices": [{"message": {"content": "ok"}}]}
+        lc._post_json = fake
+        try:
+            r = chat_completion([{"role": "user", "content": "hi"}], cfg)
+            return len(calls), r.content
+        finally:
+            pass
+    try:
+        base = LLMConfig(provider="openai", api_key="k", model="gpt-4o")
+        assert run([429, 429, None], base) == (3, "ok")   # 429 重试
+        assert run([503, None], base) == (2, "ok")        # 5xx 重试
+        no_retry = LLMConfig(provider="openai", api_key="k", model="gpt-4o", max_retries=0)
+        try:
+            run([429, None], no_retry)
+            raise AssertionError("max_retries=0 应抛错")
+        except lc.LLMError:
+            pass
+        # 400 不重试：用 mock 记录调用次数
+        calls = []
+        def fake400(url, p, h, t):
+            calls.append(1)
+            raise lc.LLMError("HTTP 400", kind="http", status=400,
+                              detail="some other error")
+        lc._post_json = fake400
+        try:
+            chat_completion([{"role": "user", "content": "hi"}], base)
+        except lc.LLMError:
+            pass
+        assert len(calls) == 1, "400 不应重试"
+    finally:
+        lc.time.sleep, lc._post_json = orig_sleep, orig_post

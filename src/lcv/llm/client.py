@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -85,6 +86,7 @@ class LLMConfig:
     timeout_s: float = 60.0
     temperature: float = 0.2
     reasoning_effort: str = ""  # 推理模型专用：low/medium/high；空=不发送
+    max_retries: int = 2        # 瞬时错误(429/5xx/网络)重试次数；0=不重试
 
     def resolved(self) -> tuple[str, str, str]:
         """返回 (base_url, api_key, model)，未配置 key 抛 LLMError(config)。"""
@@ -250,6 +252,34 @@ def list_models(config: LLMConfig | None = None) -> list[str]:
     return ids
 
 
+def _is_retryable(e: LLMError) -> bool:
+    """是否瞬时错误（值得重试）：429 限流、5xx 服务端临时错误、网络错误。
+
+    400/401/403 是参数/配置错误，重试无意义（400 的参数兼容由调用方专门处理）。
+    """
+    if e.kind == "network":
+        return True
+    if e.kind == "http" and e.status is not None:
+        return e.status == 429 or 500 <= e.status < 600
+    return False
+
+
+def _send_with_retry(url: str, payload: dict[str, Any], headers: dict[str, str],
+                     cfg: LLMConfig) -> dict[str, Any]:
+    """发送请求，对瞬时错误做指数退避重试（0.5s/1s…）。"""
+    last: LLMError | None = None
+    for attempt in range(cfg.max_retries + 1):
+        try:
+            return _post_json(url, payload, headers, cfg.timeout_s)
+        except LLMError as e:
+            last = e
+            if attempt < cfg.max_retries and _is_retryable(e):
+                time.sleep(0.5 * (2 ** attempt))  # 0.5s, 1s, 2s…
+                continue
+            raise
+    raise last  # type: ignore[misc]
+
+
 def chat_completion(
     messages: list[dict[str, str]],
     config: LLMConfig | None = None,
@@ -279,7 +309,7 @@ def chat_completion(
     else:
         payload["temperature"] = cfg.temperature if temperature is None else temperature
     try:
-        resp = _post_json(url, payload, headers, cfg.timeout_s)
+        resp = _send_with_retry(url, payload, headers, cfg)
     except LLMError as e:
         # 兜底：部分模型（如聚合平台的推理模型）名字不匹配前缀规则，服务端 400
         # 报 temperature/top_p 不支持。此时剔除采样参数重试一次，再失败才抛出。
@@ -287,7 +317,7 @@ def chat_completion(
             if e.status == 400 else False
         if unsupported and "temperature" in payload:
             payload.pop("temperature", None)
-            resp = _post_json(url, payload, headers, cfg.timeout_s)
+            resp = _send_with_retry(url, payload, headers, cfg)
         else:
             raise
     try:
