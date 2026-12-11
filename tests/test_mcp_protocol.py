@@ -153,3 +153,15 @@ def test_graph_slice_region_branch():
                            "value": "99999,99999,100000,100000"})
     assert r2["page"]["total"] == 0
     CTX.graph, CTX.graph_path = None, ""
+
+
+def test_mcp_rollback_rejects_short_hash_prefix():
+    """MCP rollback：短哈希前缀须拒绝，防止一个字符就'验证'通过。"""
+    from lcv.mcp_server import CTX, tool_rollback
+    CTX.graph, CTX.graph_path = None, ""
+    CTX.load(str(Path(__file__).resolve().parents[1] / "outputs" / "case_a_before.json"))
+    cur = CTX.graph.hash()
+    r = tool_rollback({"to": cur[0]})  # 单字符
+    assert r["ok"] is False
+    assert "too short" in r["reason"]
+    CTX.graph, CTX.graph_path = None, ""

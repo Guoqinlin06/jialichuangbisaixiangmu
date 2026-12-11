@@ -228,8 +228,10 @@ def tool_rollback(args: dict[str, Any]) -> dict[str, Any]:
     g = CTX.ensure()
     to = args.get("to", "")
     cur = g.hash()
-    if to and not cur.startswith(to[:8]):
-        return {"ok": False, "reason": "hash mismatch", "current": cur[:16]}
+    # 前缀匹配要求至少8位（与快照哈希前8位等长）：短前缀如 "f" 会匹配任意
+    # 同首字母哈希，等于不验证目标就回滚（2026-12-12 修正）。
+    if to and (len(to) < 8 or not cur.startswith(to[:8])):
+        return {"ok": False, "reason": "hash mismatch or prefix too short", "current": cur[:16]}
     if CTX.graph_path:
         CTX.load(CTX.graph_path)  # 从原始来源重建 = 回滚
     return {"ok": True, "restored": CTX.graph.hash()[:16]}

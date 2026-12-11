@@ -129,7 +129,12 @@ def rollback_to_snapshot(graph: SemanticGraph, snapshot_hash: str,
                          *, verify: bool = True) -> dict[str, Any]:
     """回滚到快照并核对哈希。调用方需提供快照图（此处校验一致性）。"""
     current = graph.hash()
-    ok = current.startswith(snapshot_hash[:8]) or snapshot_hash.startswith(current[:8])
+    # 前缀匹配要求至少8位：短前缀（如单字符）会匹配任意同首字母哈希，
+    # 让回滚校验形同虚设（2026-12-12 修正）。
+    if len(snapshot_hash) < 8 or len(current) < 8:
+        ok = False
+    else:
+        ok = current.startswith(snapshot_hash[:8]) or snapshot_hash.startswith(current[:8])
     return {"ok": ok, "current_hash": current[:16],
             "target_hash": snapshot_hash[:16],
             "verified": verify and ok,

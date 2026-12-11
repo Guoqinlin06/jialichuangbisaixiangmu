@@ -91,3 +91,14 @@ def test_rollback_snapshot_hash_match():
     g = _g()
     r = rollback_to_snapshot(g, g.hash())
     assert r["ok"] and r["verified"]
+
+
+def test_rollback_rejects_short_hash_prefix():
+    """回滚哈希校验：短前缀（<8位）不得匹配，否则回滚目标验证形同虚设。"""
+    from lcv.graph.builder import build_from_file
+    from lcv.iterative import rollback_to_snapshot
+    g = build_from_file(str(Path(__file__).resolve().parents[1] / "outputs" / "case_a_before.json"))
+    h = g.hash()
+    assert not rollback_to_snapshot(g, h[0], verify=False)["ok"]  # 单字符
+    assert not rollback_to_snapshot(g, h[:4], verify=False)["ok"]  # 4位
+    assert rollback_to_snapshot(g, h[:8], verify=False)["ok"]      # 8位正常
