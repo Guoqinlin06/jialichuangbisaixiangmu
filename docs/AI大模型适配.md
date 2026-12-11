@@ -1,0 +1,100 @@
+# lcv 大模型适配说明（可选能力）
+
+> 2026-12-11 新增。lcv 的默认形态仍是**纯本地、零推理成本、不上传工程数据**。
+> 本文描述的是**显式开启**后的两层可选 AI 能力，核心检查/修复不依赖它们。
+
+## 两层能力
+
+| 方向 | 命令 | 说明 | 是否上传数据 |
+|---|---|---|---|
+| **工具被调用**（模型调 lcv） | `lcv mcp serve` / `lcv mcp manifest` | 把 lcv 七工具暴露给大模型的 Agent（function calling / MCP），模型负责推理与决策，lcv 只做确定性检查与修复 | 否——lcv 自身不发任何网络请求 |
+| **工具主动调模型**（lcv 调模型） | `lcv ai explain\|suggest\|ask` | 把结构化报告/问题交给大模型，做中文解读、修复建议、问答 | 云端 provider **会上传所选报告文本**；本地 Ollama 不上传 |
+
+两条路径都基于 **OpenAI 兼容协议**，因此一套代码覆盖所有提供兼容端点的国内大模型。
+
+## 一、工具主动调模型：`lcv ai`
+
+### 1. 查看预置模型
+
+```bash
+lcv ai providers
+```
+
+预置 10 家（端点已按公开文档核对）：
+
+| 注册名 | 厂商 | 环境变量 | 默认模型 | 端点备注 |
+|---|---|---|---|---|
+| `deepseek` | DeepSeek 深度求索 | `DEEPSEEK_API_KEY` | `deepseek-chat` | `api.deepseek.com/v1` |
+| `qwen` | 通义千问（阿里百炼） | `DASHSCOPE_API_KEY` | `qwen-plus` | 必须带 `/compatible-mode/v1` |
+| `kimi` | Kimi（月之暗面） | `MOONSHOT_API_KEY` | `moonshot-v1-8k` | `api.moonshot.cn/v1` |
+| `glm` | 智谱 GLM | `ZHIPU_API_KEY` | `glm-4-plus` | 路径是 `/api/paas/v4`，不是 v1 |
+| `doubao` | 豆包（火山方舟） | `ARK_API_KEY` | 需覆盖 | 模型名填控制台的 `ep-` 接入点 ID |
+| `wenxin` | 文心一言（百度千帆） | `QIANFAN_API_KEY` | `ernie-4.0-8k-latest` | 千帆 OpenAI 兼容端点 |
+| `hunyuan` | 腾讯混元 | `HUNYUAN_API_KEY` | `hunyuan-turbo` | 官方直连 |
+| `minimax` | MiniMax | `MINIMAX_API_KEY` | `MiniMax-Text-01` | — |
+| `siliconflow` | 硅基流动（聚合） | `SILICONFLOW_API_KEY` | `Qwen/Qwen2.5-7B-Instruct` | 一个 key 覆盖多家模型 |
+| `ollama` | Ollama（本地） | 无需 | `qwen2.5` | 完全离线，不上传数据 |
+
+### 2. 配置（推荐环境变量，避免 key 进历史）
+
+```bash
+export DEEPSEEK_API_KEY=sk-xxxx        # 选一家，设对应环境变量
+lcv ai explain --report outputs/check_ddr-skew.json       # 解读报告
+lcv ai suggest --report outputs/advanced_report.json      # 修复建议
+lcv ai ask --question "跨分割回流怎么检查？"              # 问答
+```
+
+`auto` 模式会按注册表顺序自动探测"哪个 key 有值就用哪家"。
+
+### 3. 未预置的模型 / 自定义端点
+
+任何 OpenAI 兼容模型都能接：
+
+```bash
+lcv ai ask --question "..." \
+  --provider custom --base-url https://your-endpoint/v1 \
+  --model your-model --api-key sk-xxxx
+```
+
+### 4. 本地 Ollama（零上传）
+
+```bash
+ollama pull qwen2.5
+lcv ai explain --provider ollama --report outputs/check_ddr-skew.json
+```
+
+### 5. 数据披露与降级
+
+- `explain/suggest` 调用云端 provider 前，CLI 会在 stderr 打印提示：**报告内容会发送到你配置的第三方端点**；不静默上传；
+- 报告仅取所选文件，最大 12000 字符，超出会截断；
+- 未配置 API Key 时命令以 exit 3 退出并提示 `lcv ai providers`，不影响任何核心功能；
+- 网络/HTTP/解析失败分别以明确错误码返回，不伪装成功。
+
+## 二、工具被大模型调用：`lcv mcp manifest`
+
+```bash
+lcv mcp manifest                         # 打印 JSON 工具清单
+lcv mcp manifest --output lcv_tools.json # 落盘
+```
+
+导出的清单包含：
+- 与 MCP `tools/list` **同构**的七个工具定义（name/description/inputSchema）；
+- `function_calling_example`：供各家模型按自身格式包装；
+- `safety`：先 dry-run 后 commit、锁定关键图元、工具不主动调模型；
+- `domestic_llm_providers`：可用模型清单。
+
+Agent 侧启动 `lcv mcp serve`（stdio 传输）后，按各平台要求接入这个 MCP Server 或把清单转成 function calling 定义即可。DeepSeek/通义/Kimi/智谱/豆包/文心/混元等支持工具调用的模型均可使用。
+
+## 三、实现与测试
+
+- 纯标准库 `urllib` 实现，零第三方依赖（符合项目约束，见 `pyproject.toml`）；
+- 代码：`src/lcv/llm/`（适配层）、`src/lcv/ai.py`（AI 能力）、`mcp_server.py::build_agent_manifest`（被调用清单）；
+- 测试：`tests/test_llm.py`（7 项，全 mock 无真实网络）：注册表完整性、无 key 降级、请求构造、Ollama 空 key、畸形响应、AI prompt、manifest 一致性；
+- 全量回归 238 项通过。
+
+## 四、边界与诚实披露
+
+- 模型输出是**建议**，不是确定性检查结论；所有数值仍以 lcv 本地计算为准，模型不产生工程数据；
+- "适配所有国内大模型"指所有提供 **OpenAI 兼容 `/chat/completions`** 端点的模型；非兼容协议（如仅私有 SDK 的模型）需通过 `siliconflow` 等聚合平台或自定义网关接入；
+- 端点/模型名随厂商更新可能变化，注册表是默认值，用户可用 `--base-url/--model` 覆盖；
+- 原立项"全部本地运行、不依赖大模型"仍描述**默认核心路径**，AI 层是后续显式扩展，未篡改立项原文。

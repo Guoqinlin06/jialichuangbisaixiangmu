@@ -299,5 +299,38 @@ def serve() -> None:
         sys.stdout.flush()
 
 
+def build_agent_manifest() -> dict[str, Any]:
+    """导出供外部大模型 Agent 调用的工具清单与接入说明。
+
+    国内主流大模型（DeepSeek/通义/Kimi/智谱/豆包/文心/混元等）大多支持
+    function calling / MCP。本清单给出与 tools/list 一致的标准工具定义，
+    Agent 侧按各家格式包装即可调用；lcv 工具自身仍不调用大模型、不上传数据。
+    """
+    tools = [{"name": n, "description": v["description"],
+              "inputSchema": _input_schema(v["input"], v.get("enums"))}
+             for n, v in TOOLS.items()]
+    return {
+        "protocol": "mcp-1.0",
+        "transport": "stdio",
+        "server_command": "lcv mcp serve",
+        "description": "lcv 版图验证与修复工具链 · 供外部大模型 Agent 调用的受控接口",
+        "tools": tools,
+        "function_calling_example": {
+            "note": "各家 function calling 格式不同，将下列 tool 定义按其要求包装；"
+                    "参数用 inputSchema 的 properties 构造。",
+            "tool": tools[0],
+        },
+        "safety": {
+            "dry_run_first": "修复类先 plan_fix（Dry-Run+护栏），确认后 commit_fix",
+            "lock_objects": "用 lock_objects 锁定关键图元，护栏保证其哈希不变",
+            "no_auto_model_call": "工具自身不调用大模型、不上传工程数据",
+        },
+        "domestic_llm_providers": [
+            "DeepSeek", "通义千问", "Kimi", "智谱GLM", "豆包", "文心一言",
+            "腾讯混元", "MiniMax", "硅基流动", "本地Ollama",
+        ],
+    }
+
+
 if __name__ == "__main__":
     serve()

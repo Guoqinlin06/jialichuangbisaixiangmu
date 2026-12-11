@@ -492,6 +492,75 @@ def cmd_rollback(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mcp_manifest(args: argparse.Namespace) -> int:
+    """导出供大模型 Agent 调用的工具清单（MCP tools/list 同构）。"""
+    from .mcp_server import build_agent_manifest
+    manifest = build_agent_manifest()
+    text = json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True)
+    if args.output:
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.output).write_text(text + "\n", encoding="utf-8")
+        print(f"[written] {args.output}")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_ai(args: argparse.Namespace) -> int:
+    """工具主动调用大模型：报告解读/修复建议/问答（可选，需配置 API Key）。"""
+    from .ai import ask, explain, suggest
+    from .llm import LLMConfig, LLMError, list_providers
+
+    if args.ai_action == "providers":
+        rows = list_providers()
+        print("预置的 OpenAI 兼容模型（设置对应环境变量的 API Key 即可用）：")
+        for r in rows:
+            flag = "✓已配置" if r["key_configured"] else " 未配置"
+            print(f"  [{flag}] {r['name']:12s} {r['label']}")
+            print(f"          env={r['env_var']}  default_model={r['default_model']}")
+            if r["note"]:
+                print(f"          提示: {r['note']}")
+        print("  也可用 --provider 自定义 + --base-url/--model 接入任意 OpenAI 兼容模型。")
+        print("  本地 Ollama（--provider ollama）不上传数据、无需真实 key。")
+        return 0
+
+    cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
+                    base_url=args.base_url or "", model=args.model or "",
+                    timeout_s=args.timeout)
+
+    # 数据披露：把报告发给第三方模型前必须明示（本地 Ollama 除外）
+    if args.ai_action in ("explain", "suggest"):
+        remote = (cfg.provider != "ollama")
+        if remote:
+            print("[数据披露] 本次会把所选报告内容发送到你所配置的第三方大模型端点；"
+                  "本地 Ollama 不上传数据。", file=sys.stderr)
+
+    try:
+        if args.ai_action == "explain":
+            result = explain(args.report, cfg)
+        elif args.ai_action == "suggest":
+            result = suggest(args.report, cfg)
+        else:  # ask
+            result = ask(args.question, cfg)
+    except LLMError as e:
+        if e.kind == "config":
+            print(f"[AI 未启用] {e}", file=sys.stderr)
+            print("查看可用模型: lcv ai providers", file=sys.stderr)
+            return 3
+        print(f"[AI 调用失败/{e.kind}] {e}", file=sys.stderr)
+        return 4
+    except (ValueError, FileNotFoundError) as e:
+        print(f"[ERROR E003] 输入无效: {e}", file=sys.stderr)
+        return 4
+
+    print(f"[model] provider={result.provider} model={result.model}")
+    if result.usage:
+        print(f"[usage] {result.usage}")
+    print("-" * 60)
+    print(result.content)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lcv", description="嘉立创EDA 版图验证与修复工具链")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -575,6 +644,22 @@ def build_parser() -> argparse.ArgumentParser:
     pms = pm.add_subparsers(dest="sub", required=True)
     ps = pms.add_parser("serve", help="启动 MCP stdio 服务（七工具）")
     ps.set_defaults(func=lambda a: _serve_mcp())
+    pmf = pms.add_parser("manifest", help="导出供大模型 Agent 调用的工具清单（JSON）")
+    pmf.add_argument("--output", help="输出路径；省略则打印到 stdout")
+    pmf.set_defaults(func=cmd_mcp_manifest)
+
+    pai = sub.add_parser("ai", help="工具主动调用大模型（可选，需配置 API Key）")
+    pai.add_argument("ai_action", choices=["providers", "explain", "suggest", "ask"],
+                     help="providers=列出模型；explain/suggest=解读报告；ask=问答")
+    pai.add_argument("--report", default=str(DEFAULT_OUT / "check_ddr-skew.json"),
+                     help="explain/suggest 的报告路径")
+    pai.add_argument("--question", default="", help="ask 的问题")
+    pai.add_argument("--provider", default="", help="模型注册名或 auto；见 ai providers")
+    pai.add_argument("--api-key", default="", help="API Key（推荐用环境变量，避免入历史）")
+    pai.add_argument("--base-url", default="", help="自定义 OpenAI 兼容 base_url")
+    pai.add_argument("--model", default="", help="自定义模型名")
+    pai.add_argument("--timeout", type=float, default=60.0, help="请求超时秒")
+    pai.set_defaults(func=cmd_ai)
 
     pv = sub.add_parser("verify", help="制造包反向核验（案例C）")
     pv.add_argument("--gerber-zip", default=str(FIXTURE_GERBER))
