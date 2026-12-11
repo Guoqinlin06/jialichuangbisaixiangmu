@@ -85,3 +85,18 @@ def test_topology_two_segment_flyby_and_t_and_point():
            Track("b", "DQ0", 1, 0, 0, 0, 100, 6),
            Track("c", "DQ0", 1, 0, 0, -100, 0, 6)]
     assert topology(tee) == "T"
+
+
+def test_fix_skew_zero_length_track_no_crash():
+    """零长度走线（退化点）不得让 fix_skew 除零崩溃。"""
+    from lcv.graph.model import SemanticGraph, Stackup, Layer, Material, Net, Track
+    from lcv.solvers.ddr import fix_skew, SkewResult
+    st = Stackup(layers=[Layer(1, "L", "signal", 1.4, Material("FR4", 4.5))])
+    g = SemanticGraph("t", st)
+    g.nets = [Net("DQ0")]
+    g.tracks = [Track("t1", "DQ0", 1, 100, 100, 100, 100, 6),
+                Track("t2", "DQ0", 1, 200, 200, 200, 200, 6)]
+    sr = SkewResult("lane", "DQ0", 0.0, {"DQ0": 0.0}, {"DQ0": -10.0},
+                    10.0, 5.0, [], -5.0)
+    out = fix_skew(g, "DQ0", sr)  # 不应抛 ZeroDivisionError
+    assert len(out.tracks) == 2  # 零长度线跳过，未新增绕线

@@ -234,6 +234,10 @@ def fix_skew(graph: SemanticGraph, lane: ByteLane, result: SkewResult, *,
         if not candidates:
             continue
         t = max(candidates, key=lambda x: x.length())
+        # 零长度走线（退化点，EDA 脏数据常见）无法算单位方向向量，
+        # 跳过该网络而非让整个修复流程 ZeroDivisionError 崩溃（2026-12-12 修正）。
+        if t.length() <= 0:
+            continue
         idx = g.tracks.index(t)
         # 选蛇形摆动方向：比较法向两侧到其他网络走线的最近距离，取更空旷一侧
         ux, uy = (t.x2 - t.x1) / t.length(), (t.y2 - t.y1) / t.length()
