@@ -26,22 +26,22 @@ def _load(name: str) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def _selfcheck() -> tuple[bool, int]:
+def _selfcheck() -> tuple[bool, int, int]:
     import selfcheck_acceptance as sc
+    sc._CACHE.clear()  # 每次生成报告都重新计数，不复用外部调用残留
     all_ok = True
-    count = 0
     for code in sorted(sc.ACCEPTANCE):
         desc, mods, evidence = sc.ACCEPTANCE[code]
-        p, f, _ = sc._run_tests(mods)
+        _, f, _ = sc._run_tests(mods)
         miss = sc._check_evidence(evidence)
-        ok = f == 0 and not miss
-        all_ok = all_ok and ok
-        count += p
-    return all_ok, count
+        all_ok = all_ok and (f == 0 and not miss)
+    # 唯一测试数（每模块只计一次），不是逐项引用累加
+    unique_p = sum(v[0] for v in sc._CACHE.values())
+    return all_ok, unique_p, len(sc._CACHE)
 
 
 def main() -> int:
-    ok, tests_run = _selfcheck()
+    ok, tests_run, modules = _selfcheck()
     d = _load("diff.json")
     a = _load("advanced_report.json")
     v = _load("verify_report.json")
@@ -55,7 +55,7 @@ def main() -> int:
         f"来源：本仓库 `outputs/` 真实报告，非人工填写",
         "",
         f"**总判定：{'16 项验收全部通过' if ok else '存在未通过项'}** · "
-        f"自检执行测试 {tests_run} 项",
+        f"自检唯一测试 {tests_run} 项（覆盖 {modules} 个模块，模块只跑一次）",
         "",
         "## 关键指标（来自真实报告）",
         "",
@@ -92,7 +92,7 @@ def main() -> int:
     out = ROOT / "docs" / "验收报告.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     print(f"[written] {out.relative_to(ROOT)}")
-    print(f"总判定: {'PASS' if ok else 'FAIL'} | 自检测试 {tests_run} 项")
+    print(f"总判定: {'PASS' if ok else 'FAIL'} | 唯一测试 {tests_run} 项 / {modules} 模块")
     return 0 if ok else 1
 
 

@@ -54,16 +54,21 @@ ACCEPTANCE: dict[str, tuple[str, list[str], list[str]]] = {
 }
 
 
-def _run_tests(names: list[str]) -> tuple[int, int, list[str]]:
+# 模块只跑一次：多项验收共享同一测试模块时复用结果，避免重复计数/重复执行
+_CACHE: dict[str, tuple[int, int, list[str]]] = {}
+
+
+def _run_module(name: str) -> tuple[int, int, list[str]]:
+    if name in _CACHE:
+        return _CACHE[name]
     p = f = 0
     fails = []
-    for name in dict.fromkeys(names):  # 去重
-        try:
-            mod = importlib.import_module(name)
-        except Exception as e:  # noqa: BLE001
-            f += 1
-            fails.append(f"import {name}: {e!r}")
-            continue
+    try:
+        mod = importlib.import_module(name)
+    except Exception as e:  # noqa: BLE001
+        f += 1
+        fails.append(f"import {name}: {e!r}")
+    else:
         for fn in sorted(x for x in dir(mod) if x.startswith("test_")):
             try:
                 getattr(mod, fn)()
@@ -71,6 +76,18 @@ def _run_tests(names: list[str]) -> tuple[int, int, list[str]]:
             except Exception as e:  # noqa: BLE001
                 f += 1
                 fails.append(f"{name}.{fn}: {str(e)[:80]}")
+    _CACHE[name] = (p, f, fails)
+    return _CACHE[name]
+
+
+def _run_tests(names: list[str]) -> tuple[int, int, list[str]]:
+    p = f = 0
+    fails: list[str] = []
+    for name in dict.fromkeys(names):  # 单项内去重
+        mp, mf, mfail = _run_module(name)
+        p += mp
+        f += mf
+        fails.extend(mfail)
     return p, f, fails
 
 
@@ -93,6 +110,7 @@ def _check_evidence(files: list[str]) -> list[str]:
 
 
 def main() -> int:
+    _CACHE.clear()  # 进程内可重复调用，每次从零计数
     print("=" * 72)
     print("lcv · 16 项验收逐项自检（声称 vs 证据）")
     print("=" * 72)
@@ -113,8 +131,12 @@ def main() -> int:
         for x in miss[:3]:
             print(f"        MISSING {x}")
     print("-" * 72)
+    # 唯一测试数：每个模块的测试只计一次（多项验收共享模块不重复计数）
+    unique_p = sum(v[0] for v in _CACHE.values())
+    unique_f = sum(v[1] for v in _CACHE.values())
     print(f"结果: {'16 项全通过' if all_ok else '存在未通过项'} | "
-          f"测试合计 {total_p} 通过 / {total_f} 失败")
+          f"唯一测试 {unique_p} 通过 / {unique_f} 失败 "
+          f"（覆盖 {len(_CACHE)} 个模块；逐项引用累计 {total_p} 次）")
     return 0 if all_ok else 1
 
 

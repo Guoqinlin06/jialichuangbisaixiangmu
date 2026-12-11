@@ -104,3 +104,15 @@ def test_acceptance_report_numbers_match_sources():
     assert f"{after:.3f}" in txt
     assert f"{v['interception']['rate_pct']}%" in txt
     assert "非人工填写" in txt
+
+
+def test_acceptance_report_uses_unique_test_count():
+    """总报告须显示唯一测试数（模块只跑一次），不得用重复引用累加虚增。"""
+    rp = ROOT / "docs" / "验收报告.md"
+    if not rp.exists():
+        return
+    txt = rp.read_text(encoding="utf-8")
+    assert "自检唯一测试" in txt
+    assert "模块只跑一次" in txt
+    # 唯一数应远小于逐项引用累计（约 143 vs 239），且不含旧的虚高表述
+    assert "自检执行测试 238" not in txt
