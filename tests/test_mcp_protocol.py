@@ -118,3 +118,16 @@ def test_three_forms_consistent():
     assert sdk.summary()["metrics"]["net_count"] == mcp_data["metrics"]["net_count"] == 15
     assert sdk.summary()["hash_short"] == expected[:16] == mcp_data["hash_short"]
     assert set(TOOL_IMPL) == set(TOOLS)
+
+
+def test_page_pagination_invariant_and_negative_clamp():
+    """验收8.1三级上下文分页：负offset/limit须钳制, 不变量恒成立。"""
+    from lcv.mcp_server import _page
+    items = list(range(10))
+    for off, lim in [(0, 3), (3, 3), (9, 3), (10, 3), (-2, 3), (0, 0), (0, -1), (-5, -5)]:
+        p = _page(items, off, lim)
+        assert p["offset"] >= 0 and p["limit"] >= 0
+        assert len(p["items"]) + p["offset"] + p["remaining"] == p["total"], (off, lim, p)
+        assert p["remaining"] <= p["total"]
+        assert p["hint"] == ("more pages available" if p["offset"] + len(p["items"]) < p["total"]
+                             else "end of list")

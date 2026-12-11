@@ -102,13 +102,21 @@ CTX = MCPContext()
 
 
 def _page(items: list[Any], offset: int, limit: int) -> dict[str, Any]:
+    """分页：钳制负 offset/limit，保证 len(items)+offset+remaining==total 不变量。
+
+    负 offset 曾让 Python 切片 items[-2:1] 返回空但 remaining 算出 12>total；
+    负 limit 曾让 items[0:-1] 返回几乎全部。两者都属分页语义错乱，此处钳制为 0。
+    """
     total = len(items)
+    offset = max(0, int(offset))
+    limit = max(0, int(limit))
     chunk = items[offset:offset + limit]
+    used = offset + len(chunk)
     return {
         "items": chunk,
         "total": total, "offset": offset, "limit": limit,
-        "remaining": max(0, total - offset - len(chunk)),
-        "hint": "more pages available" if offset + len(chunk) < total else "end of list",
+        "remaining": max(0, total - used),
+        "hint": "more pages available" if used < total else "end of list",
     }
 
 
