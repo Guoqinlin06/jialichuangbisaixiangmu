@@ -19,6 +19,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: 纯标准库回归（无第三方依赖）
         run: PYTHONPATH=src python scripts/ci_run_tests.py
+      - name: 16 项验收逐项自检（声称 vs 证据）
+        run: PYTHONPATH=src python scripts/selfcheck_acceptance.py
       - name: 案例 A 端到端闭环复现
         run: |
           PYTHONPATH=src python src/lcv/cases/case_a.py

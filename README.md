@@ -125,6 +125,9 @@ pip install -e '.[accel]'           # 可选：numpy/scipy/shapely/rtree 加速�
 # 一键复现全部 4 个案例 + 153 项测试（仓库自带真实制造样本，无需外部路径）
 bash scripts/reproduce_all.sh
 
+# 16 项验收逐项自检（每项跑对应测试 + 检查证据报告，评审直接看结果）
+PYTHONPATH=src python scripts/selfcheck_acceptance.py
+
 # 1) 生成案例 A（含三类故障注入）
 PYTHONPATH=src python src/lcv/cases/case_a.py
 
