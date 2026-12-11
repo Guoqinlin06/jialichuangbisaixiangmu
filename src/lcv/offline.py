@@ -30,6 +30,24 @@ from .manufacturing.gerber import parse_gerber, parse_excellon
 from .manufacturing.netlist import parse_schematic_netlist
 from .manufacturing.flying_probe import parse_flying_probe_dict
 
+# 项目根在模块加载时固定：不能用运行时 Path(__file__).resolve()，
+# 因为当 PYTHONPATH 为相对路径(如 CI 的 PYTHONPATH=src)时 __file__ 是相对的，
+# 若调用方 chdir 过，resolve() 会基于新 cwd 算出错误根（CI Linux 曾因此挂）。
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _portable_path(p: str | Path) -> str:
+    """把来源路径规范为相对项目根的形式，不含本机绝对路径。
+
+    报告披露 gerber_zip/schematic/flying_probe 路径；写绝对路径会让评审
+    clone 到别处重跑时字节不一致且泄露本地目录。基准为固定的 _PROJECT_ROOT。
+    """
+    path = Path(p).resolve()
+    try:
+        return path.relative_to(_PROJECT_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
 
 def _read_zip_text(z: zipfile.ZipFile, suffix: str, *, prefer: str | None = None) -> str | None:
     names = [n for n in z.namelist() if n.upper().endswith(suffix.upper())]
@@ -49,7 +67,8 @@ def build_offline_from_package(gerber_zip: str | Path, enet_path: str | Path | N
     语义图的走线来自 Gerber draw；过孔来自 Excellon；器件/网络来自 .enet；
     覆铜用 Gerber 铜层近似（面积由 flash/draw 包络估计，披露为近似）。
     """
-    src: dict[str, Any] = {"channel": "manufacturing_offline", "gerber_zip": str(gerber_zip)}
+    src: dict[str, Any] = {"channel": "manufacturing_offline",
+                           "gerber_zip": _portable_path(gerber_zip)}
     z = zipfile.ZipFile(gerber_zip)
 
     g_layers = []
@@ -71,7 +90,7 @@ def build_offline_from_package(gerber_zip: str | Path, enet_path: str | Path | N
     sch = None
     if enet_path and Path(enet_path).exists():
         sch = parse_schematic_netlist(enet_path)
-        src["schematic"] = sch["source"]
+        src["schematic"] = _portable_path(enet_path)
     else:
         src["schematic"] = None
 
@@ -80,7 +99,7 @@ def build_offline_from_package(gerber_zip: str | Path, enet_path: str | Path | N
     fp_name = next((n for n in z.namelist() if "FlyingProbe" in n and n.endswith(".json")), None)
     if fp_name:
         fp = parse_flying_probe_dict(json.loads(z.read(fp_name).decode("utf-8")),
-                                     source=f"{gerber_zip}::{fp_name}")
+                                     source=f"{_portable_path(gerber_zip)}::{fp_name}")
         src["flying_probe"] = fp["source"]
 
     # 构造语义图

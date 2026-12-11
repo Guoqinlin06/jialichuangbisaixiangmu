@@ -75,3 +75,46 @@ def test_check_ddr_report_not_overwritten_by_empty_probe():
     d = json.loads(p.read_text(encoding="utf-8"))
     assert len(d.get("lanes", [])) >= 1, "报告被空图覆盖了（lanes=0）"
     assert d["summary"]["total_violations"] >= 1, "案例A应检出skew违规"
+
+
+def test_offline_report_paths_are_portable():
+    """offline_metrics.json 来源路径须相对，不含本机绝对路径。"""
+    import json
+    p = ROOT / "outputs" / "offline_metrics.json"
+    ch = json.loads(p.read_text(encoding="utf-8"))["channel"]
+    for k in ("gerber_zip", "schematic", "flying_probe"):
+        v = ch.get(k)
+        if not v:
+            continue
+        assert not v.startswith(("D:", "C:", "/")), f"{k} 仍是绝对路径: {v}"
+        assert "WORKBUDDY" not in v, f"{k} 泄露本地目录: {v}"
+
+
+def test_portable_path_stable_regardless_cwd():
+    """_portable_path 用模块加载时固定的项目根，不随运行时 cwd 漂移。
+
+    上次失败根因：相对PYTHONPATH下 __file__ 是相对路径，若运行时 resolve()
+    且调用方 chdir 过，会算出错误根。此测试锁定修复。
+    """
+    import os
+    from lcv.offline import _portable_path
+    p = ROOT / "fixtures" / "manufacturing" / "Gerber.zip"
+    expected = "fixtures/manufacturing/Gerber.zip"
+    assert _portable_path(p) == expected
+    cwd = Path.cwd()
+    try:
+        os.chdir(ROOT / "src")
+        assert _portable_path(p) == expected, "cwd 改变不应影响路径规范化"
+    finally:
+        os.chdir(cwd)
+
+
+def test_verify_report_paths_are_portable():
+    """verify_report.json 的 source/source_files 须相对，跨 clone 字节一致。"""
+    import json
+    p = ROOT / "outputs" / "verify_report.json"
+    text = p.read_text(encoding="utf-8")
+    assert "WORKBUDDY" not in text, "verify 报告泄露本地目录"
+    assert "D://" not in text and "D:/AI" not in text, "verify 报告含绝对路径"
+    d = json.loads(text)
+    assert d["flying_probe_check"]["source"].startswith("fixtures/")
