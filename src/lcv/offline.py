@@ -42,35 +42,14 @@ def _read_zip_text(z: zipfile.ZipFile, suffix: str, *, prefer: str | None = None
     return z.read(names[0]).decode("utf-8", errors="replace")
 
 
-def _portable_path(p: str | Path) -> str:
-    """把来源路径规范为可复现的相对形式（不含本机绝对路径）。
-
-    offline_metrics.json 会披露 gerber_zip/schematic/flying_probe 路径；
-    若写绝对路径，评审 clone 到别处重跑时字节不一致且泄露本地目录。
-    优先相对当前工作目录，失败则退回纯文件名。
-    """
-    path = Path(p).resolve()
-    # 基准=项目根（本文件 src/lcv/offline.py → parents[2]），而非 cwd；
-    # 否则从子目录调用会得到不同相对路径，破坏字节确定性。
-    root = Path(__file__).resolve().parents[2]
-    for base in (root, Path.cwd().resolve()):
-        try:
-            return path.relative_to(base).as_posix()
-        except ValueError:
-            continue
-    return path.name
-
-
 def build_offline_from_package(gerber_zip: str | Path, enet_path: str | Path | None = None,
                                ) -> tuple[SemanticGraph, dict[str, Any]]:
     """从制造包离线构图，返回 (语义图, 来源披露)。
 
     语义图的走线来自 Gerber draw；过孔来自 Excellon；器件/网络来自 .enet；
     覆铜用 Gerber 铜层近似（面积由 flash/draw 包络估计，披露为近似）。
-    来源路径统一规范化为相对形式，保证跨机器字节一致。
     """
-    src: dict[str, Any] = {"channel": "manufacturing_offline",
-                           "gerber_zip": _portable_path(gerber_zip)}
+    src: dict[str, Any] = {"channel": "manufacturing_offline", "gerber_zip": str(gerber_zip)}
     z = zipfile.ZipFile(gerber_zip)
 
     g_layers = []
@@ -92,7 +71,7 @@ def build_offline_from_package(gerber_zip: str | Path, enet_path: str | Path | N
     sch = None
     if enet_path and Path(enet_path).exists():
         sch = parse_schematic_netlist(enet_path)
-        src["schematic"] = _portable_path(enet_path)
+        src["schematic"] = sch["source"]
     else:
         src["schematic"] = None
 
@@ -101,7 +80,7 @@ def build_offline_from_package(gerber_zip: str | Path, enet_path: str | Path | N
     fp_name = next((n for n in z.namelist() if "FlyingProbe" in n and n.endswith(".json")), None)
     if fp_name:
         fp = parse_flying_probe_dict(json.loads(z.read(fp_name).decode("utf-8")),
-                                     source=f"{_portable_path(gerber_zip)}::{fp_name}")
+                                     source=f"{gerber_zip}::{fp_name}")
         src["flying_probe"] = fp["source"]
 
     # 构造语义图
