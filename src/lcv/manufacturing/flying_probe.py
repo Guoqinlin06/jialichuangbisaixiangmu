@@ -111,10 +111,16 @@ def compare_flying_probe_to_schematic(fp: dict[str, Any], sch: dict[str, Any]) -
     return {
         "pin_count_fp": len(fp_map), "pin_count_schematic": len(sc_map),
         "missing_in_fabrication": missing_in_fp[:20],
+        "missing_in_fabrication_total": len(missing_in_fp),
         "missing_in_schematic": missing_in_sch[:20],
+        "missing_in_schematic_total": len(missing_in_sch),
         "extra_pins_in_fabrication": missing_in_sch[:30],
+        # 列表截断展示，但总数必须如实给出（否则评审以为差异只有截断后的数量）
+        "extra_pins_in_fabrication_total": len(missing_in_sch),
         "extra_networks_in_fabrication": extra_fp_nets[:30],
+        "extra_networks_in_fabrication_total": len(extra_fp_nets),
         "wrong_net_members": wrong_net[:20],
+        "wrong_net_members_total": len(wrong_net),
         # 判等价只看"原理图引脚是否齐全 + 网络成员是否一致"；
         # 制造包额外引脚作为披露项，不判为制造错误
         "equivalent": not missing_in_fp and not wrong_net,

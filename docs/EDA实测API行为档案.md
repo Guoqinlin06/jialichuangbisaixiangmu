@@ -46,6 +46,16 @@
 - JS 调用用小写驼峰（`eda.pcb_Net`、`eda.dmt_EditorControl`、`eda.sch_PrimitiveComponent`）。
 - 用错大小写会得到空方法列表或 `DOC_QUERY_FAILED`。
 
+### 7. 无头 bare 会话的工程管理 API 不可用（2026-12-11 复探）
+- 新建 `lceda-pro open --headless true` 得到 bare 会话。
+- `dmt_Project.createProject('...')` 返回新工程 uuid（声称成功），但后续
+  `getCurrentProjectInfo()` / `getAllSchematicPagesInfo()` / `getAllProjectsUuid()` /
+  `getReadyState()` **全部返回空对象**，且 `waitForReady(5000)` 返回 false。
+- `sch_PrimitiveWire.create` / `sch_PrimitiveComponent.create` 的 JS 函数存在（typeof=function），
+  `SCH_PrimitiveWire.create(line, net)` 支持直接指定网络名——理论上可自建带网络的原理图。
+  但**无可用工程承载**，故"自建工程做原理图↔PCB网表等价实测"在此环境仍不可行。
+- **结论**：不要再重试此路；网表等价走已有的 `.enet` 离线比对路径（`flying_probe_check`）。
+
 ## 未能实测的方向（如实留白）
 
 - **Gerber 制造包导出**：API 在本环境不可用，制造核验仍使用工作区预置的真实 Gerber.zip。

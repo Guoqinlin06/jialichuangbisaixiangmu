@@ -61,6 +61,7 @@
         "NET_30",
         "NET_31"
       ],
+      "extra_networks_in_fabrication_total": 104,
       "extra_pins_in_fabrication": [
         "C1.1",
         "C1.2",
@@ -93,8 +94,10 @@
         "R2.1",
         "R2.2"
       ],
+      "extra_pins_in_fabrication_total": 96,
       "method": "pin-level set equivalence (schematic pins must exist in fabrication; extra fp pins disclosed)",
       "missing_in_fabrication": [],
+      "missing_in_fabrication_total": 0,
       "missing_in_schematic": [
         "C1.1",
         "C1.2",
@@ -117,9 +120,11 @@
         "J1.1",
         "J1.2"
       ],
+      "missing_in_schematic_total": 96,
       "pin_count_fp": 180,
       "pin_count_schematic": 84,
-      "wrong_net_members": []
+      "wrong_net_members": [],
+      "wrong_net_members_total": 0
     },
     "rotation_errors": [],
     "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",

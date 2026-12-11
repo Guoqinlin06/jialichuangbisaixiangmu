@@ -95,3 +95,19 @@ def test_mcp_commit_and_rollback():
     r = handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                 "params": {"name": "rollback", "arguments": {}}})
     assert json.loads(r["result"]["content"][0]["text"])["ok"]
+
+
+def test_flying_probe_disclosure_totals():
+    """飞针比对截断列表必须同时给出真实总数，不得让截断数冒充差异量。"""
+    rep = Path(__file__).resolve().parents[1] / "outputs" / "verify_report.json"
+    if not rep.exists():
+        return
+    d = json.loads(rep.read_text(encoding="utf-8"))
+    p = d["flying_probe_check"]["pin_level_comparison"]
+    assert "extra_pins_in_fabrication_total" in p
+    assert "extra_networks_in_fabrication_total" in p
+    assert p["extra_pins_in_fabrication_total"] >= len(p["extra_pins_in_fabrication"])
+    assert p["extra_networks_in_fabrication_total"] >= len(p["extra_networks_in_fabrication"])
+    # 真实样本显示30条但总数96/104：总数必须大于显示数（截断数不得冒充真实差异量）
+    assert p["extra_pins_in_fabrication_total"] > 30
+    assert p["extra_networks_in_fabrication_total"] > 30
