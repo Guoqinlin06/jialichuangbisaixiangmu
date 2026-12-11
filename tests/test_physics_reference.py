@@ -150,3 +150,29 @@ def test_ir_drop_single_resistor_analytical():
     assert abs(r["node_voltages_v"][1] - 1.1) < 1e-6  # 1.2 - 1A×0.1Ω
     assert abs(r["max_ir_drop_v"] - 0.1) < 1e-6
     assert r["kcl_ok"]
+
+
+def test_linalg_core_invariants():
+    """线性代数基础函数不变量：A·A⁻¹=I、奇异抛错、线性解残差为零。"""
+    from lcv.solvers.linalg import mat_inv, mat_mul, solve_linear, complex_to_db20
+    A = [[complex(2, 1), complex(1, 0)], [complex(1, 0), complex(3, -1)]]
+    I = mat_mul(A, mat_inv(A))
+    assert all(abs(I[i][j] - (1 if i == j else 0)) < 1e-9 for i in range(2) for j in range(2))
+    try:
+        mat_inv([[1, 2], [2, 4]])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("奇异矩阵未抛 ValueError")
+    x = solve_linear([[4, 1], [1, 4]], [8, 5])
+    assert abs(4 * x[0] + x[1] - 8) < 1e-9
+    assert abs(x[0] + 4 * x[1] - 5) < 1e-9
+    assert abs(complex_to_db20(1 + 0j)) < 1e-9
+    assert complex_to_db20(0j) == -200.0
+
+
+def test_mm_mil_roundtrip():
+    """单位换算：mm↔mil 往返一致。"""
+    from lcv.graph.model import mm_to_mil, mil_to_mm
+    for v in (0.0254, 1.0, 1.6, 25.4):
+        assert abs(mil_to_mm(mm_to_mil(v)) - v) < 1e-9
