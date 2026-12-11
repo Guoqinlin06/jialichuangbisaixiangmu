@@ -47,3 +47,19 @@ def test_si_report_exposes_crosstalk_source():
     imp = si_report(g, "FB", noise_v=0.03, coupling=0.08, include_crosstalk=True)
     assert imp["crosstalk_source_net"] is not None
     assert imp["noise_coupling_assumptions"]["noise_v"] == 0.03
+
+
+def test_eye_height_absolute_physical_bound():
+    """眼高绝对边界：无损信道（无 ISI）眼高应等于满摆幅 2.0（±1 电平）。
+
+    现有测试只测"损伤使眼高下降"的相对关系，若算法系统性算错绝对量
+    （如把满摆幅算成 1.3）不会被发现。此测试锁定物理上限。
+    """
+    h_ideal = [1.0]  # 无 ISI 的理想信道，直流增益 1
+    bits = prbs7(256)
+    eye = eye_diagram(h_ideal, bits)
+    assert abs(eye["eye_height"] - 2.0) < 1e-6, eye["eye_height"]
+    # 任何损伤都不得让眼高超过物理上限
+    for kwargs in ({"noise_v": 0.05}, {"noise_v": 0.2}, {"coupling": 0.3}):
+        e = eye_diagram(h_ideal, bits, crosstalk=(h_ideal, bits), **kwargs)
+        assert 0.0 <= e["eye_height"] <= 2.0 + 1e-6, (kwargs, e["eye_height"])
