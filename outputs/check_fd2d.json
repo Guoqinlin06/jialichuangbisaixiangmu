@@ -1,0 +1,143 @@
+{
+  "deviation_summary": {
+    "max_pct": 68.519,
+    "mean_pct": 58.63,
+    "over_5pct": 11,
+    "reference_source": "板厂叠层表"
+  },
+  "fd2d_available": true,
+  "results": [
+    {
+      "delay_ps_per_mm": 5.6568,
+      "deviation_pct": 68.519,
+      "er_eff": 2.87594,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 84.26,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "ADDR0",
+      "width_mil": 6.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DM0",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ0",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ1",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ2",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ3",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ4",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ5",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ6",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQ7",
+      "width_mil": 7.0
+    },
+    {
+      "delay_ps_per_mm": 5.6727,
+      "deviation_pct": 57.641,
+      "er_eff": 2.89214,
+      "fd_check_ohms": 130.796,
+      "impedance_ohms": 78.82,
+      "kind": "microstrip",
+      "layer": 1,
+      "method": "hammerstad",
+      "net": "DQS0",
+      "width_mil": 7.0
+    }
+  ]
+}

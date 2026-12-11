@@ -69,7 +69,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     if args.kind == "ddr-skew":
         rep = ddr_report(g, threshold_ps=args.threshold)
     elif args.kind == "impedance":
-        rep = solve_stackup_report(g, fd_check=False)
+        rep = solve_stackup_report(g, fd_check=getattr(args, "fd2d", False))
     elif args.kind == "return-path":
         rep = scan_return_path(g)
     elif args.kind == "emi":
@@ -504,6 +504,8 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--threshold", type=float, default=50.0)
     pc.add_argument("--freq-hz", type=float, default=8.0e8, help="EMI 估算频率（默认 800MHz）")
     pc.add_argument("--current-a", type=float, default=0.05, help="EMI 估算电流（默认 50mA）")
+    pc.add_argument("--fd2d", action="store_true",
+                    help="impedance 时启用二维截面有限差分抽样校验（纯标准库，较慢）")
     pc.set_defaults(func=cmd_check)
 
     pf = sub.add_parser("fix", help="修复（dry-run / commit）")

@@ -117,63 +117,65 @@ def delay_ps_per_mm(er_eff: float) -> float:
 
 
 def fd2d_check(width_mm: float, height_mm: float, er: float,
-               grid: int = 80) -> Optional[float]:
-    """二维截面有限差分校验微带分布电容 → 阻抗。
+               grid: int = 16) -> Optional[float]:
+    """二维截面有限差分校验微带分布电容 → 阻抗（纯标准库实现）。
 
-    用 numpy 稀疏求解拉普拉斯（若 numpy 可用）；失败/缺席返回 None。
-    这是抽样校验而非主求解器，精度依赖网格与边界截断。
+    用 Jacobi 迭代解截面 Laplace 场（复用 thermal 的稀疏求解器），对信号电极
+    表面积分电荷得单位长度电容 C'[F/m]，再由 Z0=√er_eff/(C'·c) 得阻抗。
+    这是抽样趋势校验而非主求解器，精度受网格离散化限制（已披露）。
+
+    历史修正（2026-12-11）：旧实现依赖 numpy/scipy（缺席则从没运行），且
+    Z0=1/(q·1e3·c·√er) 公式错误（多 1e3 因子 + √er 位置颠倒，差约 4500 倍）。
+    用平行板解析解核对后改为纯标准库 + 正确公式。
     """
-    try:
-        import numpy as np
-    except ImportError:
+    from .thermal import _solve_laplace_with_sources
+
+    if width_mm <= 0 or height_mm <= 0 or er <= 0 or grid < 8:
         return None
-    except Exception:
-        return None
-    try:
-        from scipy.sparse import lil_matrix
-        from scipy.sparse.linalg import cg
-    except Exception:
-        return None
-    # 域：宽 6h，高 4h；电极（线）在底部中心
-    nx, ny = grid, grid // 2
+    nx, ny = grid, max(8, grid // 2)
     Lx, Ly = 6 * height_mm, 4 * height_mm
     dx, dy = Lx / nx, Ly / ny
     n = nx * ny
-    A = lil_matrix((n, n))
-    b = np.zeros(n)
+    A = [[0.0] * n for _ in range(n)]
+    b = [0.0] * n
     mid = nx // 2
     half_w = max(1, int((width_mm / dx) / 2))
+
+    def idx(i: int, j: int) -> int:
+        return j * nx + i
+
+    # 底行：中心信号电极 1V，其余地 0V（Dirichlet）
     for i in range(nx):
-        for j in range(ny):
-            idx = j * nx + i
-            if j == 0:  # 底部：导体/地
-                if abs(i - mid) <= half_w:
-                    A[idx, idx] = 1
-                    b[idx] = 1.0  # 信号电极 = 1V
-                else:
-                    A[idx, idx] = 1
-                    b[idx] = 0.0  # 地 = 0V
-                continue
-            A[idx, idx] = 2 / dx ** 2 + 2 / dy ** 2
+        k = idx(i, 0)
+        A[k][k] = 1.0
+        b[k] = 1.0 if abs(i - mid) <= half_w else 0.0
+    # 内部节点 + 边界开放（Neumann：缺邻居不减该项）
+    for j in range(1, ny):
+        for i in range(nx):
+            k = idx(i, j)
+            diag = 0.0
             for ni, nj, coef in ((i - 1, j, 1 / dx ** 2), (i + 1, j, 1 / dx ** 2),
                                  (i, j - 1, 1 / dy ** 2), (i, j + 1, 1 / dy ** 2)):
-                if 0 <= ni < nx and 0 <= nj < ny:
-                    A[idx, nj * nx + ni] = -coef
-    try:
-        V, _ = cg(A.tocsr(), b, rtol=1e-6, maxiter=400)
-    except Exception:
-        return None
-    # 电极电荷积分（近似）：
+                if not (0 <= ni < nx and 0 <= nj < ny):
+                    continue
+                if nj == 0:  # 底行 Dirichlet 已知值移到右端
+                    b[k] += coef * (1.0 if abs(ni - mid) <= half_w else 0.0)
+                else:
+                    A[k][idx(ni, nj)] = -coef
+                diag += coef
+            A[k][k] = diag
+
+    V = _solve_laplace_with_sources(A, b, tol=1e-8, max_iter=4000)
+    # 电极电荷积分：σ=er·ε0·(1−V_above)/dy，Q=Σσ·dx。dx/dy 同为 mm 故比值无量纲，q 单位 F/m。
     q = 0.0
     for i in range(mid - half_w, mid + half_w + 1):
         if 0 <= i < nx:
-            e = 1.0 - V[i]  # 底行电极电势 V=1，上一行电势近似 V[1*nx+i]
-            above = V[nx + i] if nx + i < n else 0.0
+            above = V[idx(i, 1)] if ny > 1 else 0.0
             q += er * EPS0 * (1.0 - above) / dy * dx
     if q <= 0:
         return None
-    c_per_mm = q / 1.0  # F/mm (1V)
-    z = 1 / (c_per_mm * 1e3 * 3e8 * math.sqrt(er))  # 近似
+    er_eff = (er + 1) / 2  # 共面截面有效介电常数近似（与微带同口径）
+    z = math.sqrt(er_eff) / (q * 3e8)  # Z0 = √er_eff/(C'·c)，q=C'[F/m]
     return float(z) if 1 < z < 500 else None
 
 

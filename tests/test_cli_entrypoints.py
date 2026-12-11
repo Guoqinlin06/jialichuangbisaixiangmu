@@ -91,3 +91,28 @@ def test_write_back_command_requires_session_arg():
                            env={"PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")})
         assert "--session" in r.stdout
         assert "required" in r.stdout.lower() or "SESSION" in r.stdout
+
+
+def test_check_impedance_fd2d_switch_wiring():
+    """阶段二：check impedance --fd2d 必须把 fd_check=True 传到报告（原来是硬编码 False）。"""
+    root = Path(__file__).resolve().parents[1]
+    import subprocess
+    env = {"PYTHONPATH": str(root / "src")}
+    # 不带开关：fd2d_available=False
+    subprocess.run([sys.executable, "-m", "lcv.cli", "check", "impedance",
+                    "--graph", str(root / "outputs" / "case_a_before.json"),
+                    "--report", str(root / "outputs" / "_fd_off.json")],
+                   cwd=root, env=env, capture_output=True)
+    d_off = json.loads((root / "outputs" / "_fd_off.json").read_text(encoding="utf-8"))
+    assert d_off["fd2d_available"] is False
+    # 带 --fd2d：fd2d_available=True
+    subprocess.run([sys.executable, "-m", "lcv.cli", "check", "impedance",
+                    "--graph", str(root / "outputs" / "case_a_before.json"),
+                    "--report", str(root / "outputs" / "_fd_on.json"), "--fd2d"],
+                   cwd=root, env=env, capture_output=True)
+    d_on = json.loads((root / "outputs" / "_fd_on.json").read_text(encoding="utf-8"))
+    assert d_on["fd2d_available"] is True
+    assert any(r["fd_check_ohms"] is not None for r in d_on["results"])
+    # 清理临时产物，不污染 outputs
+    (root / "outputs" / "_fd_off.json").unlink(missing_ok=True)
+    (root / "outputs" / "_fd_on.json").unlink(missing_ok=True)

@@ -1,7 +1,8 @@
 """阻抗规划能力边界回归（立项 2.1）。
 
-锁定"50Ω 标准目标"的可达性真相：微带/带状线精确可达，CPW 简化模型
-下限约 56.8Ω 不可达（如实披露，不硬凑假解）。评审实测 50Ω 时的权威答复。
+锁定"50Ω 标准目标"的可达性真相：微带/带状线/CPW 精确可达（CPW 椭圆积分
+bug 修复后，50Ω 需 gap≈2mil，受制造最小间隙约束故标 infeasible）。
+另含阶段二 fd2d 二维截面校验（纯标准库）的解析解守护。
 """
 import sys
 from pathlib import Path
@@ -79,3 +80,52 @@ def test_75ohm_microstrip_reachable():
     r = plan_microstrip(75.0, 1.6, 4.5)
     assert r.feasible
     assert abs(r.achieved_ohm - 75.0) < 0.5
+
+
+def test_fd2d_charge_integration_matches_parallel_plate():
+    """阶段二 fd2d 电荷积分单位链须符合平行板解析解（误差<5%）。
+
+    EPS0 单位 F/m，网格 dx/dy 同为 mm 故比值无量纲 → q 单位 F/m。
+    旧实现误用 1/(q·1e3·c·√er) 差约 4500 倍，此测试锁定正确单位链。
+    """
+    import math
+    from lcv.solvers.thermal import _solve_laplace_with_sources
+    from lcv.solvers.impedance import EPS0
+
+    er, w_mm, h_mm = 4.5, 1.6, 0.8
+    nx = ny = 40
+    dx, dy = w_mm / nx, h_mm / ny
+    n = nx * ny
+    A = [[0.0] * n for _ in range(n)]
+    b = [0.0] * n
+    idx = lambda i, j: j * nx + i
+    for i in range(nx):  # 底行整行电极 1V
+        k = idx(i, 0); A[k][k] = 1.0; b[k] = 1.0
+    for j in range(1, ny):
+        for i in range(nx):
+            k = idx(i, j); diag = 0.0
+            for ni, nj, coef in ((i-1, j, 1/dx**2), (i+1, j, 1/dx**2),
+                                 (i, j-1, 1/dy**2), (i, j+1, 1/dy**2)):
+                if 0 <= ni < nx and 0 <= nj < ny:
+                    if nj == 0: b[k] += coef
+                    elif nj == ny: continue
+                    else: A[k][idx(ni, nj)] = -coef
+                    diag += coef if nj != ny else 0.0
+            A[k][k] = diag
+    for i in range(nx):  # 顶行地 0V
+        k = idx(i, ny-1); A[k] = [0.0]*n; A[k][k] = 1.0; b[k] = 0.0
+    V = _solve_laplace_with_sources(A, b, tol=1e-9, max_iter=8000)
+    q_num = sum(er * EPS0 * (1.0 - V[idx(i, 1)]) / dy * dx for i in range(nx))
+    q_exact = er * EPS0 * (w_mm / h_mm)  # 平行板 C'=er·eps0·w/h, 均为mm故比值无量纲
+    assert abs(q_num - q_exact) / q_exact < 0.05, (q_num, q_exact)
+
+
+def test_fd2d_check_trend_and_determinism():
+    """阶段二 fd2d 校验：可用（非None）+ 线宽越大阻抗越低 + 确定性。"""
+    from lcv.solvers.impedance import fd2d_check
+    narrow = fd2d_check(0.508, 1.6, 4.5, grid=16)
+    wide = fd2d_check(3.33, 1.6, 4.5, grid=16)
+    assert narrow is not None and wide is not None
+    assert 1 < narrow < 500 and 1 < wide < 500
+    assert wide < narrow, (narrow, wide)  # 线宽增大→电容增大→阻抗降低
+    assert fd2d_check(0.508, 1.6, 4.5, grid=16) == narrow  # 确定性
