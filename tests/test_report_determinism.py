@@ -63,3 +63,15 @@ def test_reports_parseable():
         p = ROOT / "outputs" / name
         if p.exists():
             assert isinstance(json.loads(p.read_text(encoding="utf-8")), dict), name
+
+
+def test_check_ddr_report_not_overwritten_by_empty_probe():
+    """check_ddr-skew.json 须是正常案例A报告，不得被空图边界探测覆盖。
+
+    曾两次踩坑：用空图跑默认 report 路径把证据报告写成 lanes=0 空报告。
+    """
+    p = ROOT / "outputs" / "check_ddr-skew.json"
+    assert p.exists(), "仓库应提交 check_ddr-skew.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    assert len(d.get("lanes", [])) >= 1, "报告被空图覆盖了（lanes=0）"
+    assert d["summary"]["total_violations"] >= 1, "案例A应检出skew违规"
