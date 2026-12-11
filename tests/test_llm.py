@@ -409,3 +409,21 @@ def test_real_http_protocol_against_local_server():
         assert cap["get_path"] == "/v1/models"
     finally:
         srv.shutdown()
+
+
+def test_context_prioritizes_key_fields_on_truncation():
+    """超长报告截断时优先保留结论字段；短报告保持原样。"""
+    import json as _json
+    from lcv.ai import _context, _MAX_CONTEXT_CHARS, _prioritize
+    root = Path(__file__).resolve().parents[1]
+    # 短报告：原样
+    short = _json.loads((root / "outputs" / "check_ddr-skew.json").read_text(encoding="utf-8"))
+    assert _context(short) == _json.dumps(short, ensure_ascii=False, indent=2)
+    # 超长报告：结论字段前置
+    long = _json.loads((root / "outputs" / "verify_report.json").read_text(encoding="utf-8"))
+    ctx = _context(long, max_chars=2000)  # 强制截断
+    assert len(ctx) < len(_json.dumps(long, ensure_ascii=False, indent=2))
+    assert ctx.find('"interception"') >= 0 and ctx.find('"interception"') < 500
+    assert "截断" in ctx  # 明确告知模型
+    keys = list(_prioritize(long))
+    assert keys.index("interception") < keys.index("stencil")

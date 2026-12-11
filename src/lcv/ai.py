@@ -36,6 +36,21 @@ _SYSTEM_ASK = (
 # 喂给模型的报告最大字符数（防止超上下文/泄露过多数据）
 _MAX_CONTEXT_CHARS = 12000
 
+# 结论性字段：超长截断时优先保留，避免模型只看到明细、漏掉违规结论。
+# verify_report 的 stencil 在 19000+ 字符处，无脑前截断会整体丢失。
+_KEY_FIELDS = (
+    "summary", "interception", "detected", "violations", "over_limit_count",
+    "total_violations", "failed_metrics", "allow_write_back", "reason", "ok",
+    "stats", "margin_ps", "comparison", "flight_time_violations",
+)
+
+
+def _prioritize(report: dict[str, Any]) -> dict[str, Any]:
+    """把结论性字段排到前面，明细字段置后（超长截断时结论不被丢）。"""
+    head = {k: report[k] for k in _KEY_FIELDS if k in report}
+    tail = {k: v for k, v in report.items() if k not in head}
+    return {**head, **tail}
+
 
 def _load_report(path: str | Path) -> dict[str, Any]:
     p = Path(path)
@@ -47,9 +62,13 @@ def _load_report(path: str | Path) -> dict[str, Any]:
 
 def _context(report: dict[str, Any], max_chars: int = _MAX_CONTEXT_CHARS) -> str:
     text = json.dumps(report, ensure_ascii=False, indent=2)
-    if len(text) > max_chars:
-        return text[:max_chars] + "\n... [报告已截断，仅展示前部]"
-    return text
+    if len(text) <= max_chars:
+        return text  # 短报告保持原样
+    # 超长：先重排让结论字段在前，再截断；明确告诉模型尾部明细已省略
+    prioritized = json.dumps(_prioritize(report), ensure_ascii=False, indent=2)
+    return (prioritized[:max_chars] +
+            "\n... [报告超长已截断：优先保留结论字段(violations/summary/interception等)，"
+            "部分明细已省略；以下判断基于已展示部分]")
 
 
 def explain(report_path: str | Path, config: LLMConfig | None = None) -> LLMResult:
