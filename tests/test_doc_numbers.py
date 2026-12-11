@@ -90,3 +90,17 @@ def test_demo_html_matches_current_reports():
     finally:
         # 测试无副作用：无论断言成败都恢复文件原字节
         demo.write_bytes(before)
+
+
+def test_acceptance_report_numbers_match_sources():
+    """docs/验收报告.md 的关键数字须与 outputs 报告一致（总报告非过期快照）。"""
+    d = _load("diff.json")
+    v = _load("verify_report.json")
+    rp = ROOT / "docs" / "验收报告.md"
+    if not rp.exists():
+        return
+    txt = rp.read_text(encoding="utf-8")
+    after = d["summary"]["after"]["worst_margin_ps"]
+    assert f"{after:.3f}" in txt
+    assert f"{v['interception']['rate_pct']}%" in txt
+    assert "非人工填写" in txt
