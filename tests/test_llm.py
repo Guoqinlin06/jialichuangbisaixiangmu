@@ -484,3 +484,22 @@ def test_usage_type_contract():
         assert isinstance(r.to_dict()["usage"], dict)
     finally:
         lc._post_json = orig
+
+
+def test_auto_priority_prefers_domestic_over_openai():
+    """auto 探测：国内模型优先于 OpenAI（与文档一致）；只有 OpenAI key 仍可用。"""
+    saved = {s.env_var: os.environ.pop(s.env_var, None) for s in PROVIDERS.values()}
+    try:
+        os.environ["OPENAI_API_KEY"] = "sk-o"
+        assert resolve_provider() == "openai"  # 只有 OpenAI 时可用
+        os.environ["DEEPSEEK_API_KEY"] = "sk-d"
+        assert resolve_provider() == "deepseek"  # 同时配时国内优先
+        os.environ["ZHIPU_API_KEY"] = "sk-z"
+        assert resolve_provider() == "deepseek"  # 国内间按优先级
+        for k in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "ZHIPU_API_KEY"):
+            os.environ.pop(k, None)
+        assert resolve_provider() is None
+    finally:
+        for k, v in saved.items():
+            if v is not None:
+                os.environ[k] = v

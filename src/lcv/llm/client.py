@@ -145,10 +145,21 @@ class LLMResult:
                 "model": self.model, "usage": self.usage}
 
 
+# auto 探测优先级：国内云端模型优先，OpenAI（境外）次之，本地最后。
+# 显式常量而非依赖 dict 插入顺序：注册顺序变化也不改变 auto 语义。
+# 理由：项目定位国内 EDA 工具，同时配多家 key 时默认走国内（数据合规/成本），
+# 需要 ChatGPT 时显式 --provider openai。
+_AUTO_PRIORITY = (
+    "deepseek", "qwen", "kimi", "glm", "doubao", "wenxin", "hunyuan",
+    "minimax", "siliconflow", "openai", "ollama",
+)
+
+
 def resolve_provider() -> str | None:
-    """自动探测：按注册表顺序返回第一个配置了 key 的 provider。"""
-    for name, spec in PROVIDERS.items():
-        if os.environ.get(spec.env_var):
+    """自动探测：按显式优先级返回第一个配置了 key 的 provider。"""
+    for name in _AUTO_PRIORITY:
+        spec = PROVIDERS.get(name)
+        if spec and os.environ.get(spec.env_var):
             return name
     return None
 
