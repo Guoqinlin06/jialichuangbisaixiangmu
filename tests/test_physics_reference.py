@@ -176,3 +176,12 @@ def test_mm_mil_roundtrip():
     from lcv.graph.model import mm_to_mil, mil_to_mm
     for v in (0.0254, 1.0, 1.6, 25.4):
         assert abs(mil_to_mm(mm_to_mil(v)) - v) < 1e-9
+
+
+def test_fd2d_graceful_degradation():
+    """fd2d 可选校验：numpy/scipy 缺席时须返回 None 而非崩溃（降级契约）。"""
+    from lcv.solvers.impedance import fd2d_check
+    r = fd2d_check(1.0, 1.6, 4.5)
+    assert r is None or isinstance(r, float)
+    if r is not None:
+        assert 0 < r < 500  # 若启用，结果须在合理阻抗范围
