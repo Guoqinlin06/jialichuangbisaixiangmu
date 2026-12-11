@@ -58,7 +58,7 @@ PYTHONPATH=src python - <<'PY'
 import sys
 sys.path.insert(0, "tests")
 mods = [__import__(n) for n in (
-    "test_core", "test_advanced", "test_manufacturing", "test_drc", "test_upgrade", "test_writeback",
+    "test_core", "test_advanced", "test_manufacturing", "test_drc", "test_upgrade", "test_writeback", "test_cli_entrypoints",
     "test_offline", "test_emi", "test_erc", "test_iterative", "test_flight",
     "test_si_impairments", "test_eco_flow", "test_stencil", "test_impedance_plan",
     "test_dual_channel_live", "test_determinism", "test_cli_errors", "test_roundtrip",
