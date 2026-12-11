@@ -59,3 +59,20 @@ def test_loop_area_positive():
     a2 = _loop_area_m2({"length_mil": 1000, "return_via_distance_mil": 0,
                         "nearest_return_via": None})
     assert a2 > 0
+
+
+def test_radiated_field_matches_standard_small_loop():
+    """EMI 场强绝对值须符合标准小环远场公式（旧 bug 低估约 20 倍）。
+
+    E = η0·β²·I·A/(4πr)，η0=120π，β=2πf/c。
+    现有 test_radiated_field_scales 只测比例，系数错 20 倍照样通过。
+    """
+    import math
+    from lcv.solvers.emi import radiated_field_v_per_m, C0
+    A, f, I, r = 1e-4, 8e8, 0.05, 3.0
+    eta0, beta = 120 * math.pi, 2 * math.pi * f / C0
+    expected = eta0 * beta * beta * I * A / (4 * math.pi * r)
+    got = radiated_field_v_per_m(A, f, I, r)
+    assert abs(got - expected) < 1e-12, (got, expected)
+    # 绝对量级 sanity：1cm²环/800MHz/50mA/3m 应约 14mV/m（旧式仅 0.7mV/m）
+    assert 0.013 < got < 0.015

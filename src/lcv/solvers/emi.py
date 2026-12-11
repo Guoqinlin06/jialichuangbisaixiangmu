@@ -40,8 +40,13 @@ def radiated_field_v_per_m(area_m2: float, freq_hz: float, current_a: float,
     """小环远场电场强度估算（V/m）。"""
     if area_m2 <= 0 or freq_hz <= 0 or current_a <= 0 or distance_m <= 0:
         return 0.0
-    # E = (μ0 · f² · I · A) / (2π · r · c)
-    return (MU0 * freq_hz * freq_hz * current_a * area_m2) / (2 * math.pi * distance_m * C0)
+    # 标准小环远场：E = η0 · β² · I · A / (4πr)，η0=√(μ0/ε0)=120π Ω，β=2πf/c
+    # 展开 = 120π² · f² · I · A / (c² · r)
+    # 2026-12-11 修正：旧式 μ0·f²·I·A/(2πrc) 系数小约 20 倍（26dB），
+    # 会严重低估场强导致 EMI 超限漏报。经标准公式独立核对后改正。
+    eta0 = 120.0 * math.pi
+    beta = 2 * math.pi * freq_hz / C0
+    return eta0 * beta * beta * current_a * area_m2 / (4 * math.pi * distance_m)
 
 
 def emi_report(graph: SemanticGraph, *, freq_hz: float = 8.0e8,

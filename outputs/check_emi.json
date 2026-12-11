@@ -14,12 +14,12 @@
     "net": "DM0"
   },
   "method": "small-loop far-field approximation (trend only; disclose vs EMC chamber)",
-  "over_limit_count": 9,
+  "over_limit_count": 10,
   "radiator_count": 10,
   "radiators": [
     {
-      "field_dbuv_m": 60.31,
-      "field_v_per_m": 0.00103586,
+      "field_dbuv_m": 86.21,
+      "field_v_per_m": 0.02044697,
       "location_mil": [
         1603.73,
         1100.0
@@ -33,8 +33,8 @@
       "track_id": "t_dm"
     },
     {
-      "field_dbuv_m": 59.09,
-      "field_v_per_m": 0.0009007,
+      "field_dbuv_m": 85.0,
+      "field_v_per_m": 0.01777908,
       "location_mil": [
         1607.46,
         1020.0
@@ -48,8 +48,8 @@
       "track_id": "t_DQ7"
     },
     {
-      "field_dbuv_m": 58.0,
-      "field_v_per_m": 0.0007942,
+      "field_dbuv_m": 83.91,
+      "field_v_per_m": 0.01567683,
       "location_mil": [
         1603.73,
         960.0
@@ -63,8 +63,8 @@
       "track_id": "t_DQ6"
     },
     {
-      "field_dbuv_m": 56.84,
-      "field_v_per_m": 0.00069516,
+      "field_dbuv_m": 82.75,
+      "field_v_per_m": 0.01372196,
       "location_mil": [
         1611.19,
         900.0
@@ -78,8 +78,8 @@
       "track_id": "t_DQ5"
     },
     {
-      "field_dbuv_m": 55.4,
-      "field_v_per_m": 0.00058894,
+      "field_dbuv_m": 81.31,
+      "field_v_per_m": 0.01162524,
       "location_mil": [
         1607.46,
         840.0
@@ -93,8 +93,8 @@
       "track_id": "t_DQ4"
     },
     {
-      "field_dbuv_m": 53.69,
-      "field_v_per_m": 0.00048356,
+      "field_dbuv_m": 79.6,
+      "field_v_per_m": 0.00954505,
       "location_mil": [
         1603.73,
         780.0
@@ -108,8 +108,8 @@
       "track_id": "t_DQ3"
     },
     {
-      "field_dbuv_m": 51.65,
-      "field_v_per_m": 0.00038234,
+      "field_dbuv_m": 77.56,
+      "field_v_per_m": 0.00754708,
       "location_mil": [
         1611.19,
         720.0
@@ -123,8 +123,8 @@
       "track_id": "t_DQ2"
     },
     {
-      "field_dbuv_m": 50.75,
-      "field_v_per_m": 0.00034476,
+      "field_dbuv_m": 76.66,
+      "field_v_per_m": 0.00680522,
       "location_mil": [
         1600.0,
         300.0
@@ -138,8 +138,8 @@
       "track_id": "t_addr0_2"
     },
     {
-      "field_dbuv_m": 48.86,
-      "field_v_per_m": 0.0002772,
+      "field_dbuv_m": 74.76,
+      "field_v_per_m": 0.00547175,
       "location_mil": [
         1607.46,
         660.0
@@ -153,8 +153,8 @@
       "track_id": "t_DQ1"
     },
     {
-      "field_dbuv_m": 26.65,
-      "field_v_per_m": 2.151e-05,
+      "field_dbuv_m": 52.56,
+      "field_v_per_m": 0.0004245,
       "location_mil": [
         1600.0,
         500.0
@@ -162,7 +162,7 @@
       "loop_area_mm2": 3.0242,
       "loop_length_mil": 375.0,
       "net": "DQS0",
-      "over_limit": false,
+      "over_limit": true,
       "return_distance_mil": 12.5,
       "source": "return_path_split",
       "track_id": "t_dqs"
@@ -170,8 +170,8 @@
   ],
   "return_split_count": 10,
   "worst_radiator": {
-    "field_dbuv_m": 60.31,
-    "field_v_per_m": 0.00103586,
+    "field_dbuv_m": 86.21,
+    "field_v_per_m": 0.02044697,
     "location_mil": [
       1603.73,
       1100.0
