@@ -104,6 +104,27 @@ def test_split_injection_detected():
     assert scan_return_path(gf)["summary"]["split_count"] == 1
 
 
+def test_split_localization_matches_injection():
+    """验收 2.2 字面：不仅识别跨分割，还要定位。
+
+    注入缺口在 (400,50)-(600,150)（投影到走线 y=100 上约 x=400..600），
+    检测的 split_start/split_end/net/track_id 应吻合；定位受采样步长离散化影响，
+    按 200mil 合理容差断言（偏差公示已披露 ±25mil 采样边界误差）。
+    """
+    g = sample_graph()
+    g.tracks = [Track("addr", "ADDR", 1, 100, 100, 900, 100, 6)]
+    gf = inject_split_fault(g, "ADDR", "addr", (400, 50), (600, 150))
+    sp = scan_return_path(gf)["splits"]
+    assert len(sp) == 1
+    s = sp[0]
+    assert s["net"] == "ADDR" and s["track_id"] == "addr"
+    assert s["split_start"][1] == 100.0  # 走线所在 y
+    assert abs(s["split_start"][0] - 400) < 200
+    assert abs(s["split_end"][0] - 600) < 200
+    assert s["split_end"][0] > s["split_start"][0]
+    assert s["length_mil"] > 0
+
+
 def test_skew_fix_closes_violation():
     st = Stackup(layers=[Layer(1, "L1", "signal", 1.4, Material("FR4", 4.5))])
     g = SemanticGraph("ddr", st)
