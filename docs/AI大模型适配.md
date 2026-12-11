@@ -21,6 +21,19 @@
 
 预置表里的 `default_model` 只是**开箱即用的默认值**，不是可用范围限制。
 
+### 推理模型（o 系列 / GPT-5 / GPT-6）自动兼容
+
+OpenAI 推理模型（`o1/o3/o4-mini`、`gpt-5`/`gpt-6` 全系列）**拒绝 `temperature`、`top_p` 等采样参数**，传了就返回 HTTP 400。lcv 自动处理，用户无需关心：
+
+- 按模型 ID 前缀识别推理模型，**自动剔除采样参数**（`gpt-4o`/`4.1` 等普通模型不受影响，仍传 temperature）；
+- 需要控制推理强度时加 `--reasoning-effort low|medium|high`；
+- 兜底：若某模型名字不遵守前缀规则但服务端 400 报"temperature 不支持"，会自动剔除该参数重试一次。
+
+```bash
+lcv ai ask --provider openai --model gpt-5 --reasoning-effort low --question "..."
+lcv ai explain --provider openai --model o3 --report outputs/check_ddr-skew.json
+```
+
 ## 一、工具主动调模型：`lcv ai`
 
 ### 1. 查看接入商与模型

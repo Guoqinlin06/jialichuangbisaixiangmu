@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -67,9 +68,12 @@ PROVIDERS: dict[str, ProviderSpec] = {
 
 class LLMError(Exception):
     """大模型调用失败（配置错误 / 网络错误 / 服务端错误）。"""
-    def __init__(self, message: str, *, kind: str = "error"):
+    def __init__(self, message: str, *, kind: str = "error",
+                 status: int | None = None, detail: str = ""):
         super().__init__(message)
         self.kind = kind  # config | network | http | parse
+        self.status = status  # HTTP 状态码（用于 400 参数兼容重试）
+        self.detail = detail  # 原始错误体
 
 
 @dataclass
@@ -80,6 +84,7 @@ class LLMConfig:
     model: str = ""
     timeout_s: float = 60.0
     temperature: float = 0.2
+    reasoning_effort: str = ""  # 推理模型专用：low/medium/high；空=不发送
 
     def resolved(self) -> tuple[str, str, str]:
         """返回 (base_url, api_key, model)，未配置 key 抛 LLMError(config)。"""
@@ -148,6 +153,24 @@ def default_config() -> LLMConfig:
     return LLMConfig()
 
 
+# 推理模型前缀：o1/o3/o4 系列 + gpt-5/gpt-6 全系列（含 mini/nano/pro/codex 变体）。
+# 用正则锚定开头 + 分隔符，避免把 gpt-4o（含字母 o 但非推理模型）误判。
+_REASONING_RE = re.compile(
+    r"^(?:o[134](?:-[a-z0-9]+)*|gpt-[56](?:[.\d]*(?:-[a-z0-9]+)*)?)$",
+    re.IGNORECASE,
+)
+
+
+def is_reasoning_model(model: str) -> bool:
+    """是否为拒绝 temperature/top_p 等采样参数的推理模型。
+
+    OpenAI o 系列与 GPT-5/6 全系列对采样参数返回 400（unsupported_value/
+    unsupported_parameter）；调用这些模型必须剔除采样字段。经多来源文档核对
+    （2026-12-11），判定按模型 ID 前缀，未来新变体（gpt-5.6-sol 等）也能覆盖。
+    """
+    return bool(_REASONING_RE.match((model or "").strip()))
+
+
 def _base_url(config: LLMConfig) -> str:
     """归一化 base_url：去掉可能误带的 /chat/completions 或 /models 后缀。"""
     base = config.base_url or (PROVIDERS[config.provider].base_url
@@ -174,7 +197,8 @@ def _read_json_response(url: str, req: urllib.request.Request,
             body = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")[:500]
-        raise LLMError(f"HTTP {e.code}: {detail}", kind="http") from e
+        raise LLMError(f"HTTP {e.code}: {detail}", kind="http",
+                       status=e.code, detail=detail) from e
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise LLMError(f"网络错误: {e}", kind="network") from e
     try:
@@ -245,10 +269,27 @@ def chat_completion(
     payload: dict[str, Any] = {
         "model": model,  # 任意模型名直通（含从 /models 拉到的最新 ID），不校验白名单
         "messages": messages,
-        "temperature": cfg.temperature if temperature is None else temperature,
         "stream": False,
     }
-    resp = _post_json(url, payload, headers, cfg.timeout_s)
+    # 推理模型（o 系列/GPT-5/6 全系列）拒绝 temperature/top_p，传了会 400。
+    # 按模型名自动剔除采样参数；可选改传 reasoning_effort（多来源文档一致建议）。
+    if is_reasoning_model(model):
+        if cfg.reasoning_effort:
+            payload["reasoning_effort"] = cfg.reasoning_effort
+    else:
+        payload["temperature"] = cfg.temperature if temperature is None else temperature
+    try:
+        resp = _post_json(url, payload, headers, cfg.timeout_s)
+    except LLMError as e:
+        # 兜底：部分模型（如聚合平台的推理模型）名字不匹配前缀规则，服务端 400
+        # 报 temperature/top_p 不支持。此时剔除采样参数重试一次，再失败才抛出。
+        unsupported = ("temperature" in e.detail.lower() or "top_p" in e.detail.lower()) \
+            if e.status == 400 else False
+        if unsupported and "temperature" in payload:
+            payload.pop("temperature", None)
+            resp = _post_json(url, payload, headers, cfg.timeout_s)
+        else:
+            raise
     try:
         content = resp["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as e:

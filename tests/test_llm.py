@@ -196,3 +196,67 @@ def test_cli_models_action():
     assert r.returncode == 0, r.stderr[:200]
     assert "openai" in r.stdout and "gpt-4o-mini" in r.stdout
     assert "任意模型名" in r.stdout
+
+
+def test_is_reasoning_model_classification():
+    """推理模型判定：o系列/GPT-5/6全系列为真；gpt-4o/4.1与国产模型为假。"""
+    from lcv.llm import is_reasoning_model
+    for m in ("o1", "o3", "o3-mini", "o4-mini", "gpt-5", "gpt-5-mini",
+              "gpt-5.6-sol", "gpt-6.2-sol", "GPT-5.1-Codex"):
+        assert is_reasoning_model(m), m
+    for m in ("gpt-4o", "gpt-4o-mini", "gpt-4.1", "deepseek-chat", "qwen-plus",
+              "glm-4-plus", "moonshot-v1-8k", "Qwen/Qwen2.5-7B-Instruct"):
+        assert not is_reasoning_model(m), m
+
+
+def test_reasoning_model_drops_temperature_and_sets_effort():
+    """推理模型请求体剔除 temperature（否则400），可选带 reasoning_effort。"""
+    cap = {}
+    orig = lc._post_json
+    lc._post_json = _fake_post(cap)
+    try:
+        chat_completion([{"role": "user", "content": "hi"}],
+                        LLMConfig(provider="openai", api_key="k", model="gpt-5"))
+        assert "temperature" not in cap["payload"]
+        chat_completion([{"role": "user", "content": "hi"}],
+                        LLMConfig(provider="openai", api_key="k", model="o3",
+                                  reasoning_effort="low"))
+        assert "temperature" not in cap["payload"]
+        assert cap["payload"]["reasoning_effort"] == "low"
+    finally:
+        lc._post_json = orig
+
+
+def test_non_reasoning_keeps_temperature():
+    """非推理模型保留 temperature（行为不变）。"""
+    cap = {}
+    orig = lc._post_json
+    lc._post_json = _fake_post(cap)
+    try:
+        chat_completion([{"role": "user", "content": "hi"}],
+                        LLMConfig(provider="openai", api_key="k", model="gpt-4o"))
+        assert cap["payload"]["temperature"] == 0.2
+    finally:
+        lc._post_json = orig
+
+
+def test_http400_temperature_fallback_retry():
+    """服务端400报temperature不支持时，剔除采样参数重试一次再抛。"""
+    calls = []
+    def fake(url, payload, headers, timeout):
+        calls.append(dict(payload))
+        if len(calls) == 1:
+            raise LLMError("HTTP 400", kind="http", status=400,
+                           detail="Unsupported value: 'temperature' ... only default supported")
+        return {"choices": [{"message": {"content": "retry ok"}}]}
+    orig = lc._post_json
+    lc._post_json = fake
+    try:
+        r = chat_completion([{"role": "user", "content": "hi"}],
+                            LLMConfig(provider="openai", api_key="k",
+                                      model="some-unknown-reasoning"))
+        assert r.content == "retry ok"
+        assert len(calls) == 2
+        assert "temperature" in calls[0] and "temperature" not in calls[1]
+    finally:
+        lc._post_json = orig
