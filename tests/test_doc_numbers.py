@@ -71,3 +71,22 @@ def test_guard_count_wording_consistent():
     assert {g["name"] for g in guards} == {"locked_hash", "netlist_equiv", "drc_recheck"}
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "五道安全保障" in readme and "3 项" in readme
+
+
+def test_demo_html_matches_current_reports():
+    """demo.html 必须与当前报告重新生成的结果一致（静态快照防过期）。"""
+    import subprocess
+    demo = ROOT / "docs" / "demo.html"
+    if not demo.exists():
+        return
+    before = demo.read_bytes()
+    env = __import__("os").environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "src")
+    try:
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "generate_demo_video.py")],
+                       cwd=ROOT, env=env, capture_output=True)
+        after = demo.read_bytes()
+        assert before == after, "demo.html 与当前报告不同步，请重新运行 generate_demo_video.py"
+    finally:
+        # 测试无副作用：无论断言成败都恢复文件原字节
+        demo.write_bytes(before)
