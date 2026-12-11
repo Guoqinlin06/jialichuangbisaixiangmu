@@ -361,9 +361,18 @@ def chat_completion(
         else:
             raise
     try:
-        content = resp["choices"][0]["message"]["content"]
+        message = resp["choices"][0]["message"]
     except (KeyError, IndexError, TypeError) as e:
-        raise LLMError(f"响应缺少 choices[0].message.content: {str(resp)[:300]}",
+        raise LLMError(f"响应缺少 choices[0].message: {str(resp)[:300]}",
                        kind="parse") from e
+    content = message.get("content")
+    # 推理模型有时只给 reasoning_content、content 为 null；不能 str(None)='None' 糊弄用户
+    if content is None:
+        reasoning = message.get("reasoning_content")
+        if reasoning:
+            content = f"[模型的正式回复为空，以下为其推理内容]\n{reasoning}"
+        else:
+            raise LLMError("模型返回 content 为空且无推理内容（可能被安全策略拦截或达到输出上限）",
+                           kind="parse")
     return LLMResult(content=str(content), provider=cfg.provider, model=model,
                      usage=resp.get("usage") or {})

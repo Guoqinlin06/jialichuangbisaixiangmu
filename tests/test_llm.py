@@ -446,3 +446,26 @@ def test_data_disclosure_based_on_actual_endpoint():
     # 云端 provider / 未知端点 -> 保守披露
     assert not is_local_endpoint(LLMConfig(provider="openai"))
     assert not is_local_endpoint(LLMConfig())  # auto 未定
+
+
+def test_null_content_handling():
+    """content=null 不得变成字符串'None'：有推理内容则提取，无则明确报错。"""
+    orig = lc._post_json
+    def with_msg(msg):
+        lc._post_json = lambda url, p, h, t: {"choices": [{"message": msg}]}
+        try:
+            return chat_completion([{"role": "user", "content": "hi"}],
+                                   LLMConfig(provider="openai", api_key="k", model="o3"))
+        finally:
+            pass
+    try:
+        assert with_msg({"content": "normal"}).content == "normal"
+        r = with_msg({"content": None, "reasoning_content": "thinking"})
+        assert "推理内容" in r.content and "thinking" in r.content
+        try:
+            with_msg({"content": None})
+            raise AssertionError("content=null 且无推理应抛错")
+        except LLMError as e:
+            assert e.kind == "parse"
+    finally:
+        lc._post_json = orig
