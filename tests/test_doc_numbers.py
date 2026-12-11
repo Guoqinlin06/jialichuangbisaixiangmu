@@ -116,3 +116,12 @@ def test_acceptance_report_uses_unique_test_count():
     assert "模块只跑一次" in txt
     # 唯一数应远小于逐项引用累计（约 143 vs 239），且不含旧的虚高表述
     assert "自检执行测试 238" not in txt
+
+
+def test_readme_acceptance_wording_honest():
+    """README 不得声称'16 项全部完成'（8.2 视频按作者要求暂缓）。"""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "15 项验收完成" in readme
+    assert "8.2 部分完成" in readme or "8.2 部分完成" in readme
+    assert "16 项验收全部完成" not in readme
+    assert "演示视频暂缓" in readme

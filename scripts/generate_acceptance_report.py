@@ -54,7 +54,7 @@ def main() -> int:
         f"> 生成时间：{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · "
         f"来源：本仓库 `outputs/` 真实报告，非人工填写",
         "",
-        f"**总判定：{'16 项验收全部通过' if ok else '存在未通过项'}** · "
+        f"**总判定：{'自检 16 项全通过（含 8.2 的仓库/README/话题/案例部分；演示视频按作者要求暂缓）' if ok else '存在未通过项'}** · "
         f"自检唯一测试 {tests_run} 项（覆盖 {modules} 个模块，模块只跑一次）",
         "",
         "## 关键指标（来自真实报告）",
