@@ -268,3 +268,14 @@ def test_dist_point_to_segment_analytical():
     ]
     for args, expected in cases:
         assert abs(dist(*args) - expected) < 1e-9, (args, dist(*args), expected)
+
+
+def test_locked_hash_fails_closed_on_missing_lock_id():
+    """锁定 id 拼错/图元不存在时护栏必须失败，不得显示"全部不变"假通过。"""
+    from lcv.tx import Transaction, FixOp
+    sample = sample_graph()
+    tx = Transaction(sample, locked_ids={"nonexistent_id"}, require_drc=False)
+    _, rep = tx.dry_run([FixOp("noop", lambda x: None)])
+    guard = next(g for g in rep.guards if g.name == "locked_hash")
+    assert not guard.passed, "空锁定不得假通过"
+    assert "未找到" in guard.detail

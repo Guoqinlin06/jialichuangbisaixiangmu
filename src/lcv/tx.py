@@ -104,6 +104,12 @@ class Transaction:
         return out
 
     def _check_locks(self, g: SemanticGraph) -> GuardResult:
+        # fail-closed：声明了锁定 id 却一个都没在图里找到（拼错/指向已删对象），
+        # 不能显示"全部不变"假装保护成功——那是空的假护栏。
+        if self.locked_ids and not self._locks_before:
+            missing = sorted(self.locked_ids)
+            return GuardResult("locked_hash", False,
+                               f"锁定对象未找到: {missing}（锁定 id 拼错或图元不存在，护栏拒绝放行）")
         after = self._snapshot_locks(g)
         diffs = [k for k, v in self._locks_before.items() if after.get(k) != v]
         return GuardResult("locked_hash", not diffs,
