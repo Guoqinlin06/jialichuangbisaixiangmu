@@ -124,3 +124,47 @@ def test_clearance_center_distance_approx_disclosed():
     edge_gap = 30 - (40 / 2 + 40 / 2)  # = -10，边缘实际重叠
     assert edge_gap < 0  # 物理上已重叠
     assert rep["violation_count"] == 0  # 中心距近似漏报（披露行为）
+
+
+def test_clearance_spatial_hash_matches_bruteforce():
+    """爬电网格空间哈希优化必须与穷举法结果字节一致（含顺序）。"""
+    import math
+    from lcv.manufacturing.gerber import GerberLayer, Flash
+    from lcv.manufacturing.verify import clearance_check
+
+    flashes = [Flash(float(i % 30) * 20, float(i // 30) * 20, "10", 10) for i in range(300)]
+    # 制造若干紧邻违规对
+    for i in range(0, 40, 2):
+        flashes[i + 1].x = flashes[i].x + 3
+    layer = GerberLayer("GTL", flashes, [], [], "mil")
+    got = clearance_check([layer], threshold_mil=8)
+
+    # 独立穷举参考
+    ref_pairs = []
+    for i, f1 in enumerate(flashes):
+        for j in range(i + 1, len(flashes)):
+            f2 = flashes[j]
+            d = math.hypot(f1.x - f2.x, f1.y - f2.y)
+            if 0 < d < 8:
+                ref_pairs.append({"layer": "GTL", "flash": [i, j], "distance_mil": round(d, 3)})
+    assert got["violation_count"] == len(ref_pairs)
+    assert got["violations"] == ref_pairs[:20]
+
+
+def test_clearance_scales_near_linear():
+    """爬电检查须近线性扩展（空间哈希）；真实Gerber上万焊盘不得O(n²)卡死。"""
+    import time
+    from lcv.manufacturing.gerber import GerberLayer, Flash
+    from lcv.manufacturing.verify import clearance_check
+
+    def bench(n):
+        flashes = [Flash(float(i % 100) * 100, float(i // 100) * 100, "10", 10)
+                   for i in range(n)]
+        layer = GerberLayer("GTL", flashes, [], [], "mil")
+        t = time.perf_counter()
+        clearance_check([layer], threshold_mil=8)
+        return time.perf_counter() - t
+
+    t1, t2 = bench(1000), bench(4000)  # 4倍图元
+    # 近线性应 <4x；O(n²)会接近16x。留宽松上界容忍机器抖动。
+    assert t2 < t1 * 8 + 0.5, (t1, t2)

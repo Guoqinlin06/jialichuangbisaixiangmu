@@ -176,16 +176,37 @@ def detect_errors(contaminated: dict[str, Any], reference: dict[str, Any]) -> li
 
 
 def clearance_check(layers: list[GerberLayer], *, threshold_mil: float = 8.0) -> dict[str, Any]:
-    """安规爬电距离：不同 flash 中心距 < 阈值（同层）→ 告警。"""
+    """安规爬电距离：不同 flash 中心距 < 阈值（同层）→ 告警。
+
+    用网格空间哈希只比较 3×3 邻域内的 flash（近 O(n)），替代全局 O(n²) 两两比较——
+    真实 Gerber 单层上万焊盘时从分钟级降到秒级。违规对按 (i,j) 排序，
+    输出与穷举版字节级一致（2026-12-11 性能优化）。
+    """
     violations = []
+    if threshold_mil <= 0:
+        return {"threshold_mil": threshold_mil, "violations": [], "violation_count": 0}
+    cell = threshold_mil  # 单元格边长=阈值：距离<阈值必落在同格或相邻8格
     for L in layers:
         flashes = L.flashes
+        grid: dict[tuple[int, int], list[int]] = {}
+        for i, f in enumerate(flashes):
+            grid.setdefault((int(f.x // cell), int(f.y // cell)), []).append(i)
+        pairs: list[tuple[int, int, float]] = []
         for i, f1 in enumerate(flashes):
-            for f2 in flashes[i + 1:]:
-                d = math.hypot(f1.x - f2.x, f1.y - f2.y)
-                if 0 < d < threshold_mil:
-                    violations.append({"layer": L.name, "flash": [i, flashes.index(f2)],
-                                       "distance_mil": round(d, 3)})
+            cx, cy = int(f1.x // cell), int(f1.y // cell)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for j in grid.get((cx + dx, cy + dy), []):
+                        if j <= i:
+                            continue
+                        f2 = flashes[j]
+                        d = math.hypot(f1.x - f2.x, f1.y - f2.y)
+                        if 0 < d < threshold_mil:
+                            pairs.append((i, j, d))
+        # 恢复穷举版的 (i,j) 递增顺序，保证输出字节一致
+        for i, j, d in sorted(pairs, key=lambda p: (p[0], p[1])):
+            violations.append({"layer": L.name, "flash": [i, j],
+                               "distance_mil": round(d, 3)})
     return {"threshold_mil": threshold_mil, "violations": violations[:20],
             "violation_count": len(violations)}
 
