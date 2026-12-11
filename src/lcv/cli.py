@@ -208,6 +208,7 @@ def cmd_advanced(args: argparse.Namespace) -> int:
     """进阶项报告：案例 B（SI/PDN/电热/版图优化）+ 案例 D（BGA/ECO）。"""
     from .cases.case_b import build_case_b, capacitors_from_case, CURRENT_BY_NET
     from .solvers.emi import emi_report
+    from .solvers.kelvin import kelvin_sense_check, inject_kelvin_fix
 
     rep: dict[str, Any] = {"cases": {}}
 
@@ -232,6 +233,9 @@ def cmd_advanced(args: argparse.Namespace) -> int:
     # SI 眼图对照：理想 vs 含噪声+串扰（验收4.1精度提升）
     si_impair = si_report(b_before, "FB", noise_v=0.03, coupling=0.08,
                           include_crosstalk=True)
+    # 5.2 开尔文采样：故障态检出 + 修复建议生效对照（几何判定 + 故障注入）
+    kelvin_before = kelvin_sense_check(b_before)
+    kelvin_fixed = kelvin_sense_check(inject_kelvin_fix(b_before))
 
     rep["cases"]["B"] = {
         "thermal_before": th_before,
@@ -244,6 +248,8 @@ def cmd_advanced(args: argparse.Namespace) -> int:
         "si_after": si_after,
         "si_with_impairments": si_impair,
         "emi": emi_report(b_before, freq_hz=5.0e5, current_a=3.0),
+        "kelvin_sense_before": kelvin_before,
+        "kelvin_sense_after_fix": kelvin_fixed,
     }
 
     # 案例 D：BGA 扇出 + ECO 局部重布线（锁定哈希不变）

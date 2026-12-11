@@ -53,6 +53,44 @@
           "track_id": "sw_node"
         }
       },
+      "kelvin_sense_after_fix": {
+        "checked": 1,
+        "load_far_point": [
+          3600,
+          300
+        ],
+        "passed": true,
+        "power_nets": [
+          "VCC"
+        ],
+        "risks": [],
+        "sense_nets": [
+          "FB"
+        ]
+      },
+      "kelvin_sense_before": {
+        "checked": 1,
+        "load_far_point": [
+          3600,
+          300
+        ],
+        "passed": false,
+        "power_nets": [
+          "VCC"
+        ],
+        "risks": [
+          {
+            "detail": "采样线 fb_sense 端点距芯片 500mil < 距负载远端 2280mil；反馈将包含功率路径压降",
+            "kind": "non_kelvin_sense",
+            "net": "FB",
+            "suggestion": "把 FB 采样点移到负载端/输出电容处（约 3600,300mil），与功率走线分离走线",
+            "track_id": "fb_sense"
+          }
+        ],
+        "sense_nets": [
+          "FB"
+        ]
+      },
       "optimization": {
         "actions": [
           "expand_copper",
