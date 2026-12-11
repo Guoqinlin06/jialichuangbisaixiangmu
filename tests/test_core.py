@@ -161,3 +161,22 @@ def test_case_a_expected_counts_from_source():
     assert m["net_count"] == 15
     assert {c.ref for c in g.components} == {"U1", "U2", "U3", "U4", "U5"}
     assert {"DQ0", "DQS0", "CLK", "GND", "VDD"} <= set(g.net_names())
+
+
+def test_stackup_roundtrip_preserved():
+    """验收 1.1：层叠结构须在构图→序列化→重载往返中完整保留。"""
+    from lcv.graph import build_from_file
+    g = build_from_file(Path(__file__).resolve().parents[1] / "outputs" / "case_a_before.json")
+    st = g.stackup
+    assert len(st.layers) == 6
+    assert [L.kind for L in st.layers].count("signal") == 4
+    assert [L.kind for L in st.layers].count("plane") == 2
+    assert st.board_thickness_mm == 1.6
+    assert st.reference_impedance_ohms == 50.0
+    # 前5层正常 FR4；L6 是案例 A 故意注入的叠层故障（er=3.6/FR4-wrong），
+    # 往返必须原样保留这个错误，否则阻抗故障检出证据会丢失。
+    assert all(L.material and L.material.name == "FR4" and L.material.er == 4.5
+               for L in st.layers[:5])
+    assert st.layers[5].material.name == "FR4-wrong" and st.layers[5].material.er == 3.6
+    assert len(st.signal_layers()) == 4 and len(st.plane_layers()) == 2
+    assert st.layer_by_id(1) is not None
