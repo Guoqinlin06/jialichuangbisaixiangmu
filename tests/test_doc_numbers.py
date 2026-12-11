@@ -1,0 +1,61 @@
+"""文档数字与真实报告一致性守护（评审会拿文档和JSON对照）。
+
+历史问题：代码迭代后 skew 裕量从早期 47.1ps 变为 40.6ps、语义标注率
+从 34% 变为 31.51%，但多个文档未同步，评审交叉核对会发现对不上。
+本测试锁定当前权威数字，任何代码改动导致报告变化时强制同步文档。
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+DOCS = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*.md"))
+
+
+def _load(name):
+    p = ROOT / "outputs" / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def test_skew_margin_numbers_match_report():
+    d = _load("diff.json")
+    if not d:
+        return
+    after = round(d["summary"]["after"]["worst_margin_ps"], 1)
+    # 当前真实报告的唯一权威值：+40.6ps（早期文档曾写 +47.1）
+    assert abs(after - 40.6) < 0.1
+    stale = "+47.1" in "\n".join(p.read_text(encoding="utf-8") for p in DOCS)
+    assert not stale, "文档仍含过期 skew 裕量 +47.1（应为 +40.6）"
+
+
+def test_semantic_annotation_rate_matches_report():
+    v = _load("verify_report.json")
+    if not v:
+        return
+    st = v.get("semantic_rebuild", {}).get("stats", {})
+    rate = st.get("annotation_rate_pct")
+    assert rate is not None and abs(rate - 31.51) < 0.1
+    stale = "标注率 34%" in "\n".join(p.read_text(encoding="utf-8") for p in DOCS)
+    assert not stale, "文档仍含过期标注率 34%（应为 31.51%）"
+
+
+def test_pdn_and_thermal_numbers_match():
+    a = _load("advanced_report.json")
+    if not a:
+        return
+    b = a["cases"]["B"]
+    assert abs(b["pdn_before"]["max_impedance_ohm"] - 87.96) < 0.1
+    assert abs(b["pdn_after"]["max_impedance_ohm"] - 27.11) < 0.1
+    assert abs(b["thermal_before"]["temperature_rise_c"] - 4.56) < 0.1
+    assert abs(b["thermal_after_optimize"]["temperature_rise_c"] - 3.74) < 0.1
+
+
+def test_interception_rate_match():
+    v = _load("verify_report.json")
+    if not v:
+        return
+    i = v["interception"]
+    assert i["rate_pct"] == 100.0 and i["false_positive_count"] == 0
