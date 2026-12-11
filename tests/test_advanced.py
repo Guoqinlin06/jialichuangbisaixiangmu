@@ -74,6 +74,20 @@ def test_bga_fanout_drc():
     assert r.drc_pass
 
 
+def test_bga_fanout_pitch_range_04_to_08():
+    """验收 6.1 字面：0.4–0.8mm pitch 扇出验证（此前只测了 0.5 单点）。
+
+    覆盖两端边界 0.4/0.8 与中间值，确保整个声称区间都通过几何 DRC。
+    """
+    for pitch in (0.4, 0.5, 0.6, 0.7, 0.8):
+        g = _power_graph()
+        g.components = [Component("U1", "BGA", "FPGA", 1000, 1000)]
+        r = fanout_bga(g, "U1", pitch_mm=pitch, mode="dogbone")
+        assert len(r.tracks) == 9 and len(r.vias) == 9, pitch
+        assert r.drc_pass, f"pitch={pitch} DRC 失败"
+        assert r.pitch_mm == pitch
+
+
 def test_eco_local_reroute_locked_intact():
     g = _power_graph()
     g.tracks.append(Track("locked_t", "VCC", 1, 500, 500, 900, 500, 10))
