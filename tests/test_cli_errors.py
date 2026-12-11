@@ -88,3 +88,40 @@ def test_solver_rejects_invalid_geometry():
             pass
         else:
             raise AssertionError(f"{fn.__name__}{args} 未拒绝非物理输入")
+
+
+def test_all_five_error_codes_translation():
+    """CLI统一错误翻译层五个错误码(E001-E005)须全部可达且退出码/文案正确。
+
+    现有测试只覆盖E001/E002; E004缺字段在图加载时被默认值吸收缺乏自然触发,
+    但翻译逻辑本身可达(任何命令抛KeyError/PermissionError都会走到), 此测试直接锁定。
+    """
+    import argparse
+    import contextlib
+    import io
+    import json
+    import lcv.cli as cli
+
+    orig = cli.build_parser
+
+    def check(exc, expect_code, expect_tag):
+        class P:
+            def parse_args(self, argv=None):
+                def f(a):
+                    raise exc
+                return argparse.Namespace(func=f)
+        cli.build_parser = lambda: P()
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                code = cli.main([])
+            assert code == expect_code, (expect_tag, code)
+            assert expect_tag in err.getvalue(), (expect_tag, err.getvalue())
+        finally:
+            cli.build_parser = orig
+
+    check(FileNotFoundError("no file"), 2, "E001")
+    check(json.JSONDecodeError("bad", "x", 0), 3, "E002")
+    check(ValueError("bad value"), 4, "E003")
+    check(KeyError("missing_field"), 5, "E004")
+    check(PermissionError("denied"), 6, "E005")
