@@ -95,7 +95,7 @@ class LLMError(Exception):
 @dataclass
 class LLMConfig:
     provider: str = "auto"
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)  # repr 隐藏密钥，防日志/异常链泄露
     base_url: str = ""
     model: str = ""
     timeout_s: float = 60.0

@@ -549,3 +549,11 @@ def test_nonpositive_timeout_rejected():
             raise AssertionError("非正 timeout 应报错")
         except LLMError as e:
             assert e.kind == "config"
+
+
+def test_config_repr_hides_api_key():
+    """LLMConfig 的 repr/str 不得泄露 api_key（防日志/异常链泄露）。"""
+    cfg = LLMConfig(provider="openai", api_key="sk-supersecret12345", model="gpt-4o")
+    assert "supersecret" not in repr(cfg)
+    assert "supersecret" not in str(cfg)
+    assert cfg.api_key == "sk-supersecret12345"  # 字段本身仍可用
