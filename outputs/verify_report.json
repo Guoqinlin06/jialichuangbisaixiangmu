@@ -127,7 +127,7 @@
       "wrong_net_members_total": 0
     },
     "rotation_errors": [],
-    "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",
+    "source": "fixtures/manufacturing/Gerber.zip::FlyingProbeTesting.json",
     "stats": {
       "component_count": 29,
       "network_count": 146,
@@ -223,9 +223,9 @@
     },
     "method": "faults injected into real BOM/FlyingProbe/.enet data; detection reads only polluted copies",
     "source_files": {
-      "bom": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\BOM.csv",
-      "flying_probe": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\Gerber.zip::FlyingProbeTesting.json",
-      "schematic": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\网表.enet"
+      "bom": "fixtures/manufacturing/BOM.csv",
+      "flying_probe": "fixtures/manufacturing/Gerber.zip::FlyingProbeTesting.json",
+      "schematic": "fixtures/manufacturing/网表.enet"
     }
   },
   "rebuild_stats": {
@@ -273,7 +273,7 @@
       }
     },
     "note": "真实原理图网表基准（替代自比对）；拓扑层比对，语义层限制已披露",
-    "source": "D:\\AI\\WORKBUDDY\\嘉立创比赛\\lcv\\fixtures\\manufacturing\\网表.enet",
+    "source": "fixtures/manufacturing/网表.enet",
     "stats": {
       "component_count": 29,
       "connection_count": 84,

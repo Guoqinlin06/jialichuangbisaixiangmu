@@ -348,6 +348,25 @@ def cmd_verify(args: argparse.Namespace) -> int:
                     bom_path.read_text(encoding="utf-8", errors="replace"),
                     str(bom_path), fp, sch)
 
+    # 来源路径规范化：报告里多处披露 fixture 绝对路径（source/source_files），
+    # 评审 clone 到别处重跑会字节不一致且泄露本地目录 → 统一转相对项目根。
+    from .offline import _portable_path
+
+    def normalize_paths(o: Any) -> Any:
+        if isinstance(o, dict):
+            return {k: normalize_paths(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [normalize_paths(v) for v in o]
+        if isinstance(o, str) and ("\\" in o or "/" in o) and (
+                o.startswith(("D:", "C:", "/")) or "WORKBUDDY" in o):
+            # 形如 "zip路径::内部文件" 的来源串：只对前段路径规范化
+            if "::" in o:
+                head, tail = o.split("::", 1)
+                return f"{_portable_path(head)}::{tail}"
+            return _portable_path(o)
+        return o
+
+    rep = normalize_paths(rep)
     _dump(Path(args.output), rep)
     i = rep["interception"]
     print(f"Gerber层={len(layers)} 钻孔={len(drills)} 重建网络={rep['rebuild_stats']['network_count']}")
