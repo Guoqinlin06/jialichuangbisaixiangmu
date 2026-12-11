@@ -84,3 +84,26 @@ def test_idft_impulse_and_delay():
     peak = max(range(n), key=lambda k: h2[k])
     assert peak == tau, (peak, h2)
     assert h2[tau] > 0.99
+
+
+def test_prbs7_mathematical_properties():
+    """PRBS7（眼图输入源）硬性质：周期127、64/63均衡、1游程≤7、0游程≤6。
+
+    若 LFSR 抽头或反馈逻辑错了，眼高/眼宽的统计分布会失真，
+    而现有测试只测"损伤使眼高下降"的相对关系，发现不了序列本身错误。
+    """
+    s = prbs7(300)
+    # 最大周期 127
+    assert all(s[i] == s[i + 127] for i in range(127))
+    period = s[:127]
+    assert sum(period) == 64 and period.count(0) == 63
+    # 游程长度上界（m序列性质）
+    def max_run(seq, val):
+        mx = cur = 0
+        for b in seq:
+            cur = cur + 1 if b == val else 0
+            mx = max(mx, cur)
+        return mx
+    assert max_run(period, 1) <= 7
+    assert max_run(period, 0) <= 6
+    assert any(period)  # 非退化

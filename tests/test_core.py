@@ -254,3 +254,17 @@ def test_netlist_signature_ignores_geometry_but_tracks_netlist():
     g = copy.deepcopy(base)
     g.components[1].pins[0].net = "CHANGED"
     assert g.netlist_signature() != n0
+
+
+def test_dist_point_to_segment_analytical():
+    """点到线段距离（跨分割回流定位基础）：垂直投影/端点钳制/退化点解析解。"""
+    from lcv.solvers.returnpath import dist_point_to_segment as dist
+    cases = [
+        ((5, 10, 0, 0, 10, 0), 10.0),            # 垂直投影
+        ((-3, 4, 0, 0, 10, 0), 5.0),             # 投影落左外，钳到左端点
+        ((13, 4, 0, 0, 10, 0), 5.0),             # 投影落右外，钳到右端点
+        ((3, 4, 5, 5, 5, 5), 5 ** 0.5),          # 退化成点：√(2²+1²)=√5
+        ((5, 0, 0, 0, 10, 0), 0.0),              # 点在线段上
+    ]
+    for args, expected in cases:
+        assert abs(dist(*args) - expected) < 1e-9, (args, dist(*args), expected)
