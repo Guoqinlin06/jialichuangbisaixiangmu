@@ -180,3 +180,27 @@ def test_stackup_roundtrip_preserved():
     assert st.layers[5].material.name == "FR4-wrong" and st.layers[5].material.er == 3.6
     assert len(st.signal_layers()) == 4 and len(st.plane_layers()) == 2
     assert st.layer_by_id(1) is not None
+
+
+def test_case_a_fixtures_data_integrity():
+    """测试夹具数据自洽：所有图元引用都必须指向已定义的网络/层。
+
+    夹具是全部案例的基线；若手工编辑引入悬空 net 引用或非法 layer，
+    测试可能在不真实的数据上跑而全绿。此测试守护夹具完整性。
+    """
+    import json
+    root = Path(__file__).resolve().parents[1]
+    for name in ("case_a_before.json", "case_a_fixed.json"):
+        p = root / "outputs" / name
+        if not p.exists():
+            continue
+        d = json.loads(p.read_text(encoding="utf-8"))
+        nets = {n["name"] if isinstance(n, dict) else n for n in d.get("nets", [])}
+        layers = {L["id"] for L in d.get("stackup", {}).get("layers", [])}
+        assert nets, f"{name} 无网络"
+        for key in ("tracks", "vias", "pours"):
+            for x in d.get(key, []):
+                net = x.get("net", "") if isinstance(x, dict) else ""
+                assert not net or net in nets, f"{name} {key} 悬空 net={net}"
+                layer = x.get("layer") if isinstance(x, dict) else None
+                assert layer is None or layer in layers, f"{name} {key} 非法 layer={layer}"
