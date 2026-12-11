@@ -143,10 +143,19 @@ class LLMResult:
     provider: str
     model: str
     usage: dict[str, Any] = field(default_factory=dict)
+    # function calling: 模型请求调用的工具列表（OpenAI 格式）
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def has_tool_calls(self) -> bool:
+        return bool(self.tool_calls)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"content": self.content, "provider": self.provider,
-                "model": self.model, "usage": self.usage}
+        d = {"content": self.content, "provider": self.provider,
+             "model": self.model, "usage": self.usage}
+        if self.tool_calls:
+            d["tool_calls"] = self.tool_calls
+        return d
 
 
 # auto 探测优先级：国内云端模型优先，OpenAI（境外）次之，本地最后。
@@ -345,11 +354,14 @@ def chat_completion(
     config: LLMConfig | None = None,
     *,
     temperature: float | None = None,
+    tools: list[dict[str, Any]] | None = None,
+    tool_choice: str | dict[str, Any] | None = None,
 ) -> LLMResult:
     """调用 OpenAI 兼容 /chat/completions，返回 LLMResult。
 
     messages 形如 [{"role":"system","content":"..."},{"role":"user","content":"..."}]。
-    不传 config 时从环境变量自动探测。
+    tools 为 OpenAI function calling 工具定义；传入后模型可返回 tool_calls，
+    解析到 LLMResult.tool_calls。不传 config 时从环境变量自动探测。
     """
     cfg = config or default_config()
     _, _, model = cfg.resolved()  # 校验配置（key/model 存在性）；模型名不做白名单校验
@@ -368,6 +380,11 @@ def chat_completion(
             payload["reasoning_effort"] = cfg.reasoning_effort
     else:
         payload["temperature"] = cfg.temperature if temperature is None else temperature
+    # function calling：工具定义原样透传（各平台 tool schema 略有差异，不改写）
+    if tools:
+        payload["tools"] = tools
+    if tool_choice is not None:
+        payload["tool_choice"] = tool_choice
     try:
         resp = _send_with_retry(url, payload, headers, cfg)
     except LLMError as e:
@@ -385,18 +402,24 @@ def chat_completion(
     except (KeyError, IndexError, TypeError) as e:
         raise LLMError(f"响应缺少 choices[0].message: {str(resp)[:300]}",
                        kind="parse") from e
+    # function calling 响应可带 tool_calls 且 content 为 null——这是正常情况
+    tool_calls = message.get("tool_calls") or []
+    if not isinstance(tool_calls, list):
+        tool_calls = []
     content = message.get("content")
     # 推理模型有时只给 reasoning_content、content 为 null；不能 str(None)='None' 糊弄用户
     if content is None:
         reasoning = message.get("reasoning_content")
         if reasoning:
             content = f"[模型的正式回复为空，以下为其推理内容]\n{reasoning}"
-        else:
+        elif not tool_calls:
             raise LLMError("模型返回 content 为空且无推理内容（可能被安全策略拦截或达到输出上限）",
                            kind="parse")
+        else:
+            content = ""  # 纯工具调用，文本为空是正常的
     # usage 声明为 dict；某些网关返回字符串/列表，归一为空 dict 守住类型契约。
     usage = resp.get("usage")
     if not isinstance(usage, dict):
         usage = {}
     return LLMResult(content=str(content), provider=cfg.provider, model=model,
-                     usage=usage)
+                     usage=usage, tool_calls=tool_calls)

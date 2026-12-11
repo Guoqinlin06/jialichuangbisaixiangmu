@@ -553,6 +553,37 @@ def cmd_ai(args: argparse.Namespace) -> int:
         print("  本地 Ollama（--provider ollama）不上传数据、无需真实 key。")
         return 0
 
+    if args.ai_action == "agent":
+        # Function Calling Agent：模型决定调用哪个 lcv 工具，闭环执行
+        from .agent import run_agent
+        from .llm import is_local_endpoint
+        agent_cfg = LLMConfig(
+            provider=args.provider or "auto", api_key=args.api_key or "",
+            base_url=args.base_url or "", model=args.model or "",
+            timeout_s=args.timeout,
+            max_retries=getattr(args, "max_retries", 2))
+        if not is_local_endpoint(agent_cfg):
+            print("[数据披露] Agent 会把工程图数据/检查结果通过工具参数与返回值"
+                  "发送到你所配置的第三方模型端点；本地 Ollama 不上传。", file=sys.stderr)
+        try:
+            # agent 默认用 MCP 的 DEFAULT_GRAPH（CTX.ensure）；仅显式 --graph 时指定
+            graph_for_agent = getattr(args, "agent_graph", "") or None
+            ar = run_agent(args.question, agent_cfg, graph_path=graph_for_agent,
+                           max_rounds=getattr(args, "max_rounds", 6))
+        except LLMError as e:
+            print(f"[AI 未启用/失败/{e.kind}] {e}", file=sys.stderr)
+            return 3 if e.kind == "config" else 4
+        except ValueError as e:
+            print(f"[ERROR E003] 输入无效: {e}", file=sys.stderr)
+            return 4
+        print(f"[agent] 轮次={ar.rounds} 工具调用={len(ar.calls)}")
+        for t in ar.traces:
+            fn = (t["call"].get("function") or {}).get("name", "?")
+            print(f"  - 调用 {fn}: {str(t['result'])[:120]}")
+        print("-" * 60)
+        print(ar.content)
+        return 0
+
     cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
                     base_url=args.base_url or "", model=args.model or "",
                     timeout_s=args.timeout,
@@ -680,8 +711,8 @@ def build_parser() -> argparse.ArgumentParser:
     pmf.set_defaults(func=cmd_mcp_manifest)
 
     pai = sub.add_parser("ai", help="工具主动调用大模型（可选，需配置 API Key）")
-    pai.add_argument("ai_action", choices=["providers", "models", "explain", "suggest", "ask"],
-                     help="providers=列出接入商；models=列出模型(--live实时)；explain/suggest=解读报告；ask=问答")
+    pai.add_argument("ai_action", choices=["providers", "models", "explain", "suggest", "ask", "agent"],
+                     help="providers=接入商；models=模型；explain/suggest=解读报告；ask=问答；agent=工具调用闭环")
     pai.add_argument("--live", action="store_true",
                      help="models 时从 GET /models 实时拉取该账号全部模型（需 key）")
     pai.add_argument("--report", default=str(DEFAULT_OUT / "check_ddr-skew.json"),
@@ -696,6 +727,11 @@ def build_parser() -> argparse.ArgumentParser:
                      help="推理模型(GPT-5/o系列)的思考强度；这些模型自动剔除 temperature")
     pai.add_argument("--max-retries", type=int, default=2,
                      help="瞬时错误(429/5xx/网络)重试次数，默认2；0=不重试")
+    pai.add_argument("--max-rounds", type=int, default=6,
+                     help="agent 最大工具调用轮次，默认6")
+    # agent 复用 --report 作为 --graph：用工程图初始化 MCP 上下文
+    pai.add_argument("--graph", dest="agent_graph", default="",
+                     help="agent 用的工程图路径（agent 时覆盖 --report）")
     pai.set_defaults(func=cmd_ai)
 
     pv = sub.add_parser("verify", help="制造包反向核验（案例C）")

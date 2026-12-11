@@ -131,7 +131,26 @@ print(p.ask_ai('那 ERC 呢？', cfg, history=[('lcv 能查什么?', '阻抗/回
 - 无 key 抛 `LLMError(kind=config)`；云端 provider 会上传所选报告，本地 Ollama 不上传；
 - 底层 `ai.explain_report/suggest_report` 接受 dict，CLI 的文件版与 SDK 共享同一套 prompt/截断逻辑。
 
-## 三、工具被大模型调用：`lcv mcp manifest`
+## 三、Function Calling Agent：`lcv ai agent`
+
+这是比"文本问答"更进一步的能力：**模型在对话中主动调用 lcv 工具**，形成"模型决策 → lcv 执行 → 结果回喂 → 模型继续"的闭环。
+
+```bash
+lcv ai agent --question "帮我检查 DDR skew 并给出结论" \
+  --graph outputs/case_a_before.json --max-rounds 6
+```
+
+- lcv 把 MCP 七工具转成 OpenAI function calling 定义发给模型（含参数 schema）；
+- 模型返回 `tool_calls` 时，lcv 用与 MCP 相同的 `TOOL_IMPL` 真实执行，把结果作为 `role:tool` 消息回喂；
+- 循环直到模型给出文本答复，或达到 `--max-rounds`（默认 6）上限；
+- 全程有轨迹：`AgentResult.to_dict()` 含 `tool_calls` 与每步 `traces`；CLI 打印调用摘要；
+- **修复类工具仍守护栏**：system 提示要求先 `plan_fix`（dry-run）再 `commit_fix`，不跳过；
+- 数据披露：工具参数/返回值含工程图数据，云端 provider 会上传，本地 Ollama 不上传；
+- 需要模型支持 function calling；不支持的工具模型会退化为文本回答（不报错）。
+
+编程式：`from lcv.agent import run_agent; r = run_agent("...", cfg, graph_path="...")`。
+
+## 四、工具被大模型调用：`lcv mcp manifest`
 
 ```bash
 lcv mcp manifest                         # 打印 JSON 工具清单
@@ -146,14 +165,14 @@ lcv mcp manifest --output lcv_tools.json # 落盘
 
 Agent 侧启动 `lcv mcp serve`（stdio 传输）后，按各平台要求接入这个 MCP Server 或把清单转成 function calling 定义即可。DeepSeek/通义/Kimi/智谱/豆包/文心/混元等支持工具调用的模型均可使用。
 
-## 四、实现与测试
+## 五、实现与测试
 
 - 纯标准库 `urllib` 实现，零第三方依赖（符合项目约束，见 `pyproject.toml`）；
-- 代码：`src/lcv/llm/`（适配层）、`src/lcv/ai.py`（AI 能力）、`mcp_server.py::build_agent_manifest`（被调用清单）；
-- 测试：`tests/test_llm.py`（注册表完整性、无 key 降级、请求构造、Ollama 空 key、畸形响应、AI prompt、manifest 一致性、动态发现、任意模型直通、推理模型 temperature 兼容、400 兜底重试、瞬时错误重试、密钥脱敏、数据披露判据、content=null、usage 类型、嵌套案例结论、端到端 12 份报告链路）+ `tests/test_sdk_ai.py`（SDK AI 方法/无 check 报错/多轮问答/无 key 降级），全部 mock 或本地假端点，无真实网络；
-- 全量回归 264 项通过。
+- 代码：`src/lcv/llm/`（适配层）、`src/lcv/ai.py`（AI 能力，支持多轮）、`src/lcv/agent.py`（Function Calling 闭环）、`src/lcv/sdk.py`（SDK AI 方法）、`mcp_server.py::build_agent_manifest`（被调用清单）；
+- 测试：`tests/test_llm.py`（注册表完整性、无 key 降级、请求构造、Ollama 空 key、畸形响应、AI prompt、manifest 一致性、动态发现、任意模型直通、推理模型 temperature 兼容、400 兜底重试、瞬时错误重试、密钥脱敏、数据披露判据、content=null、usage 类型、嵌套案例结论、端到端 12 份报告链路）+ `tests/test_sdk_ai.py`（SDK AI 方法/无 check 报错/多轮问答/无 key 降级）+ `tests/test_agent.py`（工具定义/function calling 解析/工具执行/闭环/边界），全部 mock 或本地假端点，无真实网络；
+- 全量回归 269 项通过。
 
-## 五、边界与诚实披露
+## 六、边界与诚实披露
 
 - 模型输出是**建议**，不是确定性检查结论；所有数值仍以 lcv 本地计算为准，模型不产生工程数据；
 - "适配所有大模型（含 ChatGPT）"指所有提供 **OpenAI 兼容 `/chat/completions`** 端点的模型；非兼容协议（如仅私有 SDK 的模型）需通过 `siliconflow` 等聚合平台或自定义网关接入；
