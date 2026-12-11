@@ -56,6 +56,22 @@
   但**无可用工程承载**，故"自建工程做原理图↔PCB网表等价实测"在此环境仍不可行。
 - **结论**：不要再重试此路；网表等价走已有的 `.enet` 离线比对路径（`flying_probe_check`）。
 
+### 8. 闭环写回的覆盖边界（2026-12-11 再核）
+- **已真实验证**：`pcb_PrimitiveLine` 的 `get(id)` → `setState_LineWidth(v)` → `done()` 链式修改，
+  在无头会话上实测通过（证据 `evidence/writeback_report.json`：1 个 line modify op，verified=true）。
+  写前核对 `check_precondition`（图元数与 before 快照不符则拒绝）实测能挡住过期快照误写。
+- **曾失败的历史中间态**：`outputs/writeback_cli_report.json`（ok=false，回读 line=10≠期望）是
+  写前核对护栏加入**之前**的探查产物，故意不入库；它暴露的问题正是后来加护栏的动因。
+- **此前未覆盖、本轮补修**：`write_back.js` 的 SETTER 表此前只映射 line 字段，
+  过孔写回若发生 modify（移动/改孔径）会命中 `unsupported field: x`。
+  据阶段1实测 API 文档（`probe/api-docs/methods/PCB_PrimitiveVia__create.json` 的 typeFields），
+  via 实例确有 `setState_X/Y/HoleDiameter/Diameter/Net` + `done()`，已补齐 JS 映射。
+  **注意**：via 写回的 Python diff→JS setter 链路已加单元测试守护（`test_writeback.py` /
+  `test_upgrade.py`），但真实 EDA 端到端的 via create/delete/modify 因原实测会话失效**未重跑**，
+  如实标记为"逻辑已守护、真实端到端未复验"。
+- **结论**：写回能力不应被视为"所有图元类型已端到端实测"；评审若要实测 via 写回，
+  需在可写无头会话上重跑 `lceda write-back`。
+
 ## 未能实测的方向（如实留白）
 
 - **Gerber 制造包导出**：API 在本环境不可用，制造核验仍使用工作区预置的真实 Gerber.zip。

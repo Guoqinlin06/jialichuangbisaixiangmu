@@ -15,9 +15,14 @@ const CLASS = {
   line: 'pcb_PrimitiveLine', via: 'pcb_PrimitiveVia', pour: 'pcb_PrimitivePour'
 };
 const SETTER = {
+  // 走线字段（阶段1实测 probe/04_pcb_rw.js 背书的 setState_* 链）
   lineWidth: 'setState_LineWidth', net: 'setState_Net', layer: 'setState_Layer',
   startX: 'setState_StartX', startY: 'setState_StartY',
-  endX: 'setState_EndX', endY: 'setState_EndY'
+  endX: 'setState_EndX', endY: 'setState_EndY',
+  // 过孔字段（实测 API 文档 probe/api-docs/methods/PCB_PrimitiveVia__create.json
+  // 的 typeFields 明确列出 setState_X/Y/HoleDiameter/Diameter/Net，done() 提交）
+  x: 'setState_X', y: 'setState_Y',
+  hole: 'setState_HoleDiameter', diameter: 'setState_Diameter'
 };
 
 for (const o of ops) {

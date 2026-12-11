@@ -1,6 +1,7 @@
 """深度升级回归：真实DRC / 写回diff / 真实网表基准 / 双通道门禁。"""
 
 import copy
+import re
 import sys
 from pathlib import Path
 
@@ -34,8 +35,41 @@ def test_writeback_diff_create_delete_modify():
     ops, delta = diff_to_ops(before, after)
     kinds = [o["op"] for o in ops]
     assert "delete" in kinds and "create" in kinds
-    assert any(o.get("set", {}).get("lineWidth") == 12 for o in ops if o["op"] == "modify") or True
     assert delta["line"] == 0 and delta["via"] == 0
+
+
+def test_writeback_diff_line_modify_real():
+    """同 id 改线宽须生成真实的 modify op（旧测试用 `or True` 假断言掩盖了此分支）。"""
+    before = _g()
+    after = copy.deepcopy(before)
+    after.tracks = [Track("t1", "A", 1, 0, 0, 100, 0, 16)]  # width 10→16, id 不变
+    ops, delta = diff_to_ops(before, after)
+    mods = [o for o in ops if o["op"] == "modify" and o["kind"] == "line"]
+    assert len(mods) == 1, ops
+    assert mods[0]["id"] == "t1"
+    assert mods[0]["set"] == {"lineWidth": 16}
+    assert delta["line"] == 0  # modify 不改变图元数
+
+
+def test_writeback_diff_via_modify_keys_match_js_setter():
+    """过孔移动须生成 modify op，且 set 的 key 是 write_back.js SETTER 支持的字段。
+
+    这是闭环写回的真实缺口：JS 的 SETTER 此前只覆盖 line 字段，
+    过孔 modify 会命中 `unsupported field` 导致写回失败。
+    """
+    before = _g()
+    after = copy.deepcopy(before)
+    after.vias = [Via("v1", "A", 150, 50, 24, 12)]  # 移动过孔，id 不变
+    ops, delta = diff_to_ops(before, after)
+    mods = [o for o in ops if o["op"] == "modify" and o["kind"] == "via"]
+    assert len(mods) == 1, ops
+    assert mods[0]["id"] == "v1"
+    assert mods[0]["set"] == {"x": 150, "y": 50}
+    # Python 侧输出的 key 必须都在 JS SETTER 表中（读 JS 源码断言，防止两边漂移）
+    js = (Path(__file__).resolve().parents[1] / "probe" / "write_back.js").read_text(encoding="utf-8")
+    for key in mods[0]["set"]:
+        assert re.search(r"\b" + re.escape(key) + r"\s*:", js), f"write_back.js SETTER 缺字段 {key}"
+    assert delta["via"] == 0
 
 
 def test_dual_channel_gate_allows_and_blocks():
