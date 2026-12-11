@@ -31,7 +31,11 @@ from .solvers.pdn import pdn_report, Capacitor
 from .solvers.thermal import thermal_report, thermal_fixes
 from .solvers.eco import fanout_bga, eco_local_reroute
 
-DEFAULT_OUT = Path("outputs")
+# 仓库内 outputs 的绝对路径：从任意工作目录运行 lcv 都能找到默认图/写出报告。
+# 与 FIXTURE_MFG 同一基准(__file__)；此前用相对 Path("outputs")，从项目根外
+# 运行任何默认路径命令都会失败（2026-12-11 收尾修正）。
+ROOT_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_OUT = ROOT_DIR / "outputs"
 # 仓库内自带的真实制造样本（clone 后无需外部路径即可复现，阶段5验收）
 FIXTURE_MFG = Path(__file__).resolve().parents[2] / "fixtures" / "manufacturing"
 FIXTURE_GERBER = FIXTURE_MFG / "Gerber.zip"
@@ -506,11 +510,27 @@ def cmd_mcp_manifest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _warn_ai_disclosure(cfg: Any, scenario: str) -> None:
+    """统一的数据披露：只按实际端点是否本机判断，不看 provider 名字。
+
+    单一函数避免多处判据漂移（曾出现 provider 名判据导致 fail-open）。
+    """
+    from .llm import is_local_endpoint
+    if is_local_endpoint(cfg):
+        return
+    detail = {
+        "report": "本次会把所选报告内容发送到你所配置的第三方大模型端点；"
+                  "仅当端点为本机(localhost/127.0.0.1/::1)时不上传。",
+        "agent": "Agent 会把工程图数据/检查结果通过工具参数与返回值"
+                 "发送到你所配置的第三方模型端点；本地 Ollama 不上传。",
+    }.get(scenario, "本次请求会发送到你所配置的第三方大模型端点。")
+    print(f"[数据披露] {detail}", file=sys.stderr)
+
+
 def cmd_ai(args: argparse.Namespace) -> int:
     """工具主动调用大模型：报告解读/修复建议/问答（可选，需配置 API Key）。"""
     from .ai import ask, explain, suggest
-    from .llm import (LLMConfig, LLMError, PROVIDERS, is_local_endpoint,
-                      list_models, list_providers)
+    from .llm import LLMConfig, LLMError, PROVIDERS, list_models, list_providers
 
     if args.ai_action == "models":
         cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
@@ -556,15 +576,12 @@ def cmd_ai(args: argparse.Namespace) -> int:
     if args.ai_action == "agent":
         # Function Calling Agent：模型决定调用哪个 lcv 工具，闭环执行
         from .agent import run_agent
-        from .llm import is_local_endpoint
         agent_cfg = LLMConfig(
             provider=args.provider or "auto", api_key=args.api_key or "",
             base_url=args.base_url or "", model=args.model or "",
             timeout_s=args.timeout,
             max_retries=getattr(args, "max_retries", 2))
-        if not is_local_endpoint(agent_cfg):
-            print("[数据披露] Agent 会把工程图数据/检查结果通过工具参数与返回值"
-                  "发送到你所配置的第三方模型端点；本地 Ollama 不上传。", file=sys.stderr)
+        _warn_ai_disclosure(agent_cfg, "agent")
         try:
             # agent 默认用 MCP 的 DEFAULT_GRAPH（CTX.ensure）；仅显式 --graph 时指定
             graph_for_agent = getattr(args, "agent_graph", "") or None
@@ -590,12 +607,9 @@ def cmd_ai(args: argparse.Namespace) -> int:
                     reasoning_effort=getattr(args, "reasoning_effort", "") or "",
                     max_retries=getattr(args, "max_retries", 2))
 
-    # 数据披露：按"实际请求端点是否本机"判断，而非 provider 名字。
-    # --provider ollama --base-url <云端> 会发往远端，必须披露（不能只看名字）。
-    if args.ai_action in ("explain", "suggest"):
-        if not is_local_endpoint(cfg):
-            print("[数据披露] 本次会把所选报告内容发送到你所配置的第三方大模型端点；"
-                  "仅当端点为本机(localhost/127.0.0.1/::1)时不上传。", file=sys.stderr)
+    # 数据披露统一走 helper（判据=实际端点，与 agent 分支共用）
+    if args.ai_action in ("explain", "suggest", "ask"):
+        _warn_ai_disclosure(cfg, "report")
 
     try:
         if args.ai_action == "explain":
