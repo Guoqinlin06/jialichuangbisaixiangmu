@@ -111,3 +111,16 @@ def test_flying_probe_disclosure_totals():
     # 真实样本显示30条但总数96/104：总数必须大于显示数（截断数不得冒充真实差异量）
     assert p["extra_pins_in_fabrication_total"] > 30
     assert p["extra_networks_in_fabrication_total"] > 30
+
+
+def test_clearance_center_distance_approx_disclosed():
+    """爬电核验的中心距近似边界（已披露）：大焊盘会漏报。
+
+    两个直径 40mil 焊盘，中心距 30mil（已重叠 10mil），但中心距 > 8mil 阈值，
+    clearance_check 不告警。这是已披露的近似局限，测试锁定此行为防止误改而不披露。
+    """
+    layer = GerberLayer("GTL", [Flash(0, 0, "40", 40), Flash(30, 0, "40", 40)], [], [], "mil")
+    rep = clearance_check([layer], threshold_mil=8)
+    edge_gap = 30 - (40 / 2 + 40 / 2)  # = -10，边缘实际重叠
+    assert edge_gap < 0  # 物理上已重叠
+    assert rep["violation_count"] == 0  # 中心距近似漏报（披露行为）
