@@ -47,4 +47,6 @@ def test_cpw_limitation_disclosed():
     r = impedance_plan(50, 1.6, 4.5)
     cpw = next(c for c in r["candidates"] if c["kind"] == "cpw")
     if not cpw["feasible"]:
-        assert any("近似模型" in reason for reason in cpw["reasons"])
+        # 2026-12-11 修复椭圆积分 bug 后，CPW 50Ω 物理可达（gap≈2mil），
+        # 不可行原因是真实制造约束（gap < 最小4mil），而非模型近似限制。
+        assert any("制造最小" in reason for reason in cpw["reasons"]), cpw["reasons"]

@@ -94,9 +94,17 @@ def cpw_z0(width_mm: float, gap_mm: float, height_mm: float, er: float) -> tuple
         raise ValueError("invalid cpw geometry")
     k = width_mm / (width_mm + 2 * gap_mm)
     kp = math.sqrt(1 - k * k)
-    # 椭圆积分近似
+    # 完整第一类椭圆积分 K(k)：AGM（算术-几何平均）算法，精度 ~1e-15。
+    # 旧实现用 ln(4/sqrt(1-k²)) 近似，仅在 k→1 时成立，k 小时误差 >10%
+    # 且误引用外层变量 kp；2026-12-11 数值积分交叉核对后修正。
     def K(kk: float) -> float:
-        return math.log(4 / kp) if kk <= 0.707 else math.log(4 / math.sqrt(1 - kk * kk))
+        if kk <= 0 or kk >= 1:
+            # k→1 时 K 发散；k=0 时 K=π/2
+            return math.pi / 2 if kk <= 0 else 1e12
+        a, b = 1.0, math.sqrt(1 - kk * kk)
+        for _ in range(32):  # AGM 二次收敛，32 步远超双精度需求
+            a, b = (a + b) / 2, math.sqrt(a * b)
+        return math.pi / (2 * a)
     er_eff = 1 + (er - 1) / 2 * K(kp) / K(k)
     z = (30 * math.pi / math.sqrt(er_eff)) * K(kp) / K(k)
     return z, er_eff
