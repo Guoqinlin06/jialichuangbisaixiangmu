@@ -374,5 +374,9 @@ def chat_completion(
         else:
             raise LLMError("模型返回 content 为空且无推理内容（可能被安全策略拦截或达到输出上限）",
                            kind="parse")
+    # usage 声明为 dict；某些网关返回字符串/列表，归一为空 dict 守住类型契约。
+    usage = resp.get("usage")
+    if not isinstance(usage, dict):
+        usage = {}
     return LLMResult(content=str(content), provider=cfg.provider, model=model,
-                     usage=resp.get("usage") or {})
+                     usage=usage)

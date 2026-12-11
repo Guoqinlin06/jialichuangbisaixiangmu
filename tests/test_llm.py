@@ -469,3 +469,18 @@ def test_null_content_handling():
             assert e.kind == "parse"
     finally:
         lc._post_json = orig
+
+
+def test_usage_type_contract():
+    """usage 须为 dict；网关返回非 dict 时归一为空 dict，守住类型契约。"""
+    orig = lc._post_json
+    def fake(url, p, h, t):
+        return {"choices": [{"message": {"content": "ok"}}], "usage": "unexpected string"}
+    lc._post_json = fake
+    try:
+        r = chat_completion([{"role": "user", "content": "hi"}],
+                            LLMConfig(provider="openai", api_key="k", model="gpt-4o"))
+        assert isinstance(r.usage, dict) and r.usage == {}
+        assert isinstance(r.to_dict()["usage"], dict)
+    finally:
+        lc._post_json = orig
