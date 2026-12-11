@@ -59,3 +59,15 @@ def test_interception_rate_match():
         return
     i = v["interception"]
     assert i["rate_pct"] == 100.0 and i["false_positive_count"] == 0
+
+
+def test_guard_count_wording_consistent():
+    """README 已澄清：3 项 guard 列表 + 2 项事务机制 = 五道安全保障。"""
+    d = _load("fix_commit.json")
+    if not d:
+        return
+    guards = d.get("guards", [])
+    assert len(guards) == 3
+    assert {g["name"] for g in guards} == {"locked_hash", "netlist_equiv", "drc_recheck"}
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "五道安全保障" in readme and "3 项" in readme

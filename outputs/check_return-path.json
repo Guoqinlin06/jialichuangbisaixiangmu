@@ -1,0 +1,181 @@
+{
+  "splits": [
+    {
+      "length_mil": 377.54,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ1",
+      "reference_layer": 2,
+      "return_via_distance_mil": 160.04,
+      "split_end": [
+        1985.0,
+        660.0
+      ],
+      "split_start": [
+        1607.46,
+        660.0
+      ],
+      "track_id": "t_DQ1"
+    },
+    {
+      "length_mil": 378.81,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ2",
+      "reference_layer": 2,
+      "return_via_distance_mil": 220.0,
+      "split_end": [
+        1990.0,
+        720.0
+      ],
+      "split_start": [
+        1611.19,
+        720.0
+      ],
+      "track_id": "t_DQ2"
+    },
+    {
+      "length_mil": 376.27,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ3",
+      "reference_layer": 2,
+      "return_via_distance_mil": 280.12,
+      "split_end": [
+        1980.0,
+        780.0
+      ],
+      "split_start": [
+        1603.73,
+        780.0
+      ],
+      "track_id": "t_DQ3"
+    },
+    {
+      "length_mil": 377.54,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ4",
+      "reference_layer": 2,
+      "return_via_distance_mil": 340.02,
+      "split_end": [
+        1985.0,
+        840.0
+      ],
+      "split_start": [
+        1607.46,
+        840.0
+      ],
+      "track_id": "t_DQ4"
+    },
+    {
+      "length_mil": 378.81,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ5",
+      "reference_layer": 2,
+      "return_via_distance_mil": 400.0,
+      "split_end": [
+        1990.0,
+        900.0
+      ],
+      "split_start": [
+        1611.19,
+        900.0
+      ],
+      "track_id": "t_DQ5"
+    },
+    {
+      "length_mil": 376.27,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ6",
+      "reference_layer": 2,
+      "return_via_distance_mil": 460.07,
+      "split_end": [
+        1980.0,
+        960.0
+      ],
+      "split_start": [
+        1603.73,
+        960.0
+      ],
+      "track_id": "t_DQ6"
+    },
+    {
+      "length_mil": 377.54,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQ7",
+      "reference_layer": 2,
+      "return_via_distance_mil": 520.01,
+      "split_end": [
+        1985.0,
+        1020.0
+      ],
+      "split_start": [
+        1607.46,
+        1020.0
+      ],
+      "track_id": "t_DQ7"
+    },
+    {
+      "length_mil": 375.0,
+      "nearest_return_via": "gnd_via_3",
+      "net": "ADDR0",
+      "reference_layer": 2,
+      "return_via_distance_mil": 200.39,
+      "split_end": [
+        1975.0,
+        300.0
+      ],
+      "split_start": [
+        1600.0,
+        300.0
+      ],
+      "track_id": "t_addr0_2"
+    },
+    {
+      "length_mil": 376.27,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DM0",
+      "reference_layer": 2,
+      "return_via_distance_mil": 600.06,
+      "split_end": [
+        1980.0,
+        1100.0
+      ],
+      "split_start": [
+        1603.73,
+        1100.0
+      ],
+      "track_id": "t_dm"
+    },
+    {
+      "length_mil": 375.0,
+      "nearest_return_via": "gnd_via_3",
+      "net": "DQS0",
+      "reference_layer": 2,
+      "return_via_distance_mil": 12.5,
+      "split_end": [
+        1975.0,
+        500.0
+      ],
+      "split_start": [
+        1600.0,
+        500.0
+      ],
+      "track_id": "t_dqs"
+    }
+  ],
+  "summary": {
+    "nets_affected": [
+      "ADDR0",
+      "DM0",
+      "DQ1",
+      "DQ2",
+      "DQ3",
+      "DQ4",
+      "DQ5",
+      "DQ6",
+      "DQ7",
+      "DQS0"
+    ],
+    "split_count": 10,
+    "total_split_length_mil": 3769.07,
+    "with_near_return_via": 10
+  }
+}
