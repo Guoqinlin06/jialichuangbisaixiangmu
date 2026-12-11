@@ -355,3 +355,57 @@ def test_custom_endpoint_full_params_bypasses_env_probe():
         for k, v in saved.items():
             if v is not None:
                 os.environ[k] = v
+
+
+def test_real_http_protocol_against_local_server():
+    """真实HTTP集成(本地server)：验证POST/GET路径、鉴权头、JSON协议正确。
+
+    mock测不到协议层(urllib实际发的header/path/body)，本地server补这个盲区。
+    """
+    import json as _json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    cap = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0))
+            cap["post_path"] = self.path
+            cap["post_body"] = _json.loads(self.rfile.read(n).decode("utf-8"))
+            cap["post_auth"] = self.headers.get("Authorization")
+            cap["post_ct"] = self.headers.get("Content-Type")
+            resp = _json.dumps({"choices": [{"message": {"content": "real ok"}}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+
+        def do_GET(self):
+            cap["get_path"] = self.path
+            resp = _json.dumps({"data": [{"id": "gpt-5"}, {"id": "gpt-4o"}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+
+        def log_message(self, *args):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}/v1"
+    try:
+        r = chat_completion([{"role": "user", "content": "hi"}],
+                            LLMConfig(api_key="sk-local", base_url=base, model="m1"))
+        assert r.content == "real ok"
+        assert cap["post_path"] == "/v1/chat/completions"
+        assert cap["post_auth"] == "Bearer sk-local"
+        assert "application/json" in cap["post_ct"]
+        assert cap["post_body"]["model"] == "m1"
+        ids = lc.list_models(LLMConfig(api_key="sk-local", base_url=base))
+        assert ids == ["gpt-5", "gpt-4o"]
+        assert cap["get_path"] == "/v1/models"
+    finally:
+        srv.shutdown()

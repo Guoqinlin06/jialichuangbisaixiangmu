@@ -252,6 +252,10 @@ def list_models(config: LLMConfig | None = None) -> list[str]:
     国内各家（DeepSeek/智谱/百炼/方舟/硅基流动）与 OpenAI 官方均支持此端点。
     """
     cfg = config or default_config()
+    # 自定义端点（base_url+api_key，无需 model）直接用，不依赖环境变量探测：
+    # 与 resolved() 的全套参数路径对称；列模型本就不需要 model 参数。
+    if cfg.provider == "auto" and cfg.base_url and cfg.api_key:
+        cfg.provider = "custom"
     if cfg.provider == "auto":
         picked = resolve_provider()
         if picked is None:
