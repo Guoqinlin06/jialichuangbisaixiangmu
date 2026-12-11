@@ -38,7 +38,7 @@
 - **精度策略**：每个求解器对标商业/权威工具后**披露偏差**，让用户知道可信区间；只做"提前发现问题 + 给出可复验的修复建议"。
 - **模型接入（可选）**：默认**不调用大模型、零推理成本、不上传工程数据**；检查/修复核心全程本地。另提供两层可选 AI 能力，需显式开启：
   - **工具被调用**：`lcv mcp serve` + `lcv mcp manifest` 导出工具清单，供 DeepSeek/通义/Kimi/智谱/豆包/文心/混元等国内大模型的 Agent 通过 function calling 调用（工具自身仍不调模型）；
-  - **工具调模型**：`lcv ai explain|suggest|ask` 通过统一 OpenAI 兼容适配层调用国内大模型（10 家预置端点，或自定义 base_url）；**会把所选报告发给第三方模型端点**，本地 Ollama 不上传数据；未配置 API Key 时自动禁用。详见 [AI 能力说明](docs/AI大模型适配.md)。
+  - **工具调模型**：`lcv ai explain|suggest|ask` 通过统一 OpenAI 兼容适配层调用 11 家预置模型（DeepSeek/通义/Kimi/智谱/豆包/文心/混元/MiniMax/硅基流动/**OpenAI ChatGPT**/Ollama，或自定义 base_url）；**会把所选报告发给第三方模型端点**，本地 Ollama 不上传数据；未配置 API Key 时自动禁用。详见 [AI 能力说明](docs/AI大模型适配.md)。
 
 ## 2. 统一内核与七个方向
 

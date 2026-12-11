@@ -329,6 +329,7 @@ def build_agent_manifest() -> dict[str, Any]:
             "DeepSeek", "通义千问", "Kimi", "智谱GLM", "豆包", "文心一言",
             "腾讯混元", "MiniMax", "硅基流动", "本地Ollama",
         ],
+        "other_llm_providers": ["OpenAI（ChatGPT/GPT）"],
     }
 
 

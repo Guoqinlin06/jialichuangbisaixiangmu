@@ -27,6 +27,10 @@ class ProviderSpec:
 
 
 PROVIDERS: dict[str, ProviderSpec] = {
+    "openai": ProviderSpec(
+        "openai", "OpenAI（ChatGPT / GPT）", "https://api.openai.com/v1",
+        "OPENAI_API_KEY", "gpt-4o-mini",
+        "OpenAI 官方端点；ChatGPT 消费端与 API 是两套，需 platform.openai.com 的 API Key"),
     "deepseek": ProviderSpec(
         "deepseek", "DeepSeek 深度求索", "https://api.deepseek.com/v1",
         "DEEPSEEK_API_KEY", "deepseek-chat"),

@@ -26,8 +26,11 @@ def _fake_post(captured: dict, response: dict | None = None):
 
 
 def test_provider_registry_integrity():
-    """10 家国内模型端点格式正确（智谱v4/通义compatible-mode/豆包v3）。"""
-    assert len(PROVIDERS) == 10
+    """11 家模型端点格式正确（含 OpenAI/ChatGPT；智谱v4/通义compatible-mode/豆包v3）。"""
+    assert len(PROVIDERS) == 11
+    assert PROVIDERS["openai"].base_url == "https://api.openai.com/v1"
+    assert PROVIDERS["openai"].env_var == "OPENAI_API_KEY"
+    assert PROVIDERS["openai"].default_model.startswith("gpt-")
     assert PROVIDERS["glm"].base_url.endswith("/api/paas/v4")
     assert "/compatible-mode/v1" in PROVIDERS["qwen"].base_url
     assert PROVIDERS["doubao"].base_url.endswith("/api/v3")
