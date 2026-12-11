@@ -107,3 +107,15 @@ def test_prbs7_mathematical_properties():
     assert max_run(period, 1) <= 7
     assert max_run(period, 0) <= 6
     assert any(period)  # 非退化
+
+
+def test_eye_width_isi_limitation_disclosed():
+    """已知边界：眼宽对纯ISI不敏感（分位数抹平跳变），披露而非伪造收窄数据。
+
+    归一化直流增益的ISI信道下眼高仍=2.0、眼宽仍=1.0，这是趋势级模型简化；
+    此测试记录事实，防止把眼宽当ISI抖动权威指标。
+    """
+    h_isi = [0.3, 0.5, 0.2]  # 直流增益=1
+    e = eye_diagram(h_isi, prbs7(256))
+    assert e["eye_width_ui"] == 1.0  # 已知：不随ISI收窄
+    assert abs(e["eye_height"] - 2.0) < 1e-6

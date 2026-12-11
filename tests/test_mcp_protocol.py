@@ -131,3 +131,22 @@ def test_page_pagination_invariant_and_negative_clamp():
         assert p["remaining"] <= p["total"]
         assert p["hint"] == ("more pages available" if p["offset"] + len(p["items"]) < p["total"]
                              else "end of list")
+
+
+def test_graph_slice_region_branch():
+    """验收8.1三级上下文：graph_slice 的 region 分支须正确切片（此前只测 net/layer）。"""
+    from lcv.mcp_server import CTX, tool_graph_slice
+    CTX.graph, CTX.graph_path = None, ""
+    r = tool_graph_slice({"graph": GRAPH, "by": "region",
+                          "value": "0,0,2000,2000", "offset": 0, "limit": 5})
+    assert r["by"] == "region"
+    page = r["page"]
+    assert page["total"] > 0
+    assert len(page["items"]) <= 5
+    assert all("id" in it and "net" in it for it in page["items"])
+    # 空区域应返回 0 项
+    CTX.graph, CTX.graph_path = None, ""
+    r2 = tool_graph_slice({"graph": GRAPH, "by": "region",
+                           "value": "99999,99999,100000,100000"})
+    assert r2["page"]["total"] == 0
+    CTX.graph, CTX.graph_path = None, ""

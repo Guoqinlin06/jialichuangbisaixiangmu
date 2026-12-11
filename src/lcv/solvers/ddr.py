@@ -125,7 +125,9 @@ def infer_topology(graph: SemanticGraph, lane: ByteLane) -> str:
     if branching:
         return "T"
     chained = [p for p, c in endpoints.items() if c == 2]
-    if len(chained) >= 2:
+    # 一个中间连接点即构成链式（源→1 负载，两段）；旧实现要求 >=2，
+    # 会把最基本的"两段 fly-by"误判为 point-to-point（2026-12-11 修正）。
+    if len(chained) >= 1:
         return "fly-by"
     return "point-to-point"
 

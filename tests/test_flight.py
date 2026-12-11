@@ -61,3 +61,27 @@ def test_ddr_report_exposes_flight_time():
     d = ddr_report(_g())
     assert "flight_time" in d
     assert d["summary"]["max_flight_time_ps"] > 0
+
+
+def test_topology_two_segment_flyby_and_t_and_point():
+    """阶段二3.1拓扑判定边界：两段链=fly-by、三路共点=T、单段=点对点。"""
+    from lcv.graph.model import Track
+    from lcv.solvers.ddr import extract_byte_lanes, infer_topology
+
+    def topology(tracks):
+        g = _g()
+        g.nets = [Net("DQ0")]
+        g.tracks = tracks
+        return infer_topology(g, extract_byte_lanes(g)[0])
+
+    # 两段链：一个中间连接点 (100,0) 被两条线共用 → fly-by
+    two = [Track("a", "DQ0", 1, 0, 0, 100, 0, 6),
+           Track("b", "DQ0", 1, 100, 0, 200, 0, 6)]
+    assert topology(two) == "fly-by"
+    # 单段：点对点
+    assert topology([Track("a", "DQ0", 1, 0, 0, 100, 0, 6)]) == "point-to-point"
+    # 三路共用端点：T 型
+    tee = [Track("a", "DQ0", 1, 0, 0, 100, 0, 6),
+           Track("b", "DQ0", 1, 0, 0, 0, 100, 6),
+           Track("c", "DQ0", 1, 0, 0, -100, 0, 6)]
+    assert topology(tee) == "T"
