@@ -88,3 +88,29 @@ def test_simplified_erc_from_graph():
     r = erc_from_semantic_graph(g)
     assert r.backend == "semantic-graph-simplified"
     assert r.total == 2
+
+
+def test_erc_guard_fails_closed_on_unknown_result():
+    """ERC 后端返回无法识别格式时护栏必须失败，不得因 getattr 默认 0 而假通过。"""
+    from lcv.graph.builder import build_from_file
+    from lcv.tx import Transaction, FixOp
+    root = Path(__file__).resolve().parents[1]
+    g = build_from_file(root / "outputs" / "case_a_before.json")
+    _, rep = Transaction(g, require_drc=False, erc_check=lambda: "unrecognized").dry_run(
+        [FixOp("noop", lambda x: None)])
+    guard = next(x for x in rep.guards if x.name == "erc_recheck")
+    assert not guard.passed
+    assert "无法识别" in guard.detail
+
+
+def test_erc_guard_accepts_dict_result():
+    """ERC 后端返回 dict 格式（by_severity/total）时也须正确解析。"""
+    from lcv.graph.builder import build_from_file
+    from lcv.tx import Transaction, FixOp
+    root = Path(__file__).resolve().parents[1]
+    g = build_from_file(root / "outputs" / "case_a_before.json")
+    clean = {"backend": "dict-test", "total": 2, "by_severity": {"warning": 2}}
+    _, rep = Transaction(g, require_drc=False, erc_check=lambda: clean).dry_run(
+        [FixOp("noop", lambda x: None)])
+    guard = next(x for x in rep.guards if x.name == "erc_recheck")
+    assert guard.passed

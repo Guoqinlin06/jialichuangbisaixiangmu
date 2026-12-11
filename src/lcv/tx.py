@@ -156,9 +156,21 @@ class Transaction:
             return None
         try:
             r = self.erc_check()
-            errs = int((getattr(r, "by_severity", {}) or {}).get("error", 0))
-            total = int(getattr(r, "total", 0))
-            backend = str(getattr(r, "backend", "custom"))
+            # fail-closed：返回值必须是可识别的 ERC 结果（有 by_severity 或 violations），
+            # 否则 getattr 的默认值 0 会让护栏假通过（与 DRC 护栏同类漏洞）。
+            has_structure = hasattr(r, "by_severity") or (
+                isinstance(r, dict) and ("by_severity" in r or "violations" in r))
+            if not has_structure:
+                raise ValueError(f"无法识别的 ERC 结果格式: {type(r).__name__}，护栏拒绝放行")
+            if isinstance(r, dict):
+                sev = r.get("by_severity") or {}
+                errs = int(sev.get("error", 0))
+                total = int(r.get("total", 0))
+                backend = str(r.get("backend", "custom"))
+            else:
+                errs = int((getattr(r, "by_severity", {}) or {}).get("error", 0))
+                total = int(getattr(r, "total", 0))
+                backend = str(getattr(r, "backend", "custom"))
             if errs > 0:
                 return GuardResult("erc_recheck", False,
                                    f"backend={backend}, ERC error={errs}, total={total}（须先修原理图）")
