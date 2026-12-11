@@ -114,3 +114,20 @@ def test_erc_guard_accepts_dict_result():
         [FixOp("noop", lambda x: None)])
     guard = next(x for x in rep.guards if x.name == "erc_recheck")
     assert guard.passed
+
+
+def test_hierarchical_ref_not_false_missing_net():
+    """层次位号(含点号, 如 U1.A)不得被误报 missing_net_ref。
+
+    net_members 成员形如 "ref.pin"，旧实现 split(".")[0] 把 U1.A.1 截成 U1，
+    而 seen 里是 U1.A → 合法设计被误判为 error（ERC护栏假阳性拦截写回）。
+    """
+    from lcv.erc import check_erc_dict
+    data = {"components": {
+        "uid1": {"props": {"Designator": "U1.A"},
+                 "pinInfoMap": {"1": {"number": "1", "net": "NET0"}}},
+        "uid2": {"props": {"Designator": "U1.B"},
+                 "pinInfoMap": {"1": {"number": "1", "net": "NET1"}}},
+    }}
+    r = check_erc_dict(data)
+    assert not any(v["kind"] == "missing_net_ref" for v in r.violations), r.violations

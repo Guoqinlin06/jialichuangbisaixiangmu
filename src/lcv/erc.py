@@ -101,7 +101,10 @@ def check_erc_dict(data: dict[str, Any], *, source: str = "",
     # 5. 网络引用不存在的位号（net_members 已来自 pinInfoMap，检查格式完整性）
     for net, members in net_members.items():
         for m in members:
-            ref = m.split(".")[0]
+            # m 形如 "ref.pin"；用 rsplit 只去掉末段 pin number，保留层次位号中的点
+            # （如 U1.A.1 → U1.A）。旧实现 split(".")[0] 会把层次位号截成 U1，
+            # 导致合法设计被误报 missing_net_ref（2026-12-12 修正）。
+            ref = m.rsplit(".", 1)[0]
             if ref not in seen:
                 violations.append({"kind": "missing_net_ref", "net": net,
                                    "ref": ref, "severity": "error"})
