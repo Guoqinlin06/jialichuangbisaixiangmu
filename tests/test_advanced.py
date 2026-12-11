@@ -1,5 +1,6 @@
 """阶段 3 进阶项回归测试：SI / PDN / 电热 / BGA / ECO。纯标准库可跑。"""
 
+import math
 import sys
 from pathlib import Path
 
@@ -9,7 +10,9 @@ from lcv.graph.model import (  # noqa: E402
     Component, Layer, Material, Net, Pour, SemanticGraph, Stackup, Track, Via,
 )
 from lcv.solvers.si import si_report, sweep_s21, build_segments_from_graph  # noqa: E402
-from lcv.solvers.pdn import Capacitor, pdn_report, find_resonance, ir_drop  # noqa: E402
+from lcv.solvers.pdn import (  # noqa: E402
+    Capacitor, pdn_report, find_resonance, ir_drop, sweep_impedance,
+)
 from lcv.solvers.thermal import thermal_report, thermal_fixes, ipc2152_bottleneck  # noqa: E402
 from lcv.solvers.eco import fanout_bga, eco_local_reroute  # noqa: E402
 
@@ -100,3 +103,22 @@ def test_eco_local_reroute_locked_intact():
 
 def test_ir_drop_linear():
     assert abs(ir_drop(2.0, 0.1) - 0.2) < 1e-9
+
+
+def test_resonance_peak_matches_rlc_analytical():
+    """验收 4.2：谐振峰定位须与 RLC 解析解吻合（非仅测手工数组）。
+
+    双电容(100nF/1nF, ESL=1nH) + 平面电感2nH 的反谐振峰，
+    解析近似 f=1/(2π√(L·C_small))≈112.5MHz。find_resonance 从真实扫频
+    曲线找到的峰应落在该频率附近（对数扫频分辨率约 2%）。
+    """
+    caps = [Capacitor("big", 100e-9, 0.01, 1e-9),
+            Capacitor("small", 1e-9, 0.01, 1e-9)]
+    plane_l = 2e-9
+    freqs, zs = sweep_impedance(caps, plane_esl=plane_l, plane_esr=0.001,
+                                fmin_mhz=10, fmax_mhz=1000, points=500)
+    peaks = find_resonance(freqs, zs, top_n=3)
+    assert peaks, "应检出反谐振峰"
+    f_expect = 1 / (2 * math.pi * math.sqrt(plane_l * 1e-9)) / 1e6
+    assert any(abs(p["freq_mhz"] - f_expect) / f_expect < 0.05 for p in peaks), \
+        (f_expect, peaks)
