@@ -557,3 +557,46 @@ def test_config_repr_hides_api_key():
     assert "supersecret" not in repr(cfg)
     assert "supersecret" not in str(cfg)
     assert cfg.api_key == "sk-supersecret12345"  # 字段本身仍可用
+
+
+def test_all_existing_reports_feed_ai_pipeline():
+    """端到端：仓库所有现有报告都能被 explain/suggest 正确消费（本地假端点）。"""
+    import json as _json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from lcv.ai import explain, suggest
+    root = Path(__file__).resolve().parents[1]
+    reports = sorted((root / "outputs").glob("check_*.json")) + [
+        root / "outputs" / "advanced_report.json",
+        root / "outputs" / "verify_report.json",
+    ]
+    received = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0))
+            body = _json.loads(self.rfile.read(n).decode("utf-8"))
+            received.append(body)
+            resp = _json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+        def log_message(self, *args):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    cfg = LLMConfig(provider="custom", api_key="k",
+                    base_url=f"http://127.0.0.1:{srv.server_port}/v1", model="m")
+    try:
+        assert len(reports) >= 10
+        for f in reports:
+            for fn in (explain, suggest):
+                r = fn(str(f), cfg)
+                assert r.content == "ok"
+        # 每份报告 × 2 能力 = 2×报告数 次请求，均带 system+user 两条消息
+        assert len(received) == 2 * len(reports)
+        assert all(len(b["messages"]) == 2 for b in received)
+    finally:
+        srv.shutdown()
