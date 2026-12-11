@@ -49,8 +49,7 @@ def test_sheet_and_via_resistance_positive():
 
 def test_report_includes_grid_irdrop():
     rep = Path(__file__).resolve().parents[1] / "outputs" / "advanced_report.json"
-    if not rep.exists():
-        return
+    assert rep.exists(), "仓库应提交 advanced_report.json，不允许静默跳过"
     import json
     d = json.loads(rep.read_text(encoding="utf-8"))
     pdn = d.get("cases", {}).get("B", {}).get("pdn_before", {})

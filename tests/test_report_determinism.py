@@ -49,8 +49,7 @@ def test_histogram_keys_numeric_order_stable():
     锁定它防止有人改成依赖 set 迭代导致报告字节漂移。
     """
     p = ROOT / "outputs" / "verify_report.json"
-    if not p.exists():
-        return
+    assert p.exists(), "仓库应提交 verify_report.json，不允许静默跳过"
     d = json.loads(p.read_text(encoding="utf-8"))
     hist = d["schematic_baseline"]["comparison"]["topology"]["rebuilt_size_histogram"]
     keys = [int(k) for k in hist]

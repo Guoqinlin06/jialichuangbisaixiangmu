@@ -1,0 +1,87 @@
+{
+  "channel_a": {
+    "source": "eda_primitive_get",
+    "metrics": {
+      "component_count": 0,
+      "net_count": 2,
+      "track_total_length_mil": 1200.0,
+      "pour_total_area_mil2": 0,
+      "via_count": 1
+    }
+  },
+  "channel_b": {
+    "source": "eda_net_and_id_api",
+    "net_count": 2,
+    "net_length_sum": 1200,
+    "component_count": 0,
+    "line_count": 2,
+    "via_count": 1,
+    "region_count": 0
+  },
+  "gate": {
+    "allow_write_back": true,
+    "comparisons": [
+      {
+        "name": "component_count",
+        "cli": 0.0,
+        "alt": 0.0,
+        "abs_diff": 0.0,
+        "rel_diff_pct": 0.0,
+        "tolerance_abs": 0,
+        "tolerance_rel_pct": 0.0,
+        "within": true
+      },
+      {
+        "name": "net_count",
+        "cli": 2.0,
+        "alt": 2.0,
+        "abs_diff": 0.0,
+        "rel_diff_pct": 0.0,
+        "tolerance_abs": 0,
+        "tolerance_rel_pct": 0.0,
+        "within": true
+      },
+      {
+        "name": "track_total_length_mil",
+        "cli": 1200.0,
+        "alt": 1200.0,
+        "abs_diff": 0.0,
+        "rel_diff_pct": 0.0,
+        "tolerance_abs": 0.0,
+        "tolerance_rel_pct": 2.0,
+        "within": true
+      },
+      {
+        "name": "pour_total_area_mil2",
+        "cli": 0.0,
+        "alt": 0.0,
+        "abs_diff": 0.0,
+        "rel_diff_pct": 0.0,
+        "tolerance_abs": 0.0,
+        "tolerance_rel_pct": 2.0,
+        "within": true
+      },
+      {
+        "name": "via_count",
+        "cli": 1.0,
+        "alt": 1.0,
+        "abs_diff": 0.0,
+        "rel_diff_pct": 0.0,
+        "tolerance_abs": 0,
+        "tolerance_rel_pct": 0.0,
+        "within": true
+      }
+    ],
+    "reason": "双通道构图一致，允许写回",
+    "failed_metrics": []
+  },
+  "cross_check_passed": true,
+  "disclosure": {
+    "method": "two independent EDA API paths on the same live project",
+    "channel_b_limitation": "aggregate metrics; no per-primitive geometry / pour area",
+    "metric_alignment": {
+      "line_count": "2 vs 2",
+      "track_total_length_mil": "1200.0 vs 1200"
+    }
+  }
+}

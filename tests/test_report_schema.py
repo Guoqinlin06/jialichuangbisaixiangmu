@@ -31,8 +31,7 @@ def test_real_reports_conform():
     }
     for schema, fname in mapping.items():
         rep = _load(fname)
-        if rep is None:
-            continue
+        assert rep is not None, f"验收报告 {fname} 未入库（评审需看到证据）"
         ok, errors = validate(schema, rep)
         assert ok, f"{fname} ({schema}): {errors[:3]}"
 

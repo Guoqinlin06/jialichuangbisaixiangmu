@@ -58,11 +58,10 @@ def test_excellon_metric_drill():
 
 
 def test_real_sample_unchanged():
-    """真实公制制造包解析结果不受修复影响。"""
+    """真实公制制造包解析结果不受修复影响（样本已入库，不再静默跳过）。"""
     import zipfile
-    zp = Path(__file__).resolve().parents[2] / "music-player" / "outputs" / "Gerber.zip"
-    if not zp.exists():
-        return
+    zp = Path(__file__).resolve().parents[1] / "fixtures" / "manufacturing" / "Gerber.zip"
+    assert zp.exists(), f"仓库内制造样本缺失: {zp}"
     z = zipfile.ZipFile(zp)
     g = parse_gerber(z.read("Gerber_TopPasteMaskLayer.GTP").decode("utf-8", errors="replace"), "GTP")
     assert g.unit == "mm"

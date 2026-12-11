@@ -1,0 +1,64 @@
+{
+  "candidates": [
+    {
+      "achieved_ohm": 50.0,
+      "er": 4.5,
+      "feasible": true,
+      "height_mil": 7.874,
+      "kind": "microstrip",
+      "reasons": [],
+      "suggested_gap_mil": 23.622,
+      "target_ohm": 50.0,
+      "width_mil": 16.38
+    },
+    {
+      "achieved_ohm": 49.967,
+      "er": 4.5,
+      "feasible": false,
+      "height_mil": 7.874,
+      "kind": "stripline",
+      "reasons": [
+        "线宽 3.53mil < 制造最小 4.0mil"
+      ],
+      "suggested_gap_mil": 23.622,
+      "target_ohm": 50.0,
+      "width_mil": 3.529
+    },
+    {
+      "achieved_ohm": 56.834,
+      "er": 4.5,
+      "feasible": false,
+      "height_mil": 7.874,
+      "kind": "cpw",
+      "reasons": [
+        "目标 50.0Ω 超出本 CPW 近似模型可达范围 [56.8, 127.1]Ω",
+        "局限：当前 cpw_z0 使用简化椭圆积分近似，未含有限基板高度/导体厚度修正"
+      ],
+      "suggested_gap_mil": 0.0,
+      "target_ohm": 50.0,
+      "width_mil": 20.0
+    }
+  ],
+  "manufacturing_limits": {
+    "min_gap_mil": 4.0,
+    "min_width_mil": 4.0
+  },
+  "method": "numeric bisection on Hammerstad/IPC/CPW forward models; disclose no measured calibration",
+  "recommended": {
+    "achieved_ohm": 50.0,
+    "er": 4.5,
+    "feasible": true,
+    "height_mil": 7.874,
+    "kind": "microstrip",
+    "reasons": [],
+    "suggested_gap_mil": 23.622,
+    "target_ohm": 50.0,
+    "width_mil": 16.38
+  },
+  "stackup": {
+    "copper_oz": 1.0,
+    "er": 4.5,
+    "height_mm": 0.2
+  },
+  "target_ohm": 50.0
+}
