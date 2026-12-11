@@ -105,6 +105,10 @@ class LLMConfig:
 
     def resolved(self) -> tuple[str, str, str]:
         """返回 (base_url, api_key, model)，未配置 key 抛 LLMError(config)。"""
+        # 自定义端点全套（base_url + api_key + model）直接用，不依赖环境变量探测：
+        # 用户按文档给私有网关/未预置模型传全套参数时，不应被 auto 探测拦住。
+        if self.provider == "auto" and self.base_url and self.api_key and self.model:
+            self.provider = "custom"
         if self.provider == "auto":
             picked = resolve_provider()
             if picked is None:

@@ -328,3 +328,30 @@ def test_error_messages_redact_api_keys():
                  detail="Unsupported value: 'temperature' ...")
     assert "sk-secret" not in str(e)
     assert "temperature" in e.detail.lower()
+
+
+def test_custom_endpoint_full_params_bypasses_env_probe():
+    """自定义端点全套参数(base_url+api_key+model)无需 --provider/custom 也能用。"""
+    saved = {s.env_var: os.environ.pop(s.env_var, None) for s in PROVIDERS.values()}
+    orig = lc._post_json
+    cap = {}
+    lc._post_json = _fake_post(cap)
+    try:
+        r = chat_completion(
+            [{"role": "user", "content": "hi"}],
+            LLMConfig(api_key="sk-custom", base_url="https://gw.example.com/v1",
+                      model="my-model"))
+        assert r.provider == "custom" and r.content == "OK"
+        assert cap["url"] == "https://gw.example.com/v1/chat/completions"
+        assert cap["payload"]["model"] == "my-model"
+        # 部分参数（缺 model）仍应失败，不误放行
+        try:
+            LLMConfig(api_key="sk-custom", base_url="https://gw.example.com/v1").resolved()
+            raise AssertionError("缺 model 应报错")
+        except LLMError as e:
+            assert e.kind == "config"
+    finally:
+        lc._post_json = orig
+        for k, v in saved.items():
+            if v is not None:
+                os.environ[k] = v

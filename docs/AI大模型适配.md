@@ -87,9 +87,11 @@ lcv ai ask --provider openai --question "帮我解读阻抗报告"
 
 ```bash
 lcv ai ask --question "..." \
-  --provider custom --base-url https://your-endpoint/v1 \
+  --base-url https://your-endpoint/v1 \
   --model your-model --api-key sk-xxxx
 ```
+
+同时给出 `--base-url` + `--api-key` + `--model` 全套参数时，无需写 `--provider`（自动识别为 custom）；只给部分参数则需补 `--provider`。
 
 ### 4. 本地 Ollama（零上传）
 
