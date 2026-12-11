@@ -55,3 +55,36 @@ def test_rollback_output_is_honest():
     assert "not full graph" in src
     assert "rollback point verified" in src
     assert "restore via" not in src  # 旧误导文案不得回来
+
+
+def test_cli_bad_input_exit_codes():
+    """所有命令对不存在文件必须返回非零退出码（CI/脚本依赖此契约）。"""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ, PYTHONPATH=str(root / "src"))
+    missing = "outputs/_definitely_missing_file.json"
+    for cmd in (["check", "ddr-skew", "--graph", missing],
+                ["fix", "ddr-skew", "--graph", missing, "--commit"],
+                ["diff", missing, missing],
+                ["graph", "build", missing]):
+        r = subprocess.run([sys.executable, "-m", "lcv.cli"] + cmd,
+                           cwd=root, env=env, capture_output=True)
+        assert r.returncode != 0, (cmd, r.returncode, r.stdout.decode()[:120])
+
+
+def test_solver_rejects_invalid_geometry():
+    """求解器对非物理几何（零宽/负er/零gap）必须抛 ValueError 而非静默返回垃圾。"""
+    from lcv.solvers.impedance import microstrip_z0, stripline_z0, cpw_z0
+    for fn, args in ((microstrip_z0, (0, 1.6, 4.5)),
+                     (microstrip_z0, (1, 1.6, -1)),
+                     (stripline_z0, (0, 1.6, 4.5)),
+                     (cpw_z0, (1, 0, 1.6, 4.5))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"{fn.__name__}{args} 未拒绝非物理输入")
