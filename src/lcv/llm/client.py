@@ -319,16 +319,19 @@ def _send_with_retry(url: str, payload: dict[str, Any], headers: dict[str, str],
                      cfg: LLMConfig) -> dict[str, Any]:
     """发送请求，对瞬时错误做指数退避重试（0.5s/1s…）。"""
     last: LLMError | None = None
-    for attempt in range(cfg.max_retries + 1):
+    # 负数重试次数会导致 range 空循环 + raise None(TypeError)：钳到 0(不重试)。
+    retries = max(0, cfg.max_retries)
+    for attempt in range(retries + 1):
         try:
             return _post_json(url, payload, headers, cfg.timeout_s)
         except LLMError as e:
             last = e
-            if attempt < cfg.max_retries and _is_retryable(e):
+            if attempt < retries and _is_retryable(e):
                 time.sleep(0.5 * (2 ** attempt))  # 0.5s, 1s, 2s…
                 continue
             raise
-    raise last  # type: ignore[misc]
+    # 循环至少执行一次，理论不可达；保留兜底避免 raise None
+    raise last if last is not None else LLMError("发送失败", kind="error")
 
 
 def chat_completion(

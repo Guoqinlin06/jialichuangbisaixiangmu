@@ -517,3 +517,20 @@ def test_nested_case_conclusions_survive_truncation():
     assert "cases.D" in ctx
     for k in ("drc_pass", "netlist_equiv", "locked_objects_intact"):
         assert k in ctx, k
+
+
+def test_negative_max_retries_no_typeerror():
+    """max_retries 负数不得导致 TypeError，等同 0(不重试)仍能正常发请求。"""
+    orig = lc._post_json
+    calls = []
+    def fake(url, p, h, t):
+        calls.append(1)
+        return {"choices": [{"message": {"content": "ok"}}]}
+    lc._post_json = fake
+    try:
+        r = chat_completion([{"role": "user", "content": "hi"}],
+                            LLMConfig(provider="openai", api_key="k", model="gpt-4o",
+                                      max_retries=-1))
+        assert r.content == "ok" and len(calls) == 1
+    finally:
+        lc._post_json = orig
