@@ -131,3 +131,25 @@ def test_hierarchical_ref_not_false_missing_net():
     }}
     r = check_erc_dict(data)
     assert not any(v["kind"] == "missing_net_ref" for v in r.violations), r.violations
+
+
+def test_ic_ref_with_passive_initial_not_downgraded():
+    """以 R/C/L 开头的 IC 位号(RF1/RTC1/LED1)不得误判为无源而降级 warning。
+
+    旧实现 startswith 单字符前缀 → 这些 IC 的未连接引脚降为 warning，
+    ERC 护栏只拦 error → 漏报放行（fail-open）。
+    """
+    from lcv.erc import check_erc_dict
+
+    def severity(ref):
+        data = {"components": {"x": {"props": {"Designator": ref},
+                "pinInfoMap": {"1": {"number": "1", "net": None}}}}}
+        r = check_erc_dict(data)
+        uc = [v for v in r.violations if v["kind"] == "unconnected_pin"]
+        return uc[0]["severity"] if uc else "none"
+
+    for ic in ("RF1", "RTC1", "LED1", "FPGA1", "U1"):
+        assert severity(ic) == "error", (ic, severity(ic))
+    # 真无源仍是 warning（不误伤）
+    for passive in ("R1", "C5", "L2", "FB1", "TP3", "J1"):
+        assert severity(passive) == "warning", (passive, severity(passive))

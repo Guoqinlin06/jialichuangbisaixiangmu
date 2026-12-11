@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -39,7 +40,11 @@ class ERCResult:
                 "violations": self.violations[:20], "state": self.state}
 
 
-# 允许引脚悬空的器件前缀（去耦电容/上拉电阻等，实际设计中常见）
+# 允许引脚悬空的无源器件前缀（去耦电容/上拉电阻等，实际设计中常见）。
+# 必须"前缀紧跟数字"才算无源：旧实现 startswith 单字符前缀会把 RF1/RTC1/LED1
+# 这类以 R/C/L 开头的 IC 误判为无源，使其悬空引脚降级为 warning（ERC 护栏漏报）。
+_PASSIVE_REF_RE = re.compile(r"^(?:FB|TP|JP|[CRLJ])\d+$")
+# 兼容旧接口（若外部引用）
 _PASSIVE_PREFIXES = ("C", "R", "L", "FB", "TP", "JP", "J")
 
 
@@ -63,7 +68,7 @@ def check_erc_dict(data: dict[str, Any], *, source: str = "",
     unconnected = []
     for uid, obj in comps.items():
         ref = str((obj.get("props") or {}).get("Designator", uid))
-        passive = ref.startswith(_PASSIVE_PREFIXES)
+        passive = bool(_PASSIVE_REF_RE.match(ref))
         for pin in (obj.get("pinInfoMap") or {}).values():
             net = pin.get("net")
             if net is None or not str(net).strip():
