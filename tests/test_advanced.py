@@ -122,3 +122,18 @@ def test_resonance_peak_matches_rlc_analytical():
     f_expect = 1 / (2 * math.pi * math.sqrt(plane_l * 1e-9)) / 1e6
     assert any(abs(p["freq_mhz"] - f_expect) / f_expect < 0.05 for p in peaks), \
         (f_expect, peaks)
+
+
+def test_dedupe_recommendation_three_tier():
+    """验收 5.2：去耦重排建议须按 bulk/中频/高频三段覆盖，且不重复已有容值。"""
+    from lcv.solvers.pdn import dedupe_recommendation
+    # 空配置：三段都缺，应给 3 条补容建议 + 1 条数量建议
+    recs0 = dedupe_recommendation([], 0.1)
+    assert len(recs0) == 4
+    assert any("10uF" in r for r in recs0)
+    assert any("100nF" in r for r in recs0)
+    assert any("1nF" in r for r in recs0)
+    # 三段齐全且 >=3 颗：不再给补容建议
+    full = [Capacitor("bulk", 10e-6), Capacitor("mid", 100e-9),
+            Capacitor("hi", 1e-9)]
+    assert dedupe_recommendation(full, 0.1) == []
