@@ -329,7 +329,9 @@ def build_agent_manifest() -> dict[str, Any]:
             "DeepSeek", "通义千问", "Kimi", "智谱GLM", "豆包", "文心一言",
             "腾讯混元", "MiniMax", "硅基流动", "本地Ollama",
         ],
-        "other_llm_providers": ["OpenAI（ChatGPT/GPT）"],
+        "other_llm_providers": ["OpenAI（ChatGPT/GPT 全系列）"],
+        "model_discovery": "lcv ai models --live --provider <厂商> 经 GET /models 实时拉取该账号全部模型；"
+                           "--model 接受任意模型 ID 直通，不硬编码白名单",
     }
 
 

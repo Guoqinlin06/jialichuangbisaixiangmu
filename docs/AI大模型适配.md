@@ -10,15 +10,29 @@
 | **工具被调用**（模型调 lcv） | `lcv mcp serve` / `lcv mcp manifest` | 把 lcv 七工具暴露给大模型的 Agent（function calling / MCP），模型负责推理与决策，lcv 只做确定性检查与修复 | 否——lcv 自身不发任何网络请求 |
 | **工具主动调模型**（lcv 调模型） | `lcv ai explain\|suggest\|ask` | 把结构化报告/问题交给大模型，做中文解读、修复建议、问答 | 云端 provider **会上传所选报告文本**；本地 Ollama 不上传 |
 
-两条路径都基于 **OpenAI 兼容协议**，因此一套代码覆盖所有提供兼容端点的模型——包括国内各家（DeepSeek/通义/Kimi/智谱/豆包/文心/混元/MiniMax/硅基流动）以及 **OpenAI 官方 ChatGPT/GPT**。
+两条路径都基于 **OpenAI 兼容协议**，因此一套代码覆盖所有提供兼容端点的模型——包括国内各家（DeepSeek/通义/Kimi/智谱/豆包/文心/混元/MiniMax/硅基流动）以及 **OpenAI 官方 ChatGPT/GPT 全系列**。
+
+### 如何做到"适配所有模型"？（核心机制）
+
+模型名更新极快（仅 GPT 系列就有 gpt-4o / 4.1 / 5.x / o3 等几十种，且持续增减），**任何硬编码清单都会过时**。lcv 用两个机制保证真正覆盖所有模型：
+
+1. **动态发现（权威）**：`lcv ai models --live --provider <厂商>` 调用该平台的 `GET /models`，实时列出**你账号下可用的全部模型 ID**（国内各家与 OpenAI 官方均支持此端点）。选其中任意 ID 用 `--model` 传入即可。
+2. **任意模型直通**：`--model` 接受**任意字符串**，不做白名单校验——包括从 `/models` 拉到的最新 ID、未来新模型、聚合平台的模型全名（如 `Qwen/Qwen2.5-7B-Instruct`）。模型是否有效由服务端判断，lcv 不拦截。
+
+预置表里的 `default_model` 只是**开箱即用的默认值**，不是可用范围限制。
 
 ## 一、工具主动调模型：`lcv ai`
 
-### 1. 查看预置模型
+### 1. 查看接入商与模型
 
 ```bash
-lcv ai providers
+lcv ai providers          # 列出接入商、环境变量、默认模型
+lcv ai models             # 列出预置默认模型（离线）
+lcv ai models --live --provider openai       # 实时拉取 ChatGPT 全系列模型（需 key）
+lcv ai models --live --provider deepseek     # 实时拉取 DeepSeek 账号可用模型
 ```
+
+`--live` 的权威来源是各家 `GET /models`，永远是当前最新的完整清单。
 
 预置 11 家（端点已按公开文档核对，含 OpenAI/ChatGPT）：
 

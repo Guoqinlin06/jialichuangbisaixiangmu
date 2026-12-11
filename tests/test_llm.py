@@ -134,3 +134,65 @@ def test_mcp_agent_manifest_matches_tools_list():
     assert all("inputSchema" in t for t in manifest["tools"])
     assert manifest["protocol"] == "mcp-1.0"
     assert len(manifest["domestic_llm_providers"]) >= 8
+
+
+def test_list_models_dynamic_discovery():
+    """GET /models 动态拉取全部模型（适配所有模型的核心，含ChatGPT全系列）。"""
+    orig = lc._get_json
+    captured = {}
+    def fake_get(url, headers, timeout):
+        captured.update(url=url, headers=headers)
+        return {"object": "list", "data": [
+            {"id": "gpt-5"}, {"id": "gpt-4o"}, {"id": "o3"}, {"id": "gpt-6.2-sol"}]}
+    lc._get_json = fake_get
+    try:
+        ids = lc.list_models(LLMConfig(provider="openai", api_key="sk-x"))
+        assert ids == ["gpt-5", "gpt-4o", "o3", "gpt-6.2-sol"]
+        assert captured["url"] == "https://api.openai.com/v1/models"
+        assert captured["headers"]["Authorization"] == "Bearer sk-x"
+    finally:
+        lc._get_json = orig
+
+
+def test_list_models_malformed_and_no_key():
+    """/models 畸形响应抛 parse；无 key 且 provider 明确时允许（本地/聚合）。"""
+    orig = lc._get_json
+    lc._get_json = lambda url, headers, timeout: {"unexpected": 1}
+    try:
+        try:
+            lc.list_models(LLMConfig(provider="deepseek", api_key="k"))
+            raise AssertionError("畸形响应应抛错")
+        except LLMError as e:
+            assert e.kind == "parse"
+    finally:
+        lc._get_json = orig
+
+
+def test_arbitrary_model_name_passes_through():
+    """任意模型名直通，不做白名单校验（覆盖所有模型含未来新模型）。"""
+    cap = {}
+    orig = lc._post_json
+    lc._post_json = _fake_post(cap)
+    try:
+        r = chat_completion(
+            [{"role": "user", "content": "hi"}],
+            LLMConfig(provider="openai", api_key="k", model="gpt-future-999"))
+        assert cap["payload"]["model"] == "gpt-future-999"
+        assert r.model == "gpt-future-999"
+    finally:
+        lc._post_json = orig
+
+
+def test_cli_models_action():
+    """lcv ai models 离线列清单（含 OpenAI）；--live 由 test_list_models 覆盖。"""
+    import subprocess
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ, PYTHONPATH=str(root / "src"))
+    for k in [s.env_var for s in PROVIDERS.values()]:
+        env.pop(k, None)  # 清空 key 保证离线分支
+    r = subprocess.run([sys.executable, "-m", "lcv.cli", "ai", "models"],
+                       cwd=root, env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    assert r.returncode == 0, r.stderr[:200]
+    assert "openai" in r.stdout and "gpt-4o-mini" in r.stdout
+    assert "任意模型名" in r.stdout

@@ -509,7 +509,33 @@ def cmd_mcp_manifest(args: argparse.Namespace) -> int:
 def cmd_ai(args: argparse.Namespace) -> int:
     """工具主动调用大模型：报告解读/修复建议/问答（可选，需配置 API Key）。"""
     from .ai import ask, explain, suggest
-    from .llm import LLMConfig, LLMError, list_providers
+    from .llm import LLMConfig, LLMError, list_models, list_providers, PROVIDERS
+
+    if args.ai_action == "models":
+        cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
+                        base_url=args.base_url or "", model=args.model or "",
+                        timeout_s=args.timeout)
+        if getattr(args, "live", False):
+            # 动态拉取：权威来源，覆盖该账号全部模型（国内+ChatGPT全系列）
+            try:
+                ids = list_models(cfg)
+            except LLMError as e:
+                print(f"[模型列表拉取失败/{e.kind}] {e}\n"
+                      f"提示：先 lcv ai providers 确认 key；或用 lcv ai models 看预置清单。",
+                      file=sys.stderr)
+                return 4
+            print(f"[{cfg.provider} 实时模型 {len(ids)} 个] (GET /models)")
+            for mid in ids:
+                print(f"  {mid}")
+            print("用法: lcv ai explain --model <上面的ID> --report ...")
+            return 0
+        # 离线：列出注册表默认模型（模型名更新快，权威以 --live 为准）
+        print("预置默认模型（模型名更新快；加 --live 拉取该账号全部实时模型）：")
+        for name, spec in PROVIDERS.items():
+            print(f"  {name:12s} {spec.default_model:28s} {spec.label}")
+        print("\n任意模型名可直接用 --model 传入，无需在清单中预置。")
+        print("例: lcv ai ask --provider openai --model gpt-5 --question '...'")
+        return 0
 
     if args.ai_action == "providers":
         rows = list_providers()
@@ -649,8 +675,10 @@ def build_parser() -> argparse.ArgumentParser:
     pmf.set_defaults(func=cmd_mcp_manifest)
 
     pai = sub.add_parser("ai", help="工具主动调用大模型（可选，需配置 API Key）")
-    pai.add_argument("ai_action", choices=["providers", "explain", "suggest", "ask"],
-                     help="providers=列出模型；explain/suggest=解读报告；ask=问答")
+    pai.add_argument("ai_action", choices=["providers", "models", "explain", "suggest", "ask"],
+                     help="providers=列出接入商；models=列出模型(--live实时)；explain/suggest=解读报告；ask=问答")
+    pai.add_argument("--live", action="store_true",
+                     help="models 时从 GET /models 实时拉取该账号全部模型（需 key）")
     pai.add_argument("--report", default=str(DEFAULT_OUT / "check_ddr-skew.json"),
                      help="explain/suggest 的报告路径")
     pai.add_argument("--question", default="", help="ask 的问题")

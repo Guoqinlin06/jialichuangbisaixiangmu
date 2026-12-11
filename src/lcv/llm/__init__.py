@@ -12,10 +12,10 @@ Agent 通过 MCP 调用 lcv。适配层只依赖 urllib，符合项目零第三�
 
 from .client import (  # noqa: F401
     LLMConfig, LLMError, LLMResult, PROVIDERS, chat_completion,
-    config_from_env, default_config, list_providers, resolve_provider,
+    config_from_env, default_config, list_models, list_providers, resolve_provider,
 )
 
 __all__ = [
     "LLMConfig", "LLMError", "LLMResult", "PROVIDERS", "chat_completion",
-    "config_from_env", "default_config", "list_providers", "resolve_provider",
+    "config_from_env", "default_config", "list_models", "list_providers", "resolve_provider",
 ]

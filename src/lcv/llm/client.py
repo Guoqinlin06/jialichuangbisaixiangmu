@@ -148,13 +148,27 @@ def default_config() -> LLMConfig:
     return LLMConfig()
 
 
-def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str],
-               timeout_s: float) -> dict[str, Any]:
-    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    req = urllib.request.Request(url, data=data, method="POST")
-    req.add_header("Content-Type", "application/json")
-    for k, v in headers.items():
-        req.add_header(k, v)
+def _base_url(config: LLMConfig) -> str:
+    """归一化 base_url：去掉可能误带的 /chat/completions 或 /models 后缀。"""
+    base = config.base_url or (PROVIDERS[config.provider].base_url
+                               if config.provider in PROVIDERS else "")
+    url = base.rstrip("/")
+    for suffix in ("/chat/completions", "/models"):
+        if url.endswith(suffix):
+            url = url[: -len(suffix)]
+            break
+    return url.rstrip("/")
+
+
+def _api_key(config: LLMConfig) -> str:
+    if config.api_key:
+        return config.api_key
+    spec = PROVIDERS.get(config.provider)
+    return os.environ.get(spec.env_var, "") if spec else ""
+
+
+def _read_json_response(url: str, req: urllib.request.Request,
+                        timeout_s: float) -> dict[str, Any]:
     try:
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
             body = resp.read().decode("utf-8", errors="replace")
@@ -169,6 +183,49 @@ def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str],
         raise LLMError(f"响应不是合法 JSON: {body[:200]}", kind="parse") from e
 
 
+def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str],
+               timeout_s: float) -> dict[str, Any]:
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method="POST")
+    req.add_header("Content-Type", "application/json")
+    for k, v in headers.items():
+        req.add_header(k, v)
+    return _read_json_response(url, req, timeout_s)
+
+
+def _get_json(url: str, headers: dict[str, str], timeout_s: float) -> dict[str, Any]:
+    req = urllib.request.Request(url, method="GET")
+    for k, v in headers.items():
+        req.add_header(k, v)
+    return _read_json_response(url, req, timeout_s)
+
+
+def list_models(config: LLMConfig | None = None) -> list[str]:
+    """从 OpenAI 兼容 GET /models 实时拉取该账号可用的全部模型 ID。
+
+    这是"适配所有模型"的权威来源：模型名更新再快，也以平台实时返回为准。
+    国内各家（DeepSeek/智谱/百炼/方舟/硅基流动）与 OpenAI 官方均支持此端点。
+    """
+    cfg = config or default_config()
+    if cfg.provider == "auto":
+        picked = resolve_provider()
+        if picked is None:
+            raise LLMError("未检测到任何模型 API Key，无法拉取实时模型列表", kind="config")
+        cfg.provider = picked
+    base = _base_url(cfg)
+    if not base:
+        raise LLMError(f"provider={cfg.provider} 缺少 base_url", kind="config")
+    key = _api_key(cfg)
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    resp = _get_json(base + "/models", headers, cfg.timeout_s)
+    data = resp.get("data")
+    if not isinstance(data, list):
+        raise LLMError(f"/models 响应缺少 data 数组: {str(resp)[:200]}", kind="parse")
+    ids = [str(item["id"]) for item in data
+           if isinstance(item, dict) and item.get("id")]
+    return ids
+
+
 def chat_completion(
     messages: list[dict[str, str]],
     config: LLMConfig | None = None,
@@ -181,16 +238,12 @@ def chat_completion(
     不传 config 时从环境变量自动探测。
     """
     cfg = config or default_config()
-    base, key, model = cfg.resolved()
-    # 端点归一化：用户/注册表给的 base_url 不含 /chat/completions；若误带则去掉避免重复
-    url = base.rstrip("/")
-    if url.endswith("/chat/completions"):
-        url = url[: -len("/chat/completions")]
-    url = url.rstrip("/") + "/chat/completions"
-
+    _, _, model = cfg.resolved()  # 校验配置（key/model 存在性）；模型名不做白名单校验
+    url = _base_url(cfg) + "/chat/completions"
+    key = _api_key(cfg)
     headers = {"Authorization": f"Bearer {key}"} if key else {}
     payload: dict[str, Any] = {
-        "model": model,
+        "model": model,  # 任意模型名直通（含从 /models 拉到的最新 ID），不校验白名单
         "messages": messages,
         "temperature": cfg.temperature if temperature is None else temperature,
         "stream": False,
