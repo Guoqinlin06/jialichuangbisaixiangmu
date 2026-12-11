@@ -185,3 +185,22 @@ def test_fd2d_graceful_degradation():
     assert r is None or isinstance(r, float)
     if r is not None:
         assert 0 < r < 500  # 若启用，结果须在合理阻抗范围
+
+
+def test_impedance_formulas_reject_degenerate_geometry():
+    """阻抗公式对零/退化几何须显式拒绝（ValueError），不得返回 inf/nan 或除零崩溃。"""
+    from lcv.solvers.impedance import microstrip_z0, stripline_z0, cpw_z0
+    cases = [
+        ("microstrip 零介质高度", lambda: microstrip_z0(1.0, 0.0, 4.5, 1.0)),
+        ("microstrip 零线宽", lambda: microstrip_z0(0.0, 1.6, 4.5, 1.0)),
+        ("stripline 零线宽", lambda: stripline_z0(0.0, 1.6, 4.5)),
+        ("cpw 零线宽零间隙", lambda: cpw_z0(0.0, 0.0, 1.6, 4.5)),
+    ]
+    for name, fn in cases:
+        try:
+            result = fn()
+        except ValueError:
+            continue  # 期望：显式拒绝
+        except Exception as e:
+            raise AssertionError(f"{name} 抛了非ValueError: {type(e).__name__}") from e
+        raise AssertionError(f"{name} 未拒绝，返回 {result}")
