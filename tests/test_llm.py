@@ -307,3 +307,24 @@ def test_retry_on_transient_errors_only():
         assert len(calls) == 1, "400 不应重试"
     finally:
         lc.time.sleep, lc._post_json = orig_sleep, orig_post
+
+
+def test_error_messages_redact_api_keys():
+    """LLMError 用户可见消息须脱敏 API Key（服务端错误回显时不泄露到终端/日志）。"""
+    from lcv.llm import LLMError, redact
+    samples = [
+        "HTTP 401: Authorization Bearer sk-abc123def456ghi unauthorized",
+        "api_key=sk-SECRETVALUE12345 rejected",
+        '{"error":"key sk-xyz789 leaked"}',
+    ]
+    for s in samples:
+        assert "SECRETVALUE" not in redact(s)
+        e = LLMError(s, kind="http")
+        assert "sk-abc123def456ghi" not in str(e)
+        assert "SECRETVALUE" not in str(e)
+        assert "sk-xyz789" not in str(e)
+    # 内部 detail 保留原始（供 400 参数兼容检测）
+    e = LLMError("HTTP 400: temperature sk-secret", kind="http", status=400,
+                 detail="Unsupported value: 'temperature' ...")
+    assert "sk-secret" not in str(e)
+    assert "temperature" in e.detail.lower()

@@ -67,14 +67,29 @@ PROVIDERS: dict[str, ProviderSpec] = {
 }
 
 
+def redact(text: str) -> str:
+    """脱敏：屏蔽 API Key / Bearer token，防止服务端错误回显时泄露到终端/日志。"""
+    if not text:
+        return text
+    # sk-... / Bearer xxx / 常见 api_key=xxx、authorization: xxx
+    text = re.sub(r"(?i)(Bearer\s+)[A-Za-z0-9._-]+", r"\1***", text)
+    text = re.sub(r"\bsk-[A-Za-z0-9._-]{6,}", "sk-***", text)
+    text = re.sub(r"(?i)((?:api[_-]?key|authorization)\s*[:=]\s*)[A-Za-z0-9._-]{6,}",
+                  r"\1***", text)
+    return text
+
+
 class LLMError(Exception):
-    """大模型调用失败（配置错误 / 网络错误 / 服务端错误）。"""
+    """大模型调用失败（配置错误 / 网络错误 / 服务端错误）。
+
+    用户可见的 message 已脱敏；原始错误体存 detail 仅供内部参数兼容检测，不打印。
+    """
     def __init__(self, message: str, *, kind: str = "error",
                  status: int | None = None, detail: str = ""):
-        super().__init__(message)
+        super().__init__(redact(message))
         self.kind = kind  # config | network | http | parse
         self.status = status  # HTTP 状态码（用于 400 参数兼容重试）
-        self.detail = detail  # 原始错误体
+        self.detail = detail  # 原始错误体（内部用，脱敏消息见 str(self)）
 
 
 @dataclass
