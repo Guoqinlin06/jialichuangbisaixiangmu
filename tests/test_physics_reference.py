@@ -73,3 +73,80 @@ def test_trace_resistance_analytical():
     expect = 1.724e-8 * 0.1 / (1e-3 * 35e-6)
     assert abs(r - expect) < 1e-9
     assert abs(r * 1000 - 49.257) < 0.01
+
+
+def test_abcd_reciprocity_invariant():
+    """无源互易传输线的 ABCD 矩阵必须 det=AD-BC=1（物理不变量）。"""
+    from lcv.solvers.si import Segment, cascade
+    segs = [Segment(50, 100, 0.01, 10), Segment(75, 50, 0.02, 5),
+            Segment(50, 30, 0.0, 3)]
+    for f in (0.1, 1.0, 5.0, 10.0):
+        a, b = cascade(segs, f)[0]
+        c, d = cascade(segs, f)[1]
+        det = a * d - b * c
+        assert abs(det - 1) < 1e-9, (f, det)
+
+
+def test_s21_passivity_and_matched_line():
+    """无源网络 |S21|≤1；匹配传输线的 S21 幅度/相位符合解析解。"""
+    import cmath
+    from lcv.solvers.si import Segment, cascade, abcd_to_s21
+    segs = [Segment(50, 100, 0.01, 10), Segment(75, 50, 0.02, 5)]
+    for i in range(50):
+        f = 0.01 + i * 0.1
+        assert abs(abcd_to_s21(cascade(segs, f))) <= 1.0 + 1e-9
+    # 匹配 50Ω 线：S21 = e^{-αL} · e^{-jωτ}
+    seg = Segment(50, 100, 0.01, 10)
+    s = abcd_to_s21(cascade([seg], 1.0))
+    alpha = 0.01 * 10 * math.log(10) / 20
+    assert abs(abs(s) - math.exp(-alpha)) < 1e-9
+    assert abs(cmath.phase(s) - (-2 * math.pi * 1e9 * 100e-12)) < 1e-9
+
+
+def test_jacobi_matches_gaussian_elimination():
+    """热传导 Jacobi 迭代解必须与独立高斯消元一致（稳态线性系统）。"""
+    from lcv.solvers.thermal import _solve_laplace_with_sources
+    grid, n = 5, 25
+    a = [[0.0] * n for _ in range(n)]
+    b = [0.0] * n
+    for i in range(n):
+        r, c = divmod(i, grid)
+        if r in (0, grid - 1) or c in (0, grid - 1):
+            a[i][i] = 1.0
+        else:
+            a[i][i] = 4.0
+            for j, ok in [(i-1, c>0), (i+1, c<grid-1),
+                          (i-grid, r>0), (i+grid, r<grid-1)]:
+                if ok:
+                    a[i][j] = -1.0
+    b[12] = 1.0  # 中心热源
+    x = _solve_laplace_with_sources(a, b, tol=1e-10, max_iter=10000)
+    # 独立高斯消元
+    m = [row[:] + [b[i]] for i, row in enumerate(a)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda k: abs(m[k][i]))
+        m[i], m[p] = m[p], m[i]
+        for j in range(i + 1, n):
+            f = m[j][i] / m[i][i]
+            for k in range(i, n + 1):
+                m[j][k] -= f * m[i][k]
+    y = [0.0] * n
+    for i in reversed(range(n)):
+        y[i] = (m[i][n] - sum(m[i][j] * y[j] for j in range(i+1, n))) / m[i][i]
+    assert max(abs(xi - yi) for xi, yi in zip(x, y)) < 1e-6
+
+
+def test_ir_drop_single_resistor_analytical():
+    """IR-Drop 单电阻网络：V_load = V_source - I·R（基尔霍夫解析解）。"""
+    from lcv.solvers.pdn_grid import PDNGrid, GridEdge, CurrentSource, solve_ir_drop
+    g = PDNGrid()
+    n0 = g.add_node(0, 0)
+    n1 = g.add_node(1, 0)
+    g.edges.append(GridEdge(n0, n1, 0.1))
+    g.fixed_nodes[n0] = 1.2
+    g.sources.append(CurrentSource(n1, -1.0))
+    r = solve_ir_drop(g)
+    assert abs(r["node_voltages_v"][0] - 1.2) < 1e-6
+    assert abs(r["node_voltages_v"][1] - 1.1) < 1e-6  # 1.2 - 1A×0.1Ω
+    assert abs(r["max_ir_drop_v"] - 0.1) < 1e-6
+    assert r["kcl_ok"]
