@@ -1,5 +1,6 @@
 """SI 眼图噪声/串扰注入回归：眼高单调退化 + 可复现。"""
 
+import math
 import sys
 from pathlib import Path
 
@@ -63,3 +64,23 @@ def test_eye_height_absolute_physical_bound():
     for kwargs in ({"noise_v": 0.05}, {"noise_v": 0.2}, {"coupling": 0.3}):
         e = eye_diagram(h_ideal, bits, crosstalk=(h_ideal, bits), **kwargs)
         assert 0.0 <= e["eye_height"] <= 2.0 + 1e-6, (kwargs, e["eye_height"])
+
+
+def test_idft_impulse_and_delay():
+    """IDFT（眼图时域变换基础）基本性质：常数为冲激、线性相位为时移。
+
+    S21 全 1（全通无失真）→ 时域 δ[0]；
+    S21=e^{-j2πkτ/n}（纯时延）→ 冲激移到 k=τ。
+    """
+    import cmath
+    n = 8
+    h = idft([complex(1, 0)] * n)
+    assert abs(h[0] - 1.0) < 1e-9
+    assert all(abs(x) < 1e-9 for x in h[1:])
+
+    tau = 2
+    s = [cmath.exp(-1j * 2 * math.pi * i * tau / n) for i in range(n)]
+    h2 = idft(s)
+    peak = max(range(n), key=lambda k: h2[k])
+    assert peak == tau, (peak, h2)
+    assert h2[tau] > 0.99
