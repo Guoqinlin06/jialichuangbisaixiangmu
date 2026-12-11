@@ -59,25 +59,28 @@ def test_tools_call_graph_summary():
 
 def test_all_seven_tools_callable():
     """七工具逐个实际调用（安全参数），不得抛异常/不得未实现。"""
-    calls = {
-        "graph_summary": {"graph": GRAPH, "level": "summary"},
-        "graph_slice": {"graph": GRAPH, "by": "net", "value": "DQ0", "offset": 0, "limit": 5},
-        "run_check": {"graph": GRAPH, "kind": "ddr-skew", "level": "summary"},
-        "plan_fix": {"graph": GRAPH, "kind": "ddr-skew"},
-        "commit_fix": {"graph": GRAPH, "kind": "ddr-skew", "output": "outputs/_mcp_fixed.json"},
-        "rollback": {"graph": GRAPH, "to": "nosuchhash"},
-        "lock_objects": {"graph": GRAPH, "ids": ["t1"]},
-    }
-    try:
-        for name, args in calls.items():
-            r = handle({"jsonrpc": "2.0", "id": 10, "method": "tools/call",
-                        "params": {"name": name, "arguments": args}})
-            assert "error" not in r, f"{name}: {r.get('error')}"
-            assert "result" in r, f"{name}: no result"
-    finally:
-        # CTX 是全局单例，锁对象/快照栈须复位，避免污染后续测试
-        CTX.locked.clear()
-        CTX.snapshots.clear()
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:  # commit_fix产物隔离，不写outputs/
+        fixed_out = str(Path(td) / "mcp_fixed.json")
+        calls = {
+            "graph_summary": {"graph": GRAPH, "level": "summary"},
+            "graph_slice": {"graph": GRAPH, "by": "net", "value": "DQ0", "offset": 0, "limit": 5},
+            "run_check": {"graph": GRAPH, "kind": "ddr-skew", "level": "summary"},
+            "plan_fix": {"graph": GRAPH, "kind": "ddr-skew"},
+            "commit_fix": {"graph": GRAPH, "kind": "ddr-skew", "output": fixed_out},
+            "rollback": {"graph": GRAPH, "to": "nosuchhash"},
+            "lock_objects": {"graph": GRAPH, "ids": ["t1"]},
+        }
+        try:
+            for name, args in calls.items():
+                r = handle({"jsonrpc": "2.0", "id": 10, "method": "tools/call",
+                            "params": {"name": name, "arguments": args}})
+                assert "error" not in r, f"{name}: {r.get('error')}"
+                assert "result" in r, f"{name}: no result"
+        finally:
+            # CTX 是全局单例，锁对象/快照栈须复位，避免污染后续测试
+            CTX.locked.clear()
+            CTX.snapshots.clear()
 
 
 def test_fix_tools_declare_supported_kinds():

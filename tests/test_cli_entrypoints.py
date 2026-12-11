@@ -97,22 +97,50 @@ def test_check_impedance_fd2d_switch_wiring():
     """阶段二：check impedance --fd2d 必须把 fd_check=True 传到报告（原来是硬编码 False）。"""
     root = Path(__file__).resolve().parents[1]
     import subprocess
+    import tempfile
     env = {"PYTHONPATH": str(root / "src")}
-    # 不带开关：fd2d_available=False
-    subprocess.run([sys.executable, "-m", "lcv.cli", "check", "impedance",
-                    "--graph", str(root / "outputs" / "case_a_before.json"),
-                    "--report", str(root / "outputs" / "_fd_off.json")],
-                   cwd=root, env=env, capture_output=True)
-    d_off = json.loads((root / "outputs" / "_fd_off.json").read_text(encoding="utf-8"))
-    assert d_off["fd2d_available"] is False
-    # 带 --fd2d：fd2d_available=True
-    subprocess.run([sys.executable, "-m", "lcv.cli", "check", "impedance",
-                    "--graph", str(root / "outputs" / "case_a_before.json"),
-                    "--report", str(root / "outputs" / "_fd_on.json"), "--fd2d"],
-                   cwd=root, env=env, capture_output=True)
-    d_on = json.loads((root / "outputs" / "_fd_on.json").read_text(encoding="utf-8"))
-    assert d_on["fd2d_available"] is True
-    assert any(r["fd_check_ohms"] is not None for r in d_on["results"])
-    # 清理临时产物，不污染 outputs
-    (root / "outputs" / "_fd_off.json").unlink(missing_ok=True)
-    (root / "outputs" / "_fd_on.json").unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory() as td:  # 隔离产物，不写 outputs/
+        off, on = Path(td) / "fd_off.json", Path(td) / "fd_on.json"
+        # 不带开关：fd2d_available=False
+        subprocess.run([sys.executable, "-m", "lcv.cli", "check", "impedance",
+                        "--graph", str(root / "outputs" / "case_a_before.json"),
+                        "--report", str(off)], cwd=root, env=env, capture_output=True)
+        d_off = json.loads(off.read_text(encoding="utf-8"))
+        assert d_off["fd2d_available"] is False
+        # 带 --fd2d：fd2d_available=True
+        subprocess.run([sys.executable, "-m", "lcv.cli", "check", "impedance",
+                        "--graph", str(root / "outputs" / "case_a_before.json"),
+                        "--report", str(on), "--fd2d"],
+                       cwd=root, env=env, capture_output=True)
+        d_on = json.loads(on.read_text(encoding="utf-8"))
+        assert d_on["fd2d_available"] is True
+        assert any(r["fd_check_ohms"] is not None for r in d_on["results"])
+
+
+def test_fix_iterative_cli_wiring():
+    """验收1.2：fix --iterative --round 的CLI接线须跑通并输出收敛报告。
+
+    底层3轮上限/原子回滚由test_iterative覆盖；此处锁定CLI参数→调用→输出链。
+    """
+    import subprocess
+    import tempfile
+    root = Path(__file__).resolve().parents[1]
+    env = {"PYTHONPATH": str(root / "src")}
+    # 用临时目录隔离产物，绝不写 outputs/ 证据区（曾两次踩坑空图覆盖）
+    with tempfile.TemporaryDirectory() as td:
+        rep = Path(td) / "iter_report.json"
+        out = Path(td) / "iter_fixed.json"
+        r = subprocess.run(
+            [sys.executable, "-m", "lcv.cli", "fix", "ddr-skew",
+             "--graph", str(root / "outputs" / "case_a_before.json"),
+             "--iterative", "--round", "3", "--commit",  # --commit 才写output（dry-run不写盘）
+             "--report", str(rep), "--output", str(out)],
+            cwd=root, env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace")  # Windows 子进程可能输出GBK中文，容错解码
+        assert r.returncode == 0, (r.stderr or "")[:200]
+        assert "[iterative]" in r.stdout
+        d = json.loads(rep.read_text(encoding="utf-8"))
+        assert d["converged"] is True
+        assert d["round_count"] == 1  # 案例A 1轮收敛（文档声称：违规1→0）
+        assert "1→0" in d["reason"]
+        assert out.exists()
