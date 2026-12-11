@@ -60,15 +60,63 @@ def _load_report(path: str | Path) -> dict[str, Any]:
     return data
 
 
+# 结论性标量字段名：尾部摘要只保留这些，确保被截断的案例仍有关键结论
+_CONCLUSION_KEYS = ("pass", "passed", "ok", "equiv", "intact", "violation",
+                    "rate_pct", "improvement", "drc_pass", "netlist_equiv",
+                    "locked_objects_intact", "status", "result")
+
+
+def _tail_summary(report: dict[str, Any], limit: int = 1500) -> str:
+    """为超长报告生成紧凑尾部摘要：每个顶层容器子项的 key + 结论性标量。
+
+    解决 `{"cases": {"B": {...9999字...}, "D": {...}}}` 这类嵌套报告：
+    原样前截断会整体丢失最后一个 case，模型不知道它存在。摘要保证每个
+    子项至少有其关键结论(bool/pass/equiv等)。
+    """
+    def collect_conclusions(node: dict[str, Any], depth: int = 0) -> dict[str, Any]:
+        """递归收集结论性标量（限制深度 4，避免深层明细淹没摘要）。"""
+        found: dict[str, Any] = {}
+        if depth > 4:
+            return found
+        for k, v in node.items():
+            if isinstance(v, dict):
+                found.update(collect_conclusions(v, depth + 1))
+            elif isinstance(v, (bool, int, float, str)) and len(str(v)) < 60 \
+                    and any(token in k.lower() for token in _CONCLUSION_KEYS):
+                found[k] = v
+        return found
+
+    lines: list[str] = []
+    for top_key, top_val in report.items():
+        if not isinstance(top_val, dict):
+            continue
+        for sub_key, sub_val in top_val.items():
+            if not isinstance(sub_val, dict):
+                continue
+            conclusions = collect_conclusions(sub_val)
+            if conclusions:
+                lines.append(f"  {top_key}.{sub_key}: "
+                             + json.dumps(conclusions, ensure_ascii=False))
+    summary = "\n".join(lines)
+    if len(summary) > limit:
+        summary = summary[:limit] + "\n  ... [摘要已截断]"
+    return summary
+
+
 def _context(report: dict[str, Any], max_chars: int = _MAX_CONTEXT_CHARS) -> str:
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if len(text) <= max_chars:
         return text  # 短报告保持原样
-    # 超长：先重排让结论字段在前，再截断；明确告诉模型尾部明细已省略
+    # 超长：结论字段前置 + 尾部摘要(保证每个嵌套案例的关键结论不丢) + 明确披露
     prioritized = json.dumps(_prioritize(report), ensure_ascii=False, indent=2)
-    return (prioritized[:max_chars] +
-            "\n... [报告超长已截断：优先保留结论字段(violations/summary/interception等)，"
-            "部分明细已省略；以下判断基于已展示部分]")
+    summary = _tail_summary(report)
+    tail = "\n... [报告超长已截断：部分明细已省略]"
+    if summary:
+        tail += ("\n[被截断部分的结论摘要——每个案例的关键结论：]\n" + summary)
+    tail += "\n[以上判断请基于已展示部分及此摘要]"
+    # 预留尾部摘要空间，主文截断相应缩短
+    budget = max(0, max_chars - len(tail))
+    return prioritized[:budget] + tail
 
 
 def explain(report_path: str | Path, config: LLMConfig | None = None) -> LLMResult:

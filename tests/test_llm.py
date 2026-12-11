@@ -503,3 +503,17 @@ def test_auto_priority_prefers_domestic_over_openai():
         for k, v in saved.items():
             if v is not None:
                 os.environ[k] = v
+
+
+def test_nested_case_conclusions_survive_truncation():
+    """嵌套案例报告(cases.B/D)截断时，每个案例的关键结论不得整体丢失。"""
+    import json as _json
+    from lcv.ai import _context, _MAX_CONTEXT_CHARS
+    root = Path(__file__).resolve().parents[1]
+    d = _json.loads((root / "outputs" / "advanced_report.json").read_text(encoding="utf-8"))
+    ctx = _context(d)  # 默认上限即会截断
+    assert len(ctx) <= _MAX_CONTEXT_CHARS + 100
+    # 原样前截断会整体丢失 case D；摘要必须保留它的关键结论
+    assert "cases.D" in ctx
+    for k in ("drc_pass", "netlist_equiv", "locked_objects_intact"):
+        assert k in ctx, k
