@@ -117,14 +117,21 @@ class Transaction:
 
     @staticmethod
     def _drc_count(r: Any) -> int:
+        """从 DRC 后端结果提取违规总数。
+
+        fail-closed：无法识别的返回类型必须抛错（由 _check_drc 捕获 → 护栏失败），
+        绝不静默当作 0 违规——否则后端格式变更/异常返回会让护栏假通过，
+        变成"看似有护栏、实际没检查"的假安全。
+        """
         if hasattr(r, "total"):
             return int(r.total)
         if isinstance(r, dict):
             if "total" in r:
                 return int(r["total"])
-            v = r.get("violations")
-            return len(v) if isinstance(v, list) else int(bool(v))
-        return 0
+            if "violations" in r:
+                v = r["violations"]
+                return len(v) if isinstance(v, list) else int(bool(v))
+        raise ValueError(f"无法识别的 DRC 结果格式: {type(r).__name__}，护栏拒绝放行")
 
     def _check_drc(self, before: SemanticGraph, after: SemanticGraph) -> GuardResult:
         if self.drc_check is None:
