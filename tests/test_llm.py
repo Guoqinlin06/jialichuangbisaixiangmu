@@ -534,3 +534,18 @@ def test_negative_max_retries_no_typeerror():
         assert r.content == "ok" and len(calls) == 1
     finally:
         lc._post_json = orig
+
+
+def test_nonpositive_timeout_rejected():
+    """timeout_s 负数/0 须明确拒绝(config)，不让 urllib 抛 ValueError/非阻塞。"""
+    for fn in (
+        lambda: chat_completion([{"role": "user", "content": "hi"}],
+                                LLMConfig(provider="openai", api_key="k", model="gpt-4o",
+                                          timeout_s=-1)),
+        lambda: lc.list_models(LLMConfig(provider="openai", api_key="k", timeout_s=0)),
+    ):
+        try:
+            fn()
+            raise AssertionError("非正 timeout 应报错")
+        except LLMError as e:
+            assert e.kind == "config"

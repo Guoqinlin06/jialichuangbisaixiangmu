@@ -130,6 +130,10 @@ class LLMConfig:
             raise LLMError(
                 f"provider={self.provider} 未配置 API Key（环境变量 {spec.env_var if spec else '?'}）",
                 kind="config")
+        # timeout 必须为正：0/负数会让 urllib 变非阻塞或抛 ValueError
+        if self.timeout_s <= 0:
+            raise LLMError(
+                f"timeout_s={self.timeout_s} 无效，必须大于 0（秒）", kind="config")
         return base, key, model
 
 
@@ -241,6 +245,8 @@ def _api_key(config: LLMConfig) -> str:
 
 def _read_json_response(url: str, req: urllib.request.Request,
                         timeout_s: float) -> dict[str, Any]:
+    if timeout_s <= 0:
+        raise LLMError(f"timeout_s={timeout_s} 无效，必须大于 0", kind="config")
     try:
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
             body = resp.read().decode("utf-8", errors="replace")
