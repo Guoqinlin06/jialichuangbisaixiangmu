@@ -50,3 +50,23 @@ def test_geometry_over_tolerance_rejected():
     r = compare_graphs(_g(0, 1000), _g(0, 1100))  # 10%
     track = next(c for c in r.comparisons if c.name == "track_total_length_mil")
     assert not track.within
+
+
+def test_gate_rejects_nan_inf_and_zero_baseline():
+    """双通道门禁健壮性：NaN/inf/零基线不得 fail-open 放行（核心写回安全机制）。"""
+    from lcv.graph.model import SemanticGraph, Stackup, Layer, Material
+    from lcv.dual_channel import compare_graphs
+    st = Stackup(layers=[Layer(1, "L", "signal", 1.4, Material("FR4", 4.5))])
+    A, B = SemanticGraph("A", st), SemanticGraph("B", st)
+    base = dict(component_count=10, net_count=10,
+                track_total_length_mil=1000.0, pour_total_area_mil2=1000.0, via_count=10)
+
+    def gate(ma, mb):
+        A.metrics = lambda m=ma: m
+        B.metrics = lambda m=mb: m
+        return compare_graphs(A, B)
+
+    assert not gate({**base, "track_total_length_mil": float("nan")}, base).allow_write_back
+    assert not gate({**base, "track_total_length_mil": float("inf")}, base).allow_write_back
+    # 零基线不除零：0 vs 有值必须拒绝
+    assert not gate({**base, "track_total_length_mil": 0}, base).allow_write_back
