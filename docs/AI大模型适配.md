@@ -106,7 +106,8 @@ lcv ai explain --provider ollama --report outputs/check_ddr-skew.json
 - 报告仅取所选文件，最大 12000 字符；超长时优先保留结论字段（violations/summary/interception 等）再截断，并明确告知模型明细已省略；
 - 未配置 API Key 时命令以 exit 3 退出并提示 `lcv ai providers`，不影响任何核心功能；
 - 网络/HTTP/解析失败分别以明确错误码返回，不伪装成功；
-- **密钥安全**：错误输出会脱敏（`sk-...`/Bearer/authorization 等自动屏蔽），即使服务端错误体回显 key 也不会打到终端；key 推荐用环境变量而非 `--api-key`（避免进 shell history）。
+- **密钥安全**：错误输出会脱敏（`sk-...`/Bearer/authorization 等自动屏蔽），即使服务端错误体回显 key 也不会打到终端；key 推荐用环境变量而非 `--api-key`（避免进 shell history）；
+- **披露判据**：数据披露按**实际请求端点**是否本机（localhost/127.0.0.1/::1）判断，而非 provider 名字——即使 `--provider ollama`，只要 `--base-url` 指向云端也会披露；未知端点按保守披露处理。
 
 ## 二、工具被大模型调用：`lcv mcp manifest`
 

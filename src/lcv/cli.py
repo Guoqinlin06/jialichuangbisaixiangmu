@@ -509,7 +509,8 @@ def cmd_mcp_manifest(args: argparse.Namespace) -> int:
 def cmd_ai(args: argparse.Namespace) -> int:
     """工具主动调用大模型：报告解读/修复建议/问答（可选，需配置 API Key）。"""
     from .ai import ask, explain, suggest
-    from .llm import LLMConfig, LLMError, list_models, list_providers, PROVIDERS
+    from .llm import (LLMConfig, LLMError, PROVIDERS, is_local_endpoint,
+                      list_models, list_providers)
 
     if args.ai_action == "models":
         cfg = LLMConfig(provider=args.provider or "auto", api_key=args.api_key or "",
@@ -558,12 +559,12 @@ def cmd_ai(args: argparse.Namespace) -> int:
                     reasoning_effort=getattr(args, "reasoning_effort", "") or "",
                     max_retries=getattr(args, "max_retries", 2))
 
-    # 数据披露：把报告发给第三方模型前必须明示（本地 Ollama 除外）
+    # 数据披露：按"实际请求端点是否本机"判断，而非 provider 名字。
+    # --provider ollama --base-url <云端> 会发往远端，必须披露（不能只看名字）。
     if args.ai_action in ("explain", "suggest"):
-        remote = (cfg.provider != "ollama")
-        if remote:
+        if not is_local_endpoint(cfg):
             print("[数据披露] 本次会把所选报告内容发送到你所配置的第三方大模型端点；"
-                  "本地 Ollama 不上传数据。", file=sys.stderr)
+                  "仅当端点为本机(localhost/127.0.0.1/::1)时不上传。", file=sys.stderr)
 
     try:
         if args.ai_action == "explain":

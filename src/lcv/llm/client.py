@@ -182,6 +182,23 @@ _REASONING_RE = re.compile(
 )
 
 
+def is_local_endpoint(config: LLMConfig | None = None, *, base_url: str = "") -> bool:
+    """实际请求端点是否本机（127.0.0.1/localhost/::1）——决定是否需数据披露。
+
+    不能只看 provider 名字：`--provider ollama --base-url <云端>` 会发往远端，
+    此时必须披露。以实际解析的 base_url 为准。无副作用（不修改 config）。
+    """
+    url = base_url or (_base_url(config) if config else "")
+    if not url:
+        return False  # 未知端点按"非本地"处理，保守披露
+    authority = re.sub(r"^[a-zA-Z]+://", "", url).split("/")[0]
+    if authority.startswith("["):  # IPv6: [::1]:8000
+        host = authority[1:].split("]")[0]
+    else:
+        host = authority.split(":")[0]
+    return host.lower() in ("localhost", "127.0.0.1", "::1")
+
+
 def is_reasoning_model(model: str) -> bool:
     """是否为拒绝 temperature/top_p 等采样参数的推理模型。
 

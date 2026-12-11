@@ -427,3 +427,22 @@ def test_context_prioritizes_key_fields_on_truncation():
     assert "截断" in ctx  # 明确告知模型
     keys = list(_prioritize(long))
     assert keys.index("interception") < keys.index("stencil")
+
+
+def test_data_disclosure_based_on_actual_endpoint():
+    """数据披露须按实际端点是否本机判断，不能只看 provider 名字（fail-open）。"""
+    from lcv.llm import is_local_endpoint
+    # 本地 Ollama 默认端点 -> 不披露
+    assert is_local_endpoint(LLMConfig(provider="ollama"))
+    # 关键 fail-open：provider=ollama 但 base_url 指向云端 -> 必须披露
+    assert not is_local_endpoint(LLMConfig(
+        provider="ollama", base_url="https://api.cloud.example.com/v1", model="m"))
+    # ollama + localhost -> 不披露
+    assert is_local_endpoint(LLMConfig(
+        provider="ollama", base_url="http://localhost:11434/v1"))
+    # 显式 127.0.0.1 / ::1
+    assert is_local_endpoint(base_url="http://127.0.0.1:8000/v1")
+    assert is_local_endpoint(base_url="http://[::1]:8000/v1")
+    # 云端 provider / 未知端点 -> 保守披露
+    assert not is_local_endpoint(LLMConfig(provider="openai"))
+    assert not is_local_endpoint(LLMConfig())  # auto 未定
