@@ -19,7 +19,7 @@ MODULES = [
     "test_impedance_plan", "test_dual_channel_live", "test_determinism",
     "test_cli_errors", "test_roundtrip", "test_units", "test_gate_boundary",
     "test_thermal_idempotent", "test_serpentine_legal", "test_report_schema",
-    "test_pdn_grid", "test_eprj3", "test_mcp_protocol", "test_impedance_targets", "test_kelvin", "test_report_determinism", "test_doc_numbers", "test_physics_reference", "test_llm",
+    "test_pdn_grid", "test_eprj3", "test_mcp_protocol", "test_impedance_targets", "test_kelvin", "test_report_determinism", "test_doc_numbers", "test_physics_reference", "test_llm", "test_sdk_ai",
 ]
 
 

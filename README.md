@@ -10,7 +10,7 @@
 
 ## 0. 当前状态（如实标注）
 
-> **v1.0——15 项验收完成 + 8.2 部分完成（演示视频待定案），阶段5十轮深度优化完成（260 项测试通过）。** 核心/进阶/加分项 15 项全部达成；8.2 的开源仓库、中文 README、话题、4 测试案例均已就绪，唯演示视频按作者要求暂缓。GitHub Actions CI 在 Python 3.10/3.11/3.12 三版本全绿（见徽章）。五阶段执行见 [阶段5十轮优化计划](docs/阶段5十轮深度优化计划.md)，升级明细见 [深度升级执行报告](docs/深度升级执行报告.md)。
+> **v1.0——15 项验收完成 + 8.2 部分完成（演示视频待定案），阶段5十轮深度优化完成（264 项测试通过）。** 核心/进阶/加分项 15 项全部达成；8.2 的开源仓库、中文 README、话题、4 测试案例均已就绪，唯演示视频按作者要求暂缓。GitHub Actions CI 在 Python 3.10/3.11/3.12 三版本全绿（见徽章）。五阶段执行见 [阶段5十轮优化计划](docs/阶段5十轮深度优化计划.md)，升级明细见 [深度升级执行报告](docs/深度升级执行报告.md)。
 > **演示视频暂缓**：作者要求项目完全定案、明确确认后再最终制作；现有 `docs/demo.html` 等仅为预生成草稿，不作为最终交付依据。详见 [目标验收表](docs/目标验收表.md) 8.2 状态。
 > 每个验收项的实时状态见 [目标验收表](docs/目标验收表.md)。
 
@@ -29,7 +29,7 @@
 | 补验收落差（v0.9） | ✅ DDR飞行时间 / SI眼图噪声串扰 / ECO一键写回 |
 | v1.0-rc1 补最后遗漏 | ✅ 钢网GTP/GBP解析 / 阻抗规划反解，16项验收字面全覆盖，81项测试通过 |
 | 阶段5 · 十轮深度优化 | ✅ 修复6个真bug，测试 85→117 项，每轮独立提交推送 |
-| 补齐阶段1-4降级项 | ✅ 4.2 离散电阻网格IR-Drop + 7.1 .eprj3解析(全主要图元,官方format validate 0 error)，260 项测试 |
+| 补齐阶段1-4降级项 | ✅ 4.2 离散电阻网格IR-Drop + 7.1 .eprj3解析(全主要图元,官方format validate 0 error)，264 项测试 |
 | CI 修复 | ✅ 原42次运行全因YAML语法错误失败(测试从未执行)，抽离脚本后 run#43 三版本全绿 |
 
 ## 1. 定位与边界
@@ -129,7 +129,7 @@ pip install -e '.[accel]'           # 可选：numpy/scipy/shapely/rtree 加速�
 
 # 两种方式等价：装好后可用 `lcv ...`；未安装时可在仓库内用 `python -m lcv.cli ...`
 
-# 一键复现全部 4 个案例 + 260 项测试（仓库自带真实制造样本，无需外部路径）
+# 一键复现全部 4 个案例 + 264 项测试（仓库自带真实制造样本，无需外部路径）
 bash scripts/reproduce_all.sh
 
 # 16 项验收逐项自检（每项跑对应测试 + 检查证据报告，评审直接看结果）
@@ -177,6 +177,19 @@ python -m lcv.cli mcp serve
 ```
 
 预期结果：案例 A 修复前后 skew 违规 1 → 0，裕量 -82.1 → +40.6 ps；三道护栏（锁定哈希/网表等价/DRC）全通过。案例 C 五类错误拦截率 100%、误报 0。
+
+**可选 AI 能力在三形态一致可用**（需配置 API Key，详见 [AI 大模型适配](docs/AI大模型适配.md)）：
+
+```bash
+# CLI
+lcv ai explain --report outputs/check_ddr-skew.json
+# Python SDK（直接复用 check() 缓存的报告，无需落盘）
+python -c "from lcv.sdk import LcvProject; p=LcvProject.load('outputs/case_a_before.json'); p.check('ddr-skew'); print(p.explain_ai('ddr-skew').content)"
+# MCP Server（供外部大模型 Agent 调用，工具自身不调模型）
+lcv mcp manifest
+```
+
+SDK 另提供 `suggest_ai(kind)`（修复建议）、`ask_ai(question, history=[...])`（多轮问答）。云端 provider 会上传所选报告，本地 Ollama 不上传；无 key 抛 `LLMError(kind=config)`。
 
 ## 8.1 文档导航
 

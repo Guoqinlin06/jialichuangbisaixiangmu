@@ -119,29 +119,48 @@ def _context(report: dict[str, Any], max_chars: int = _MAX_CONTEXT_CHARS) -> str
     return prioritized[:budget] + tail
 
 
-def explain(report_path: str | Path, config: LLMConfig | None = None) -> LLMResult:
-    """解读一份 lcv 检查报告。"""
-    report = _load_report(report_path)
+def explain_report(report: dict[str, Any], label: str = "",
+                   config: LLMConfig | None = None) -> LLMResult:
+    """解读一份报告 dict（SDK 直接传；CLI 走 explain() 文件版）。"""
     return chat_completion([
         {"role": "system", "content": _SYSTEM_EXPLAIN},
-        {"role": "user", "content": f"报告文件: {Path(report_path).name}\n\n{_context(report)}"},
+        {"role": "user", "content": f"报告: {label}\n\n{_context(report)}"},
     ], config)
+
+
+def suggest_report(report: dict[str, Any], label: str = "",
+                   config: LLMConfig | None = None) -> LLMResult:
+    """基于报告 dict 给出修复建议。"""
+    return chat_completion([
+        {"role": "system", "content": _SYSTEM_SUGGEST},
+        {"role": "user", "content": f"报告: {label}\n\n{_context(report)}"},
+    ], config)
+
+
+def explain(report_path: str | Path, config: LLMConfig | None = None) -> LLMResult:
+    """解读一份 lcv 检查报告（文件版）。"""
+    report = _load_report(report_path)
+    return explain_report(report, Path(report_path).name, config)
 
 
 def suggest(report_path: str | Path, config: LLMConfig | None = None) -> LLMResult:
-    """基于报告给出修复建议。"""
+    """基于报告给出修复建议（文件版）。"""
     report = _load_report(report_path)
-    return chat_completion([
-        {"role": "system", "content": _SYSTEM_SUGGEST},
-        {"role": "user", "content": f"报告文件: {Path(report_path).name}\n\n{_context(report)}"},
-    ], config)
+    return suggest_report(report, Path(report_path).name, config)
 
 
-def ask(question: str, config: LLMConfig | None = None) -> LLMResult:
-    """关于 lcv 工具的自然语言问答。"""
+def ask(question: str, config: LLMConfig | None = None,
+        history: list[tuple[str, str]] | None = None) -> LLMResult:
+    """关于 lcv 工具的自然语言问答。
+
+    history 为 [(用户问题, 模型回答), ...] 的多轮上下文，用于追问；
+    为 None/空时退化为单轮（CLI 行为不变）。
+    """
     if not question or not question.strip():
         raise ValueError("问题不能为空")
-    return chat_completion([
-        {"role": "system", "content": _SYSTEM_ASK},
-        {"role": "user", "content": question.strip()},
-    ], config)
+    messages: list[dict[str, str]] = [{"role": "system", "content": _SYSTEM_ASK}]
+    for q, a in (history or []):
+        messages.append({"role": "user", "content": str(q)})
+        messages.append({"role": "assistant", "content": str(a)})
+    messages.append({"role": "user", "content": question.strip()})
+    return chat_completion(messages, config)

@@ -4,6 +4,12 @@ from lcv.sdk import LcvProject
 p = LcvProject.load('outputs/case_a_before.json')
 p.check('ddr-skew')
 p.fix('ddr-skew', commit=True)
+
+可选 AI（需配置 API Key，与 CLI/MCP 对齐）：
+p.explain_ai('ddr-skew')     # 解读已 check 的报告
+p.suggest_ai('ddr-skew')     # 修复建议
+p.ask_ai('跨分割回流怎么查？', history=[('前问', '前答')])  # 多轮问答
+云端 provider 会上传所选报告，本地 Ollama 不上传；无 key 抛 LLMError(config)。
 """
 
 from __future__ import annotations
@@ -107,3 +113,38 @@ class LcvProject:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(self.graph.to_json(indent=2), encoding="utf-8")
         return p
+
+    # ---- 可选 AI 能力（需配置 API Key；与 CLI/MCP 对齐）----
+    # 数据披露：explain_ai/suggest_ai 会把所选报告内容发往你配置的模型端点。
+    # 本地 Ollama 不上传；云端 provider 会上传。无 key 时抛 LLMError(kind=config)。
+
+    def _report_for_ai(self, kind: str | None) -> tuple[dict[str, Any], str]:
+        """取一份已 check() 的报告；kind=None 时取全部已缓存报告的合并视图。"""
+        if not self._reports:
+            raise ValueError("尚无检查报告，请先调用 check(kind)")
+        if kind is not None:
+            if kind not in self._reports:
+                raise ValueError(f"报告 {kind} 不存在，请先 check('{kind}')")
+            return self._reports[kind], kind
+        if len(self._reports) == 1:
+            k = next(iter(self._reports))
+            return self._reports[k], k
+        return {"cases": dict(self._reports)}, "all-checks"
+
+    def explain_ai(self, kind: str | None = None, config: Any = None) -> Any:
+        """用大模型解读一份 check() 报告（kind=None=全部）。返回 llm.LLMResult。"""
+        from .ai import explain_report
+        report, label = self._report_for_ai(kind)
+        return explain_report(report, label, config)
+
+    def suggest_ai(self, kind: str | None = None, config: Any = None) -> Any:
+        """用大模型给出修复建议（kind=None=全部）。返回 llm.LLMResult。"""
+        from .ai import suggest_report
+        report, label = self._report_for_ai(kind)
+        return suggest_report(report, label, config)
+
+    def ask_ai(self, question: str, config: Any = None,
+               history: list[tuple[str, str]] | None = None) -> Any:
+        """关于 lcv 的多轮自然语言问答。history=[(问,答),...] 用于追问。"""
+        from .ai import ask
+        return ask(question, config, history=history)

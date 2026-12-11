@@ -109,7 +109,29 @@ lcv ai explain --provider ollama --report outputs/check_ddr-skew.json
 - **密钥安全**：错误输出会脱敏（`sk-...`/Bearer/authorization 等自动屏蔽），即使服务端错误体回显 key 也不会打到终端；key 推荐用环境变量而非 `--api-key`（避免进 shell history）；
 - **披露判据**：数据披露按**实际请求端点**是否本机（localhost/127.0.0.1/::1）判断，而非 provider 名字——即使 `--provider ollama`，只要 `--base-url` 指向云端也会披露；未知端点按保守披露处理。
 
-## 二、工具被大模型调用：`lcv mcp manifest`
+## 二、Python SDK 的可选 AI 能力
+
+三形态一致：CLI 之外，SDK 也能调用大模型。`LcvProject` 在 `check()` 后缓存报告，`explain_ai/suggest_ai` 直接复用，**无需落盘**：
+
+```python
+from lcv.sdk import LcvProject
+from lcv.llm import LLMConfig
+
+p = LcvProject.load('outputs/case_a_before.json')
+p.check('ddr-skew')
+cfg = LLMConfig(provider='deepseek')          # 或省略走 auto 环境变量
+print(p.explain_ai('ddr-skew', cfg).content)   # 解读
+print(p.suggest_ai('ddr-skew', cfg).content)   # 修复建议
+print(p.explain_ai(cfg=cfg).content)           # kind=None = 全部已 check 报告
+# 多轮问答（history=[(问,答),...]）
+print(p.ask_ai('那 ERC 呢？', cfg, history=[('lcv 能查什么?', '阻抗/回流/ERC/DRC...')]).content)
+```
+
+- 未 `check()` 就调 `explain_ai(kind)` 抛 `ValueError` 提示先检查；
+- 无 key 抛 `LLMError(kind=config)`；云端 provider 会上传所选报告，本地 Ollama 不上传；
+- 底层 `ai.explain_report/suggest_report` 接受 dict，CLI 的文件版与 SDK 共享同一套 prompt/截断逻辑。
+
+## 三、工具被大模型调用：`lcv mcp manifest`
 
 ```bash
 lcv mcp manifest                         # 打印 JSON 工具清单
@@ -124,14 +146,14 @@ lcv mcp manifest --output lcv_tools.json # 落盘
 
 Agent 侧启动 `lcv mcp serve`（stdio 传输）后，按各平台要求接入这个 MCP Server 或把清单转成 function calling 定义即可。DeepSeek/通义/Kimi/智谱/豆包/文心/混元等支持工具调用的模型均可使用。
 
-## 三、实现与测试
+## 四、实现与测试
 
 - 纯标准库 `urllib` 实现，零第三方依赖（符合项目约束，见 `pyproject.toml`）；
 - 代码：`src/lcv/llm/`（适配层）、`src/lcv/ai.py`（AI 能力）、`mcp_server.py::build_agent_manifest`（被调用清单）；
-- 测试：`tests/test_llm.py`（7 项，全 mock 无真实网络）：注册表完整性、无 key 降级、请求构造、Ollama 空 key、畸形响应、AI prompt、manifest 一致性；
-- 全量回归 238 项通过。
+- 测试：`tests/test_llm.py`（注册表完整性、无 key 降级、请求构造、Ollama 空 key、畸形响应、AI prompt、manifest 一致性、动态发现、任意模型直通、推理模型 temperature 兼容、400 兜底重试、瞬时错误重试、密钥脱敏、数据披露判据、content=null、usage 类型、嵌套案例结论、端到端 12 份报告链路）+ `tests/test_sdk_ai.py`（SDK AI 方法/无 check 报错/多轮问答/无 key 降级），全部 mock 或本地假端点，无真实网络；
+- 全量回归 264 项通过。
 
-## 四、边界与诚实披露
+## 五、边界与诚实披露
 
 - 模型输出是**建议**，不是确定性检查结论；所有数值仍以 lcv 本地计算为准，模型不产生工程数据；
 - "适配所有大模型（含 ChatGPT）"指所有提供 **OpenAI 兼容 `/chat/completions`** 端点的模型；非兼容协议（如仅私有 SDK 的模型）需通过 `siliconflow` 等聚合平台或自定义网关接入；
