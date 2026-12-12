@@ -1,0 +1,1087 @@
+{
+ "summary": {
+  "name": "Lv4-CH340C串口模块",
+  "source": "cli",
+  "hash": "8b03401d21a25671d46e552ac0f49150d78c448d6da5b20065b10f669ccf42a9",
+  "hash_short": "8b03401d21a25671",
+  "netlist_signature": "0360e4e92ca1a9c44e4bbce176f4004b1f8becd6f9447b554352d2308c9b68c1",
+  "netlist_signature_short": "0360e4e92ca1a9c4",
+  "metrics": {
+   "component_count": 17,
+   "net_count": 13,
+   "track_total_length_mil": 14117.043,
+   "pour_total_area_mil2": 977002.0,
+   "via_count": 18
+  }
+ },
+ "diff_pair": {
+  "pos_net": "USB_DP",
+  "neg_net": "USB_DN",
+  "rule": {
+   "skew_max_mm": 0.254,
+   "spacing_min_mm": 0.1524,
+   "max_vias": 2,
+   "couple_gap_mm": 0.5
+  },
+  "pos": {
+   "net": "USB_DP",
+   "length_mm": 23.276,
+   "segments": 22,
+   "layers": [
+    1,
+    2
+   ],
+   "widths_mil": [
+    8.0,
+    10.0
+   ],
+   "main_width_mil": 10.0,
+   "neckdown_mm_by_width": {
+    "8.0": 3.27
+   },
+   "vias": 2,
+   "via_positions": [
+    [
+     620.0,
+     336.6
+    ],
+    [
+     805.0,
+     212.0
+    ]
+   ]
+  },
+  "neg": {
+   "net": "USB_DN",
+   "length_mm": 23.353,
+   "segments": 10,
+   "layers": [
+    1,
+    2
+   ],
+   "widths_mil": [
+    10.0
+   ],
+   "main_width_mil": 10.0,
+   "neckdown_mm_by_width": {},
+   "vias": 2,
+   "via_positions": [
+    [
+     376.0,
+     364.2
+    ],
+    [
+     440.0,
+     411.4
+    ]
+   ]
+  },
+  "skew_mm": 0.077,
+  "skew_ps": 0.45,
+  "min_spacing_mm": 0.19,
+  "min_spacing_at": {
+   "pos": [
+    330.0,
+    383.8,
+    330.0,
+    387.0
+   ],
+   "neg": [
+    312.6,
+    403.5,
+    440.0,
+    403.5
+   ],
+   "layer": 1
+  },
+  "coupled_length_mm": 4.69,
+  "checks": [
+   {
+    "item": "length_match",
+    "limit": "<= 0.254 mm",
+    "actual": "0.077 mm",
+    "pass": true
+   },
+   {
+    "item": "width_match",
+    "limit": "pos/neg 主线宽一致（扇出收窄只作信息项）",
+    "actual": "main 10.0 vs 10.0 mil",
+    "pass": true
+   },
+   {
+    "item": "spacing",
+    "limit": ">= 0.1524 mm",
+    "actual": "0.190 mm",
+    "pass": true
+   },
+   {
+    "item": "layer_symmetry",
+    "limit": "过孔数相同且 <= 2",
+    "actual": "2 / 2",
+    "pass": true
+   }
+  ],
+  "failed_items": [],
+  "verdict": "PASS",
+  "method": "geometry: length/clearance/parallel-overlap (no field solve)"
+ },
+ "impedance": {
+  "results": [
+   {
+    "net": "3V3",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 20.0,
+    "impedance_ohms": 44.506,
+    "er_eff": 3.1,
+    "delay_ps_per_mm": 5.873,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "3V3",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 20.0,
+    "impedance_ohms": 44.506,
+    "er_eff": 3.1,
+    "delay_ps_per_mm": 5.873,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "3V3",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 17.34,
+    "impedance_ohms": 48.747,
+    "er_eff": 3.06174,
+    "delay_ps_per_mm": 5.8366,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "3V3",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 17.34,
+    "impedance_ohms": 48.747,
+    "er_eff": 3.06174,
+    "delay_ps_per_mm": 5.8366,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "CC1",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "CC2",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "GND",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "GND",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "LED_RX",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "LED_TX",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "RXD",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "RXD",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "TXD",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "TXD",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "USB_DN",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "USB_DN",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "USB_DP",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "USB_DP",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 8.0,
+    "impedance_ohms": 73.873,
+    "er_eff": 2.90909,
+    "delay_ps_per_mm": 5.6893,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "USB_DP",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "V3",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "V3",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VBUS_5V",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 18.82,
+    "impedance_ohms": 46.29,
+    "er_eff": 3.08328,
+    "delay_ps_per_mm": 5.8571,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VBUS_5V",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 18.82,
+    "impedance_ohms": 46.29,
+    "er_eff": 3.08328,
+    "delay_ps_per_mm": 5.8571,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VBUS_5V",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 17.34,
+    "impedance_ohms": 48.747,
+    "er_eff": 3.06174,
+    "delay_ps_per_mm": 5.8366,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VBUS_5V",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 20.0,
+    "impedance_ohms": 44.506,
+    "er_eff": 3.1,
+    "delay_ps_per_mm": 5.873,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VBUS_5V",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 20.0,
+    "impedance_ohms": 44.506,
+    "er_eff": 3.1,
+    "delay_ps_per_mm": 5.873,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VCC_CH340",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 10.0,
+    "impedance_ohms": 66.436,
+    "er_eff": 2.94444,
+    "delay_ps_per_mm": 5.7238,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VCC_CH340",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 20.0,
+    "impedance_ohms": 44.506,
+    "er_eff": 3.1,
+    "delay_ps_per_mm": 5.873,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VCC_CH340",
+    "layer": 1,
+    "kind": "microstrip",
+    "width_mil": 19.8,
+    "impedance_ohms": 44.798,
+    "er_eff": 3.09719,
+    "delay_ps_per_mm": 5.8703,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VCC_CH340",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 20.0,
+    "impedance_ohms": 44.506,
+    "er_eff": 3.1,
+    "delay_ps_per_mm": 5.873,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   },
+   {
+    "net": "VCC_CH340",
+    "layer": 2,
+    "kind": "microstrip",
+    "width_mil": 19.8,
+    "impedance_ohms": 44.798,
+    "er_eff": 3.09719,
+    "delay_ps_per_mm": 5.8703,
+    "method": "hammerstad",
+    "fd_check_ohms": null,
+    "deviation_pct": null
+   }
+  ],
+  "deviation_summary": {
+   "max_pct": null,
+   "mean_pct": null,
+   "over_5pct": 0,
+   "reference_source": "未提供（披露：仅工具计算）"
+  },
+  "fd2d_available": false
+ },
+ "return_path": {
+  "splits": [],
+  "summary": {
+   "split_count": 0,
+   "total_split_length_mil": 0,
+   "nets_affected": [],
+   "with_near_return_via": 0
+  }
+ },
+ "thermal_typ": {
+  "ambient_c": 25.0,
+  "peak_temperature_c": 25.01,
+  "temperature_rise_c": 0.01,
+  "hotspot_grid": [
+   5,
+   1
+  ],
+  "heat_source_count": 158,
+  "bottlenecks": [],
+  "bottleneck_count": 0,
+  "source_scale": 20.0,
+  "copper_area_mil2": 977002.0,
+  "area_factor": 1.0,
+  "method": "Joule + 2D steady FDM (Jacobi) + IPC-2152 simplified; disclose vs thermocouple"
+ },
+ "thermal_peak": {
+  "ambient_c": 25.0,
+  "peak_temperature_c": 25.05,
+  "temperature_rise_c": 0.05,
+  "hotspot_grid": [
+   8,
+   5
+  ],
+  "heat_source_count": 158,
+  "bottlenecks": [
+   {
+    "track_id": "7343acca0b5e13fa",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "0783b099cd293574",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "3917377504a73b47",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "f633dbf8cb7ce733",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "8f1d234026e32de7",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "3beda97162aeff83",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "aaf849ec7ac65cce",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "ff42ba29fc377aac",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "7b7d17b4686a157c",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "aaa39b12c85ae9d5",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "6d288cc96100889f",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "cb508931f5817004",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "78a13cc49edac324",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "46d9063185977b0b",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "b300f38dc3e717ff",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "6dce344bc200b2d2",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "b3f7de8a45801988",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "be42b961d11b523c",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "73806babd5da3c9f",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "e6062f043c52ba58",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "1397a1ea3497223b",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "16cd1ff4862b4698",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "b03fef31cff46aea",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "6dfdda8181dc3a35",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "ac54c5cf8417dde8",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "788ffc9f82bc7e9c",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "30612fafebbf95f9",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "8ecbc753375f2dc5",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "f764fe7b273f2d1a",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "cb60f59bf202f05a",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "49d2a2042a02c6b7",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "f172f6d3589b38cb",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "97a16f44f530e386",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "4da97bf3e15e3cb2",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "15e025e104384fe9",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "0aeb652abadb2a0f",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "32352c1c66f0b77e",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "d202c6b03d8eb3d3",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "6444212ae1b7494f",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "9f52bf8e06ec640c",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "f6132cd312c67a71",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "f5a862310df2f7df",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "d653dc5c58db2404",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "c98d4747e18983b5",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "9edb1395e9c96630",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "e6d8ec273a0c075e",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   },
+   {
+    "track_id": "311f2d962ee11a21",
+    "net": "GND",
+    "width_mil": 9.999974600013715,
+    "current_a": 0.3,
+    "capacity_a": 0.2,
+    "is_bottleneck": true,
+    "ratio": 1.5
+   }
+  ],
+  "bottleneck_count": 47,
+  "source_scale": 20.0,
+  "copper_area_mil2": 977002.0,
+  "area_factor": 1.0,
+  "method": "Joule + 2D steady FDM (Jacobi) + IPC-2152 simplified; disclose vs thermocouple"
+ },
+ "si_usb_dp": {
+  "net": "USB_DP",
+  "segment_count": 22,
+  "total_length_mm": 23.276,
+  "insertion_loss_db": {
+   "at_1ghz": -0.466,
+   "at_5ghz": -0.466,
+   "at_10ghz": -0.466
+  },
+  "s21_magnitude": [
+   0.94782,
+   0.94782,
+   0.94782,
+   0.94782,
+   0.94782,
+   0.94782,
+   0.94782,
+   0.94782
+  ],
+  "frequencies_ghz": [
+   0.1,
+   1.357,
+   2.614,
+   3.871,
+   5.129,
+   6.386,
+   7.643,
+   8.9
+  ],
+  "eye": {
+   "eye_height": 0.05599,
+   "eye_width_ui": 1.0,
+   "eye_width_ps": 100.0,
+   "sample_count": 252,
+   "noise_v": 0.02,
+   "coupling": 0.0,
+   "seeded": true
+  },
+  "crosstalk_source_net": null,
+  "noise_coupling_assumptions": {
+   "noise_v": 0.02,
+   "coupling": 0.0,
+   "model": "deterministic gaussian noise + inverted capacitive coupling from nearest-length neighbor",
+   "caveat": "trend only; no full-wave coupling extraction, disclose vs commercial SI tool"
+  },
+  "method": "ABCD cascade + IDFT + PRBS7 (fast trend, disclose vs commercial)"
+ },
+ "pdn_3v3": {
+  "z_target_ohm": 0.99,
+  "ir_drop": {
+   "max_ir_drop_v": null,
+   "note": "未提供离散网格参数；简化 IR-Drop = I×R 见 ir_drop()"
+  },
+  "resonance_peaks": [
+   {
+    "freq_mhz": 14.49,
+    "impedance_ohm": 0.3379
+   }
+  ],
+  "max_impedance_ohm": 28.5597,
+  "over_target_bands": [
+   [
+    72.09,
+    1.0226
+   ],
+   [
+    74.9,
+    1.0629
+   ],
+   [
+    77.81,
+    1.1048
+   ],
+   [
+    80.84,
+    1.1484
+   ],
+   [
+    83.99,
+    1.1935
+   ],
+   [
+    87.26,
+    1.2405
+   ],
+   [
+    90.66,
+    1.2892
+   ],
+   [
+    94.19,
+    1.3398
+   ],
+   [
+    97.85,
+    1.3924
+   ],
+   [
+    101.66,
+    1.447
+   ]
+  ],
+  "over_target_count": 88,
+  "capacitor_count": 2,
+  "freq_range_mhz": [
+   1.0,
+   2000.0
+  ],
+  "method": "lumped RLC + log sweep (disclose vs commercial PI)",
+  "note": "Z_target = 3.3V*3%/0.1A ≈ 0.99Ω；本板 3V3 仅对外 100mA，非大电流数字轨"
+ }
+}

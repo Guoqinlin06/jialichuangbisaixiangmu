@@ -27,6 +27,7 @@ from .solvers.returnpath import scan_return_path
 from .solvers.si import si_report
 from .solvers.pdn import pdn_report, Capacitor
 from .solvers.thermal import thermal_report
+from .solvers.diffpair import diff_pair_report
 
 
 class LcvProject:
@@ -73,6 +74,15 @@ class LcvProject:
         elif kind == "pdn":
             caps = kwargs.get("caps") or self.graph.meta.get("caps", [])
             rep = pdn_report(caps)
+        elif kind == "diff-pair":
+            rep = diff_pair_report(
+                self.graph,
+                kwargs.get("pos_net", "USB_DP"),
+                kwargs.get("neg_net", "USB_DN"),
+                skew_max_mm=kwargs.get("skew_max_mm", 0.254),
+                spacing_min_mm=kwargs.get("spacing_min_mm", 0.1524),
+                max_vias=kwargs.get("max_vias", 2),
+            )
         elif kind == "thermal":
             rep = thermal_report(self.graph, current_by_net=kwargs.get("current_by_net", {}))
         else:

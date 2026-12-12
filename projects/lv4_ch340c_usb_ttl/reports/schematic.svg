@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Consolas,Menlo,monospace"><title>Lv4-CH340C串口模块 · 原理图</title><rect width="100%" height="100%" fill="#0d1117"/><text x="16" y="28" fill="#e6edf3" font-size="18" font-weight="bold">Lv4-CH340C串口模块 · 原理图</text>
+<rect x="239.0" y="586.2" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="285.0" y="603.2" fill="#79c0ff" font-size="13" text-anchor="middle">C1</text>
+<text x="285.0" y="618.2" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="558.2" y="630.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="604.2" y="647.0" fill="#79c0ff" font-size="13" text-anchor="middle">C2</text>
+<text x="604.2" y="662.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="577.2" y="143.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="623.2" y="160.0" fill="#79c0ff" font-size="13" text-anchor="middle">C3</text>
+<text x="623.2" y="175.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="358.6" y="586.2" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="404.6" y="603.2" fill="#79c0ff" font-size="13" text-anchor="middle">C4</text>
+<text x="404.6" y="618.2" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="330.6" y="350.5" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="376.6" y="367.5" fill="#79c0ff" font-size="13" text-anchor="middle">D1</text>
+<text x="376.6" y="382.5" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="536.0" y="70.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="582.0" y="87.0" fill="#79c0ff" font-size="13" text-anchor="middle">D2</text>
+<text x="582.0" y="102.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="635.0" y="70.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="681.0" y="87.0" fill="#79c0ff" font-size="13" text-anchor="middle">D3</text>
+<text x="681.0" y="102.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="74.0" y="350.5" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="120.0" y="367.5" fill="#79c0ff" font-size="13" text-anchor="middle">J1</text>
+<text x="120.0" y="382.5" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="974.0" y="350.5" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="1020.0" y="367.5" fill="#79c0ff" font-size="13" text-anchor="middle">J2</text>
+<text x="1020.0" y="382.5" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="785.1" y="629.7" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="831.1" y="646.7" fill="#79c0ff" font-size="13" text-anchor="middle">JP1</text>
+<text x="831.1" y="661.7" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="783.4" y="75.2" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="829.4" y="92.2" fill="#79c0ff" font-size="13" text-anchor="middle">JP2</text>
+<text x="829.4" y="107.2" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="123.1" y="70.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="169.1" y="87.0" fill="#79c0ff" font-size="13" text-anchor="middle">R1</text>
+<text x="169.1" y="102.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="246.5" y="70.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="292.5" y="87.0" fill="#79c0ff" font-size="13" text-anchor="middle">R2</text>
+<text x="292.5" y="102.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="432.8" y="143.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="478.8" y="160.0" fill="#79c0ff" font-size="13" text-anchor="middle">R3</text>
+<text x="478.8" y="175.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="474.1" y="143.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="520.1" y="160.0" fill="#79c0ff" font-size="13" text-anchor="middle">R4</text>
+<text x="520.1" y="175.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="536.0" y="356.8" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="582.0" y="373.8" fill="#79c0ff" font-size="13" text-anchor="middle">U1</text>
+<text x="582.0" y="388.8" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<rect x="460.9" y="630.0" width="92" height="40" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="506.9" y="647.0" fill="#79c0ff" font-size="13" text-anchor="middle">U2</text>
+<text x="506.9" y="662.0" fill="#8b949e" font-size="10" text-anchor="middle"></text>
+<circle cx="1050" cy="86" r="4" fill="#e3b341"/>
+<text x="1062" y="90" fill="#c9d1d9" font-size="12">GND</text>
+<circle cx="1050" cy="108" r="4" fill="#a371f7"/>
+<text x="1062" y="112" fill="#c9d1d9" font-size="12">VBUS_5V</text>
+<circle cx="1050" cy="130" r="4" fill="#ff7b72"/>
+<text x="1062" y="134" fill="#c9d1d9" font-size="12">3V3</text>
+<circle cx="1050" cy="152" r="4" fill="#e3b341"/>
+<text x="1062" y="156" fill="#c9d1d9" font-size="12">V3</text>
+<circle cx="1050" cy="174" r="4" fill="#79c0ff"/>
+<text x="1062" y="178" fill="#c9d1d9" font-size="12">VCC_CH340</text>
+<circle cx="1050" cy="196" r="4" fill="#e3b341"/>
+<text x="1062" y="200" fill="#c9d1d9" font-size="12">USB_DP</text>
+<circle cx="1050" cy="218" r="4" fill="#79c0ff"/>
+<text x="1062" y="222" fill="#c9d1d9" font-size="12">USB_DN</text>
+<circle cx="1050" cy="240" r="4" fill="#58a6ff"/>
+<text x="1062" y="244" fill="#c9d1d9" font-size="12">LED_TX</text>
+<circle cx="1050" cy="262" r="4" fill="#ff7b72"/>
+<text x="1062" y="266" fill="#c9d1d9" font-size="12">LED_RX</text>
+<circle cx="1050" cy="284" r="4" fill="#f778ba"/>
+<text x="1062" y="288" fill="#c9d1d9" font-size="12">CC1</text>
+<text x="16" y="740" fill="#8b949e" font-size="12">17 器件 · 13 网络 · lcv 语义图渲染</text>
+</svg>

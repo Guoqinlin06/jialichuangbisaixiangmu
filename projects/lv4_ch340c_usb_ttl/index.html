@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>Lv.4 CH340C USB 转 TTL 模块 · lcv 分级测试集</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;margin:0;padding:24px;line-height:1.6}
+h1{color:#e6edf3}h2{color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin-top:0}
+h3{color:#79c0ff;margin:18px 0 8px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:16px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #30363d;padding:8px;text-align:left;font-size:13px;vertical-align:top}
+th{background:#21262d;color:#79c0ff}
+img{width:100%;max-width:1200px;border:1px solid #30363d;border-radius:6px;background:#fff}
+.formula{background:#010409;padding:16px;border-radius:6px;color:#79c0ff;font-size:14px;white-space:pre-wrap;font-family:Consolas,Menlo,monospace}
+.ok{color:#3fb950;font-weight:bold}.warn{color:#d29922;font-weight:bold}.bad{color:#f85149;font-weight:bold}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.kpi div{flex:1;min-width:170px;background:#010409;border:1px solid #30363d;border-radius:8px;padding:14px}
+.kpi b{display:block;font-size:26px;color:#3fb950}
+.kpi span{font-size:12px;color:#8b949e}
+code{background:#010409;padding:2px 6px;border-radius:4px;color:#79c0ff}
+.trap{border-left:4px solid #d29922}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;font-size:13px}
+.flow em{font-style:normal;background:#010409;border:1px solid #30363d;border-radius:6px;padding:6px 10px}
+.arrow{color:#58a6ff}
+</style></head>
+<body>
+<h1>Lv.4 · CH340C USB 转 TTL 模块</h1>
+<p>分级测试集第 4 关 · 考察 D+/D− 差分对走线（短 / 并行 / 等长）与 ESD 器件紧贴接口 · 工程 <code>lv4-ch340c-usb-ttl</code> · 2 层 35×18 mm</p>
+
+<div class="panel">
+<h2>结论速览</h2>
+<div class="kpi">
+<div><b>0.076 mm</b><span>D+/D− 等长偏差（0.45 ps）</span></div>
+<div><b>0.190 mm</b><span>差分对最小净间距（规则 ≥0.1524）</span></div>
+<div><b>4.56 mm</b><span>ESD 器件到 Type-C 的距离</span></div>
+<div><b>0 / 2</b><span>ERC 错误 / DRC 违规（2 条为厂封装固有）</span></div>
+<div><b>17 / 17</b><span>BOM 行有立创 C 编号（9 行基础库）</span></div>
+<div><b>PASS</b><span>lcv check diff-pair 四项全通过</span></div>
+</div>
+</div>
+
+<div class="panel trap">
+<h2>⚠️ 陷阱：V3 脚必须跟着电平档位联动（本关最容易漏的点）</h2>
+<p>CH340C 的 <code>V3</code>（pin 4）是<b>内部 3.3V 稳压器的输出脚</b>，接法随供电电压改变：</p>
+<table>
+<tr><th>供电模式</th><th>VCC</th><th>V3 脚正确接法</th><th>接错的后果</th></tr>
+<tr><td>5 V 供电</td><td>5 V</td><td><b>只接 100nF 到 GND</b>，不得接 VCC</td><td class="bad">V3 被 5V 反灌，内部稳压器击穿</td></tr>
+<tr><td>3.3 V 供电</td><td>3.3 V</td><td><b>直接接 VCC</b>（旁路内部稳压器）</td><td class="bad">内部稳压器与外部 3.3V 对打，输出抖动/发热</td></tr>
+</table>
+<p>本板用 <b>JP1 选 VCC 来源 + JP2 选 V3 接法</b>，两者必须联动：</p>
+<table>
+<tr><th>JP1（3P）</th><th>VCC_CH340</th><th>JP2（2P）必须</th><th>V3 网络实际状态</th><th>结果</th></tr>
+<tr><td>1-2 短接</td><td>5 V（VBUS）</td><td><b>开路</b></td><td>V3 — C3(100nF) — GND，仅此一路</td><td class="ok">✅ 5V 档</td></tr>
+<tr><td>2-3 短接</td><td>3.3 V（LDO）</td><td><b>短接</b></td><td>V3 = VCC = 3.3V，C3 变成 VCC 的高频去耦</td><td class="ok">✅ 3.3V 档</td></tr>
+<tr><td>1-2 短接</td><td>5 V</td><td>短接（忘记拔）</td><td>V3 = 5V</td><td class="bad">❌ 超绝对最大额定，芯片损坏</td></tr>
+<tr><td>2-3 短接</td><td>3.3 V</td><td>开路（忘记插）</td><td>V3 悬空只挂电容</td><td class="bad">❌ 内部稳压器与外部 3.3V 打架</td></tr>
+</table>
+<p>网表层面已做成硬连接（<code>reports/net_pins.json</code>）：</p>
+<div class="formula">V3        : U1.4  + C3.1 + JP2.1        ← 只连 JP2 一端和 100nF
+VCC_CH340 : JP1.2 + U1.16 + C4.1 + JP2.2 + J2.2 + D2.1 + D3.2</div>
+<p><b>JP2 的两个脚恰好是 V3 与 VCC</b>：短接把 V3 绑到 VCC，开路就只剩 C3 —— 电路上无法"漏"，漏的只会是操作。
+所以丝印直接写死档位：<code>JP1  1-2=5V  2-3=3V3</code> 与 <code>JP2  OPEN=5V SHORT=3V3</code>。</p>
+</div>
+
+<div class="panel">
+<h2>D+/D− 差分对：短、并行、等长</h2>
+<h3>为什么"规则必须建"而"阻抗不用控"</h3>
+<div class="formula">全速 USB 位周期 83.3 ns；本板 D+/D− 全长 23.3 mm → 时延 0.137 ns（外层微带 5.873 ps/mm）
+上升沿 ~4 ns 的临界长度约 200 mm → 实际走线是临界长度的 1/9
+9% 等长偏差 → 0.45 ps 偏斜，不到 1% UI</div>
+<p>所以不端接、不控阻抗也不会振铃。但规则不建，将来升 480 Mbps / 改 4 层 / 加共模电感就没有继承基线。
+本工程把规则做成<b>可执行检查</b>（<code>lcv check diff-pair</code>），而不是一句口号。</p>
+
+<table>
+<tr><th>规则项</th><th>规定</th><th>实测</th><th>判定</th></tr>
+<tr><td>等长</td><td>|L(DP)−L(DN)| ≤ 0.254 mm</td><td>DP 23.276 / DN 23.353 → <b>0.077 mm（0.45 ps）</b></td><td class="ok">✅</td></tr>
+<tr><td>主线宽</td><td>两侧一致</td><td>均 10 mil（DP 扇出段 3.27 mm 收窄到 8 mil）</td><td class="ok">✅</td></tr>
+<tr><td>差分间距</td><td>≥ 0.1524 mm</td><td><b>0.190 mm</b>（最小处在 J1 A7/B7 扇出）</td><td class="ok">✅</td></tr>
+<tr><td>换层对称</td><td>过孔数相同且 ≤ 2</td><td>2 / 2（DP: x=620、805；DN: x=376、440）</td><td class="ok">✅</td></tr>
+<tr><td>残桩</td><td>无 T 型分支</td><td>ESD 为 flow-through 接线，无分支</td><td class="ok">✅</td></tr>
+<tr><td>耦合平行长度</td><td>≥ 3 mm（信息项）</td><td>4.69 mm（J1 出口段）</td><td>记录</td></tr>
+</table>
+
+<h3>等长是怎么补出来的</h3>
+<p>第一版布完 DP 825.8 mil / DN 919.4 mil，差 <b>2.38 mm</b>。原因是 USBLC6 的 I/O 引脚分列封装上下两侧
+（pin6/DP 在 y=336.6，pin4/DN 在 y=411.4），进线与出线必须错开 74.8 mil。补法：<b>只在 DP 的底层走廊做 zigzag</b>，不动 DN。</p>
+<div class="formula">原：(620,212) → (805,212) 直线 185 mil
+改：(620,212) → (655,212) → 8 段 zigzag（幅度 20 mil / 步距 12 mil）→ (805,212) = 400.2 mil
+净增 +90.4 mil = 2.30 mm → DP 825.8 → 916.4 mil；最终 916.4 vs 919.4 = 3 mil</div>
+<div class="formula">DP: J1.A6(312.6,383.8) → 抬到 y=387 避开 B7 → (405,336.6) → D1.6(485.8,336.6)
+    → D1.1(576.2,336.6) → (620,336.6) ⏬过孔 → 底层 zigzag 走廊 y=212
+    → ⏬过孔(805,212) → 顶层 → U1.UD+(805,266.9)
+DN: J1.A7(312.6,364.2) ⏬过孔 → 底层绕 DP → (440,411.4) ⏬过孔
+    → D1.4(485.8,411.4) → D1.3(576.2,411.4) → 顶层 y=411.4 走廊
+    → (880,411.4) → 上折 → U1.UD-(855,266.9)</div>
+</div>
+
+<div class="panel">
+<h2>ESD 紧贴接口</h2>
+<p><code>D1 = USBLC6-2SC6</code>（C2687116，SOT-23-6），flow-through 接线：pin1/6 = USB_DP，pin3/4 = USB_DN，pin5 = VBUS，pin2 = GND。</p>
+<table>
+<tr><th>路径</th><th>距离</th><th>判据</th></tr>
+<tr><td>J1.A6 → D1.6（DP 进）</td><td><b>4.56 mm</b></td><td class="ok">&lt; 5 mm ✅</td></tr>
+<tr><td>J1.A7 → D1.4（DN 进）</td><td><b>4.56 mm</b></td><td class="ok">&lt; 5 mm ✅</td></tr>
+<tr><td>D1.6 → U1.5（DP 出，受保护侧）</td><td>8.30 mm</td><td>—</td></tr>
+<tr><td>D1.4 → U1.6（DN 出）</td><td>10.07 mm</td><td>—</td></tr>
+</table>
+<p>干扰侧短、受保护侧长是正确方向：浪涌先在 4.56 mm 处被钳位，再走 8~10 mm 进入 CH340C。</p>
+</div>
+
+<div class="panel">
+<h2>电平切换链路与电流预算</h2>
+<div class="flow">
+<em>USB-C VBUS</em><span class="arrow">→</span><em>D1 ESD</em><span class="arrow">→</span><em>C1 10µF</em>
+<span class="arrow">→</span><em>U2 ME6211C33</em><span class="arrow">→</span><em>3V3</em>
+<span class="arrow">→</span><em>JP1.3</em>
+</div>
+<div class="flow">
+<em>VBUS</em><span class="arrow">→</span><em>JP1.1</em>
+<span class="arrow">—(1-2)—</span><em>VCC_CH340</em>
+<span class="arrow">→</span><em>U1.VCC / J2.2 / D2,D3 / JP2.2</em>
+</div>
+<table>
+<tr><th>支路</th><th>电流</th><th>依据</th></tr>
+<tr><td>CH340C 静态</td><td>12 mA（典型）/ 30 mA（峰值）</td><td>芯片规格</td></tr>
+<tr><td>3V3 对外（J2.5）</td><td>按 100 mA 设计（LDO 上限 500 mA）</td><td>设计余量</td></tr>
+<tr><td>TX 灯 R3 470Ω</td><td>5V 档 6.4 mA / 3.3V 档 2.8 mA</td><td>Vf≈2.0 V</td></tr>
+<tr><td>RX 灯 R4 470Ω</td><td>5V 档 6.2 mA / 3.3V 档 2.6 mA</td><td>Vf≈2.1 V</td></tr>
+<tr><td><b>VBUS 合计</b></td><td><b>≈91 mA（满载）</b>，按 150 mA 校核线宽</td><td>—</td></tr>
+</table>
+<div class="formula">LDO 结温（SOT-23-5, θJA≈250 °C/W）：P = 1.7 V × 0.1 A = 0.17 W → ΔT = 42.5 °C
+Ta=25 °C → 67.5 °C ✅      Ta=60 °C → 102.5 °C ✅（&lt; 125 °C）
+热限制反解：I_max = (125−60)/(250×1.7) = 0.153 A → 3V3 连续 100 mA 安全</div>
+<p>指示灯语义：LED 阳极接 VCC、阴极经 470Ω 接 TXD/RXD，CH340C 空闲时 TXD/RXD 为高 →
+<b>灯灭 = 空闲，灯闪 = 该方向正在传数据</b>（丝印 <code>TX</code> / <code>RX</code>）。</p>
+</div>
+
+<div class="panel">
+<h2>丝印（TXD/RXD 方向无歧义）</h2>
+<table>
+<tr><th>内容</th><th>作用</th></tr>
+<tr><td><code>CH340C USB-TTL</code></td><td>板名</td></tr>
+<tr><td><code>JP1  1-2=5V  2-3=3V3</code></td><td>电平档位</td></tr>
+<tr><td><code>JP2  OPEN=5V SHORT=3V3</code></td><td>V3 联动（配合 JP1 读）</td></tr>
+<tr><td><code>TXD OUT</code> / <code>RXD IN</code></td><td><b>板侧方向无歧义</b>：CH340 的 TXD 是输出、RXD 是输入</td></tr>
+<tr><td><code>5V</code> / <code>3V3</code> / <code>VCC</code> / <code>GND</code></td><td>J2 六个脚逐脚标注</td></tr>
+<tr><td><code>TX</code> / <code>RX</code> / <code>D+/D-</code></td><td>灯位与差分对走廊</td></tr>
+</table>
+<p>线宽 5~6 mil（0.127~0.152 mm）、字高 24~36 mil（0.61~0.91 mm）。EDA 的 <code>Silkscreen to Pad</code> 规则表在本环境为空，
+DRC 不查丝印，因此另写几何自检 <code>scripts/17b_silk_check.js</code>（文字包围盒 vs 74 个焊盘 / 板框 / 文字互压），迭代 4 轮收敛。</p>
+</div>
+
+<div class="panel"><h2>PCB（嘉立创 EDA 实际截图，35×18 mm，2 层）</h2>
+<img src="reports/eda_pcb.png" alt="PCB 编辑器截图">
+<p>底层整板 GND 铺铜 630 mm²，18 个过孔；Type-C 在左、ESD 紧贴、CH340C 居中、LDO 与跳线在上、6P 排针右侧掉头、双色灯在下。</p>
+</div>
+
+<div class="panel"><h2>原理图（嘉立创 EDA 实际截图）</h2>
+<img src="reports/eda_sch.png" alt="原理图编辑器截图"></div>
+
+<div class="panel"><h2>lcv 渲染</h2>
+<h3>原理图（lcv.render）</h3><img src="reports/schematic.svg" alt="lcv 原理图渲染">
+<h3>PCB（lcv.render）</h3><img src="reports/pcb.svg" alt="lcv PCB 渲染">
+</div>
+
+<div class="panel"><h2>BOM（17/17 行有立创 C 编号）</h2>
+<table>
+<tr><th>位号</th><th>器件</th><th>立创C编号</th><th>封装</th><th>库类型</th><th>说明</th></tr>
+<tr><td>U1</td><td>CH340C（内置晶振）</td><td>C84681</td><td>SOP-16</td><td>Extended</td><td>USB→UART 桥，V3 需按档位联动</td></tr>
+<tr><td>U2</td><td>ME6211C33M5G-N 3.3V/500mA</td><td>C82942</td><td>SOT-23-5</td><td>Extended</td><td>5V→3.3V</td></tr>
+<tr><td>D1</td><td>USBLC6-2SC6 ESD 阵列</td><td>C2687116</td><td>SOT-23-6</td><td>Extended</td><td>D+/D- 与 VBUS 防护</td></tr>
+<tr><td>J1</td><td>Type-C 16P 母座</td><td>C9900004366</td><td>USB-SMD_TYPE-C16PIN-1</td><td>Extended</td><td>5V + D+/D-，CC 各 5.1kΩ</td></tr>
+<tr><td>J2</td><td>1×6P 2.54 排针</td><td>C492405</td><td>HDR-TH_6P-P2.54</td><td>Extended</td><td>GND/VCC/TXD/RXD/3V3/5V</td></tr>
+<tr><td>JP1</td><td>1×3P 2.54 排针</td><td>C2937625</td><td>HDR-TH_3P-P2.54</td><td>Extended</td><td>1-2=5V，2-3=3.3V</td></tr>
+<tr><td>JP2</td><td>1×2P 2.54 排针</td><td>C492401</td><td>HDR-TH_2P-P2.54</td><td>Extended</td><td>短接 = V3 接 VCC</td></tr>
+<tr><td>R1/R2</td><td>0603WAF5101T5E 5.1kΩ</td><td>C23186</td><td>R0603</td><td class="ok">Basic</td><td>CC1/CC2 下拉</td></tr>
+<tr><td>R3/R4</td><td>0603WAF4700T5E 470Ω</td><td>C23179</td><td>R0603</td><td class="ok">Basic</td><td>TX/RX 灯限流</td></tr>
+<tr><td>C1/C2</td><td>CL21A106KAYNNNE 10µF 25V X5R</td><td>C15850</td><td>C0805</td><td class="ok">Basic</td><td>VBUS 储能 / LDO 输出</td></tr>
+<tr><td>C3/C4</td><td>CC0603KRX7R9BB104 100nF 50V X7R</td><td>C14663</td><td>C0603</td><td class="ok">Basic</td><td><b>V3 100nF</b> / VCC 去耦</td></tr>
+<tr><td>D2</td><td>KT-0603R 红色 LED</td><td>C2286</td><td>LED-SMD_L1.6-W0.8</td><td class="ok">Basic</td><td>TX 指示</td></tr>
+<tr><td>D3</td><td>19-217/GHC-YR1S2/3T 翠绿</td><td>C72043</td><td>LED0603-RD</td><td>Extended</td><td>RX 指示（库标注"停产"，可直换 C2986059/C12624）</td></tr>
+</table>
+</div>
+
+<div class="panel"><h2>验收逐条</h2>
+<table>
+<tr><th>验收项</th><th>结果</th><th>说明</th></tr>
+<tr><td>USB-C 转串口</td><td class="ok">通过</td><td>J1（CC 各 5.1kΩ）→ D1 ESD → U1 CH340C → J2 6P</td></tr>
+<tr><td>3.3V / 5V 可切换</td><td class="ok">通过</td><td>JP1 1-2=5V / 2-3=3V3，VCC 同时引到 J2.2</td></tr>
+<tr><td>TX/RX 指示灯</td><td class="ok">通过</td><td>TXD→R3 470Ω→D2 红；RXD→R4 470Ω→D3 绿</td></tr>
+<tr><td>CH340C 内置晶振</td><td class="ok">通过</td><td>pin7/8 NC，省掉晶体与负载电容</td></tr>
+<tr><td>USBLC6-2SC6 ESD 紧贴</td><td class="ok">通过</td><td>flow-through，距连接器 4.56 mm</td></tr>
+<tr><td>2 层 35×18 mm</td><td class="ok">通过</td><td>板框 1378 × 709 mil</td></tr>
+<tr><td><b>D+/D− 差分对规则</b></td><td class="ok">PASS</td><td>等长 0.076 mm / 间距 0.190 mm / 过孔 2:2 / 主线宽一致</td></tr>
+<tr><td>走线要短</td><td class="ok">通过</td><td>全长 23.3 mm，是临界长度 200 mm 的 1/9</td></tr>
+<tr><td><b>V3 联动</b></td><td class="ok">已发现并结构化</td><td>JP2 两脚 = V3 / VCC，丝印写死档位，网表可验</td></tr>
+<tr><td><b>TXD/RXD 方向无歧义</b></td><td class="ok">通过</td><td>丝印 <code>TXD OUT</code> / <code>RXD IN</code> + J2 逐脚标注</td></tr>
+<tr><td>原理图 ERC</td><td class="ok">0 错误</td><td>warn 1 条：C3/C4 同料号 C14663 的 BOM 属性匹配提示</td></tr>
+<tr><td>PCB DRC</td><td class="warn">2 条</td><td>均为 J1 厂封装外壳槽与地焊盘间隙 0.492 mm &lt; 0.6 mm（空板即存在）</td></tr>
+<tr><td>BOM 带 C 编号 / 优先基础库</td><td class="ok">17/17，9 行 Basic</td><td>电阻/电容/LED 全 Basic；功能器件无基础库同类</td></tr>
+<tr><td>网络命名规范</td><td class="ok">通过</td><td>VBUS_5V / VCC_CH340 / 3V3 / V3 / USB_DP / USB_DN / TXD / RXD / CC1 / CC2 / LED_TX / LED_RX / GND</td></tr>
+<tr><td>丝印清晰可读</td><td class="ok">通过</td><td>12 条文字 + 17 位号，几何自检 4 轮避让焊盘</td></tr>
+<tr><td>符合嘉立创制造工艺</td><td class="warn">部分</td><td>线宽 ≥8 mil / 孔径 12 mil / 过孔外径 24 mil / 铜到边 0.51 mm；DFM 接口本环境不可用</td></tr>
+</table>
+</div>
+
+<div class="panel"><h2>如实披露的局限与风险</h2>
+<table>
+<tr><th>项</th><th>说明</th></tr>
+<tr><td>DRC 剩 2 条</td><td>J1（C9900004366）16 个信号焊盘为标准 0.3 mm 宽、0.5 mm 间距，焊盘左缘固定在 x=306.7 mil，外壳槽右缘在 x=287.5 mil，间隙由封装固化。<b>不是布线引入</b>，空板只放连接器时同样报。要消除只能把焊盘压到 3 mil 或整体右移 4.4 mil（触点错位 37%），属于用焊接可靠性换数字，故保留并披露。</td></tr>
+<tr><td>EDA 不支持自定义差分对规则集</td><td><code>overwriteNetRules</code> 除"引用已存在规则集"外全部静默丢弃；<code>createNetClass</code> 空实现；<code>saveRuleConfiguration</code> 返回 false（证据见 <code>rules/design_rules.md</code>）。已落地的是 USB_DP/USB_DN 绑定 <code>copperThickness1oz</code> 线宽规则，差分对规则改由 lcv 内核检查器强制复核。</td></tr>
+<tr><td>DFM 未执行</td><td><code>pcb_Dfm.checkDfm()</code> → <code>SYS_ApiError: DFM 仅在私有化构建可用</code>（<code>available=false, reason=NOT_PRIVATE</code>）。</td></tr>
+<tr><td>2 层无完整地平面</td><td>回流靠底层 GND 铺铜 + 18 过孔，<code>lcv check return-path</code> 报 0 处跨分割（本板无分割），但回流电感高于 4 层地平面。</td></tr>
+<tr><td>PDN 高频阻抗</td><td>Z_target = 3.3V×3%/0.1A ≈ 0.99 Ω；1 MHz 处 0.0099 Ω，<b>72.1 MHz 起超目标</b>，2 GHz 处模型给 28.6 Ω（ESL 主导，未含铺铜平面低电感）。本板无 GHz 级负载。</td></tr>
+<tr><td>SI 眼图</td><td>眼高 56 mV、眼宽 100 ps（模型用 100 ps UI，非 USB 专用掩模），插损 −0.42 dB@1~10 GHz，仅作趋势参考。</td></tr>
+<tr><td>D3 选料</td><td>库属性标注"翠绿 停产"。同封装可直换 C2986059 / C12624，焊盘一致无需改板。</td></tr>
+<tr><td>无 DTR#/RTS# 引出</td><td>本板只做 TX/RX 透传；若要接 ESP32 自动下载需另加两脚（本关未要求）。</td></tr>
+</table>
+</div>
+
+<div class="panel"><h2>本轮对 lcv 项目本身的实际改动</h2>
+<p>本关的真实需求就是"差分对规则必须建"，而 EDA 桥接不提供差分对检查能力 —— 这暴露了 lcv 的空白：
+它能查 DDR skew、查阻抗、查回流，但没有针对<b>一对互补线</b>的通用检查器。</p>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>src/lcv/solvers/diffpair.py</code>（新增）</td><td><code>diff_pair_report()</code>：等长 / 主线宽一致（扇出收窄列为信息项）/ 最小铜边净间距 / 换层对称 / 平行耦合长度；纯几何、纯标准库、无场求解</td></tr>
+<tr><td><code>src/lcv/sdk.py</code></td><td><code>LcvProject.check("diff-pair", pos_net=…, neg_net=…)</code></td></tr>
+<tr><td><code>src/lcv/cli.py</code></td><td><code>lcv check diff-pair --pos-net / --neg-net</code></td></tr>
+<tr><td><code>src/lcv/mcp_server.py</code></td><td><code>run_check</code> 新增 diff-pair 分支（summary / detail）</td></tr>
+<tr><td><code>tests/test_diffpair.py</code>（新增）</td><td>5 项回归：匹配对 PASS、长度失配、间距违规、过孔不对称、缺网络报错</td></tr>
+<tr><td><code>scripts/ci_run_tests.py</code></td><td>模块清单加入 <code>test_diffpair</code></td></tr>
+</table>
+<p>全量回归：<code>PYTHONPATH=src python scripts/ci_run_tests.py</code> → <span class="ok">275 项全部通过</span>（原 270 + 新增 5）。</p>
+<p>设计取舍：第一版把"两侧线宽集合完全相同"当硬判定，实测 USB_DP 在 J1 扇出段必须收窄到 8 mil
+（0.5 mm 间距焊盘之间挤不下 10 mil），导致误判 FAIL。改为按长度加权取主线宽比较、收窄段作为
+<code>neckdown_mm_by_width</code> 信息项输出。</p>
+</div>
+
+<div class="panel"><h2>交付物</h2>
+<table>
+<tr><th>文件</th><th>内容</th></tr>
+<tr><td><code>reports/eda_pcb.png</code> / <code>eda_sch.png</code></td><td>嘉立创 EDA 实际编辑器截图（PCB 411% 整板 / 原理图整页 A4）</td></tr>
+<tr><td><code>reports/lv4_pcb.pdf</code></td><td>EDA 导出的 PCB PDF（含丝印层）</td></tr>
+<tr><td><code>reports/schematic.svg</code> / <code>pcb.svg</code></td><td>lcv.render 渲染</td></tr>
+<tr><td><code>reports/bom.md</code></td><td>17 行带 C 编号 BOM</td></tr>
+<tr><td><code>reports/graph.json</code> / <code>net_pins.json</code></td><td>lcv 语义图（17 器件 / 169 走线 / 18 过孔 / 1 铺铜 / 13 网络）与网络-引脚映射</td></tr>
+<tr><td><code>reports/14_lcv_check.json</code></td><td>lcv diff-pair / impedance / return-path / thermal / si / pdn 核验</td></tr>
+<tr><td><code>reports/06c_erc.json</code> / <code>10_drc_final.json</code></td><td>ERC / DRC 报告</td></tr>
+<tr><td><code>reports/17b_silk_check.json</code></td><td>丝印几何自检</td></tr>
+<tr><td><code>rules/design_rules.md</code></td><td>差分对规则台账 + EDA 桥接限制证据</td></tr>
+<tr><td><code>SELFCHECK.md</code></td><td>完整自检报告（V3 联动、差分对、ESD、排障 9 条）</td></tr>
+<tr><td><code>scripts/</code></td><td>完整建工程脚本链（09b–09u 排障、17–17f 丝印）</td></tr>
+</table>
+</div>
+</body></html>

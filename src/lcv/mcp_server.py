@@ -34,7 +34,7 @@ DEFAULT_GRAPH = "outputs/case_a_before.json"
 TOOLS: dict[str, dict[str, Any]] = {
     "graph_summary": {"description": "返回语义图摘要（器件/网络/走线/过孔/覆铜计数 + 哈希）", "input": {"graph": "path", "level": "summary|slice|detail"}},
     "graph_slice": {"description": "按网络/层/区域切片返回图元明细（分页）", "input": {"graph": "path", "by": "net|layer|region", "value": "value", "offset": 0, "limit": 20}},
-    "run_check": {"description": "运行检查：ddr-skew / return-path / impedance", "input": {"graph": "path", "kind": "ddr-skew", "level": "summary|detail"}},
+    "run_check": {"description": "运行检查：ddr-skew / return-path / impedance / diff-pair", "input": {"graph": "path", "kind": "ddr-skew", "level": "summary|detail"}},
     "plan_fix": {"description": "生成修复计划（Dry-Run + 护栏预演，不写盘）。当前支持 kind=ddr-skew；return-path/impedance 为检测/规划类，无自动修复器（立项范围）", "input": {"graph": "path", "kind": "ddr-skew"}, "enums": {"kind": ["ddr-skew"]}},
     "commit_fix": {"description": "提交修复（护栏全通过才产出新图）。当前仅 ddr-skew 有自动修复器；return-path/impedance 为检测/规划类", "input": {"graph": "path", "kind": "ddr-skew", "output": "path"}, "enums": {"kind": ["ddr-skew"]}},
     "rollback": {"description": "回滚到指定快照哈希", "input": {"graph": "path", "to": "hash"}},
@@ -168,6 +168,12 @@ def tool_run_check(args: dict[str, Any]) -> dict[str, Any]:
     if kind == "return-path":
         rep = scan_return_path(g)
         return {"kind": kind, "summary": rep["summary"]} if level == "summary" else {"kind": kind, "report": rep}
+    if kind == "diff-pair":
+        from .solvers.diffpair import diff_pair_report
+        rep = diff_pair_report(g, args.get("pos_net", "USB_DP"), args.get("neg_net", "USB_DN"))
+        return {"kind": kind, "summary": {"verdict": rep["verdict"], "skew_mm": rep["skew_mm"],
+                "min_spacing_mm": rep["min_spacing_mm"], "failed_items": rep["failed_items"]},
+                } if level == "summary" else {"kind": kind, "report": rep}
     if kind == "impedance":
         from .solvers.impedance import solve_stackup_report
         rep = solve_stackup_report(g)

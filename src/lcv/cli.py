@@ -2,7 +2,7 @@
 
 三个子命令族对应闭环：
   lcv graph build <file|cli>        构图并落盘快照
-  lcv check ddr-skew|impedance|return-path  核查出报告
+  lcv check ddr-skew|impedance|return-path|diff-pair  核查出报告
   lcv fix ddr-skew|return-path      修复（--dry-run / --commit）
   lcv diff <before.json> <after.json>
   lcv rollback --to <hash>
@@ -76,6 +76,10 @@ def cmd_check(args: argparse.Namespace) -> int:
         rep = solve_stackup_report(g, fd_check=getattr(args, "fd2d", False))
     elif args.kind == "return-path":
         rep = scan_return_path(g)
+    elif args.kind == "diff-pair":
+        from .solvers.diffpair import diff_pair_report
+        rep = diff_pair_report(g, getattr(args, "pos_net", "USB_DP"),
+                               getattr(args, "neg_net", "USB_DN"))
     elif args.kind == "emi":
         from .solvers.emi import emi_report
         rep = emi_report(g, freq_hz=args.freq_hz, current_a=args.current_a)
@@ -649,7 +653,9 @@ def build_parser() -> argparse.ArgumentParser:
     pb.set_defaults(func=cmd_graph)
 
     pc = sub.add_parser("check", help="核查")
-    pc.add_argument("kind", choices=["ddr-skew", "impedance", "return-path", "emi", "erc"])
+    pc.add_argument("kind", choices=["ddr-skew", "impedance", "return-path", "emi", "erc", "diff-pair"])
+    pc.add_argument("--pos-net", dest="pos_net", default="USB_DP")
+    pc.add_argument("--neg-net", dest="neg_net", default="USB_DN")
     pc.add_argument("--graph", default=str(DEFAULT_OUT / "case_a.json"))
     pc.add_argument("--report")
     pc.add_argument("--threshold", type=float, default=50.0)

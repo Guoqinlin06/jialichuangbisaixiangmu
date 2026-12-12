@@ -1,0 +1,297 @@
+[
+ {
+  "ref": "C1",
+  "lcscName": "10uF ±10% 25V",
+  "c": "C15850",
+  "mfr": "SAMSUNG(三星)",
+  "mfrPart": "CL21A106KAYNNNE",
+  "footprint": "0805",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html",
+  "desc": "容值:10uF;精度:±10%;额定电压:25V;温度系数:X5R;",
+  "pins": [
+   "2:2",
+   "1:1"
+  ]
+ },
+ {
+  "ref": "C2",
+  "lcscName": "10uF ±10% 25V",
+  "c": "C15850",
+  "mfr": "SAMSUNG(三星)",
+  "mfrPart": "CL21A106KAYNNNE",
+  "footprint": "0805",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html",
+  "desc": "容值:10uF;精度:±10%;额定电压:25V;温度系数:X5R;",
+  "pins": [
+   "2:2",
+   "1:1"
+  ]
+ },
+ {
+  "ref": "C3",
+  "lcscName": "100nF ±10% 50V",
+  "c": "C14663",
+  "mfr": "YAGEO(国巨)",
+  "mfrPart": "CC0603KRX7R9BB104",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+  "desc": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+  "pins": [
+   "1:1",
+   "2:2"
+  ]
+ },
+ {
+  "ref": "C4",
+  "lcscName": "100nF ±10% 50V",
+  "c": "C14663",
+  "mfr": "YAGEO(国巨)",
+  "mfrPart": "CC0603KRX7R9BB104",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+  "desc": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+  "pins": [
+   "1:1",
+   "2:2"
+  ]
+ },
+ {
+  "ref": "D1",
+  "lcscName": "超低漏电流、低钳位电压的ESD、EFT、浪涌防护器件",
+  "c": "C2687116",
+  "mfr": "UMW(友台半导体)",
+  "mfrPart": "USBLC6-2SC6",
+  "footprint": "SOT-23-6",
+  "partClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/USBLC6-2SC6/2790619.html",
+  "desc": "极性:-;反向工作电压(Vrwm):5V;钳位电压:15V;峰值脉冲电流(Ipp):6A@8/20us;峰值脉冲功率(Ppp):150W@8/20us;击穿电压(VBR):6V;",
+  "pins": [
+   "1:I/O1",
+   "2:GND",
+   "3:I/O2",
+   "4:I/O2",
+   "5:VBUS",
+   "6:I/O1"
+  ]
+ },
+ {
+  "ref": "D2",
+  "lcscName": "0603 红灯 高亮",
+  "c": "C2286",
+  "mfr": "KENTO",
+  "mfrPart": "KT-0603R",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/KT-0603R/2659.html",
+  "desc": "灯头类型:1.6mmx0.8mm方形灯头;发光颜色:红色;正向压降(Vf):1.8V~2.4V;功率:40mW;正向电流:20mA;波长:615nm~630nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:300mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;",
+  "pins": [
+   "2:K",
+   "1:A"
+  ]
+ },
+ {
+  "ref": "D3",
+  "lcscName": "翠绿 停产",
+  "c": "C72043",
+  "mfr": "EVERLIGHT(亿光)",
+  "mfrPart": "19-217/GHC-YR1S2/3T",
+  "footprint": "0603",
+  "partClass": "Extended Part",
+  "datasheet": null,
+  "desc": "灯头类型:-;发光颜色:翠绿色;正向压降(Vf):3.3V;功率:110mW;测试电流:20mA;波长:520nm~535nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:199mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;",
+  "pins": [
+   "2:A",
+   "1:C"
+  ]
+ },
+ {
+  "ref": "J1",
+  "lcscName": "Type-C-TOP",
+  "c": "C9900004366",
+  "mfr": null,
+  "mfrPart": "Type-C-TOP",
+  "footprint": "Type-C16P",
+  "partClass": "Extended Part",
+  "datasheet": null,
+  "desc": null,
+  "pins": [
+   "20:20",
+   "19:19",
+   "18:18",
+   "17:17",
+   "A4B9:VBUS",
+   "B8:SBU2",
+   "B7:DN2",
+   "B6:DP2",
+   "B5:CC2",
+   "B4A9:VBUS",
+   "B1A12:GND",
+   "A8:SBU1",
+   "A7:DN1",
+   "A6:DP1",
+   "A5:CC1",
+   "A1B12:GND"
+  ]
+ },
+ {
+  "ref": "J2",
+  "lcscName": "1x6P 间距:2.54mm 方针 直插",
+  "c": "C492405",
+  "mfr": "XFCN(兴飞)",
+  "mfrPart": "PZ254V-11-06P",
+  "footprint": "插件,P=2.54mm",
+  "partClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PZ254V-11-06P/502961.html",
+  "desc": "插针结构:1x6P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:6P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
+  "pins": [
+   "1:1",
+   "2:2",
+   "3:3",
+   "4:4",
+   "5:5",
+   "6:6"
+  ]
+ },
+ {
+  "ref": "JP1",
+  "lcscName": "1x3P 间距:2.54mm 方针 直插",
+  "c": "C2937625",
+  "mfr": "XFCN(兴飞)",
+  "mfrPart": "PZ254V-11-03P",
+  "footprint": "插件,P=2.54mm",
+  "partClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PZ254V-11-03P/3293280.html",
+  "desc": "插针结构:1x3P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
+  "pins": [
+   "1:1",
+   "2:2",
+   "3:3"
+  ]
+ },
+ {
+  "ref": "JP2",
+  "lcscName": "1x2P 间距:2.54mm 方针 直插",
+  "c": "C492401",
+  "mfr": "XFCN(兴飞)",
+  "mfrPart": "PZ254V-11-02P",
+  "footprint": "插件,P=2.54mm",
+  "partClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PZ254V-11-02P/502957.html",
+  "desc": "插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
+  "pins": [
+   "1:1",
+   "2:2"
+  ]
+ },
+ {
+  "ref": "R1",
+  "lcscName": "厚膜电阻 5.1kΩ ±1%",
+  "c": "C23186",
+  "mfr": "UNI-ROYAL(厚声)",
+  "mfrPart": "0603WAF5101T5E",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html",
+  "desc": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+  "pins": [
+   "2:2",
+   "1:1"
+  ]
+ },
+ {
+  "ref": "R2",
+  "lcscName": "厚膜电阻 5.1kΩ ±1%",
+  "c": "C23186",
+  "mfr": "UNI-ROYAL(厚声)",
+  "mfrPart": "0603WAF5101T5E",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html",
+  "desc": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+  "pins": [
+   "2:2",
+   "1:1"
+  ]
+ },
+ {
+  "ref": "R3",
+  "lcscName": "厚膜电阻 470Ω ±1%",
+  "c": "C23179",
+  "mfr": "UNI-ROYAL(厚声)",
+  "mfrPart": "0603WAF4700T5E",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF4700T5E/23906.html",
+  "desc": "电阻类型:厚膜电阻;阻值:470Ω;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+  "pins": [
+   "2:2",
+   "1:1"
+  ]
+ },
+ {
+  "ref": "R4",
+  "lcscName": "厚膜电阻 470Ω ±1%",
+  "c": "C23179",
+  "mfr": "UNI-ROYAL(厚声)",
+  "mfrPart": "0603WAF4700T5E",
+  "footprint": "0603",
+  "partClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF4700T5E/23906.html",
+  "desc": "电阻类型:厚膜电阻;阻值:470Ω;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+  "pins": [
+   "2:2",
+   "1:1"
+  ]
+ },
+ {
+  "ref": "U1",
+  "lcscName": "USB转串口芯片",
+  "c": "C84681",
+  "mfr": "WCH(沁恒)",
+  "mfrPart": "CH340C",
+  "footprint": "SOP-16",
+  "partClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CH340C/85852.html",
+  "desc": "应用功能:收发器;USB协议版本:USB 2.0;通道数:-;数据速率:2Mbps;",
+  "pins": [
+   "1:GND",
+   "2:TXD",
+   "3:RXD",
+   "4:V3",
+   "5:D+",
+   "6:D-",
+   "7:NC.",
+   "8:OUT#",
+   "9:CTS#",
+   "10:DSR#",
+   "11:RI#",
+   "12:DCD#",
+   "13:DTR#",
+   "14:RTS#",
+   "15:R232",
+   "16:VCC"
+  ]
+ },
+ {
+  "ref": "U2",
+  "lcscName": "3.3V 500mA 6V",
+  "c": "C82942",
+  "mfr": "MICRONE(南京微盟)",
+  "mfrPart": "ME6211C33M5G-N",
+  "footprint": "SOT-23-5",
+  "partClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/ME6211C33M5G-N/84106.html",
+  "desc": "输出极性:正极;工作电压:6V;输出电压:3.3V;输出电压:3.3V;输出电流:500mA;电源纹波抑制比(PSRR):70dB@(1kHz);输出类型:固定;",
+  "pins": [
+   "1:VIN",
+   "2:VSS",
+   "3:CE",
+   "4:NC",
+   "5:VOUT"
+  ]
+ }
+]

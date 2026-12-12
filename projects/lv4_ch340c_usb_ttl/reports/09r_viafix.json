@@ -1,0 +1,2 @@
+
+{"ok":true,"value":{"log":{"badVias":[{"id":"ec48d25e2e9ff946","x":348.1291157502775,"y":639.1183766360766,"dmin":1.4,"worst":"C1.1"}],"gndVias":5,"killed":[{"seg":[[348.1291157502775,639.1183766360766],[335.7791471192605,626.7684080050595]],"who":"C1.1"}]},"p1":false,"p2":false,"vioCount":2,"vios":[{"type":"Safe Spacing","o1":"SMD Pad","o2":"Slot Region","pos":[287.5,259.9],"min":0.4921271193453743,"clr":0.6},{"type":"Safe Spacing","o1":"SMD Pad","o2":"Slot Region","pos":[287.5,488.1],"min":0.4921271193453743,"clr":0.6}],"ratlines":-1},"logs":[],"durationMs":13845}

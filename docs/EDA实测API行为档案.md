@@ -72,6 +72,37 @@
 - **结论**：写回能力不应被视为"所有图元类型已端到端实测"；评审若要实测 via 写回，
   需在可写无头会话上重跑 `lceda write-back`。
 
+### 9. 设计规则与网络类：只能"引用"，不能"新建"（2026-12-12 Lv.4 实测）
+
+- `pcb_Drc.getCurrentRuleConfiguration()` → 返回 `{config: {Spacing/Physics/Plane/Expansion/Copper Analysis/...}}`，
+  每组规则是**命名规则集**（如 `Physics.Track.copperThickness1oz`），带 `editName / unit / isSetDefault / form`。
+- `pcb_Drc.getNetRules()` → 13 条 per-net 记录，字段 `type / name / Safe Spacing / Track / Differential Pair /
+  Net Length Tolerance / targetNet …`。**字段值是"规则集名称引用"**，不是规则内容。
+- `pcb_Drc.overwriteNetRules(list)` → 返回 `true`，但**只有指向已存在规则集名的字段会持久化**
+  （实测把 `Track` 置为 `'copperThickness1oz'` 回读成功）；其余字段（`Differential Pair`、`Net Length Tolerance`、
+  `targetNet`、`type`）一律回读为 `default` / `null` / `'net'`，**静默丢弃**。
+- `pcb_Drc.createNetClass(name, ?, ?)`（`length=3`）→ 六种参数形态全部返回 `undefined`，
+  `getAllNetClasses()` 恒为 `[]`；`addNetToNetClass` 同理空实现。
+- `pcb_Drc.saveRuleConfiguration(cfg)` / `saveRuleConfiguration()` → 均返回 `false`。
+- `overwriteNetRules` 返回 `true` 只代表"调用成功"，**不代表落盘**，必须回读校验。
+- **结论**：本桥接无法建立差分对配对关系或自定义网络类；差分对等规则改由 lcv 侧
+  `solvers/diffpair.py` 做几何强制复核（`check('diff-pair')`）。
+
+### 10. PCB 侧其它可用/不可用能力（2026-12-12 Lv.4 实测）
+
+- **可用**：`pcb_Document.autoRouting()`（内置自动布线器，13 网络 53 秒完成）、`clearRouting()`、
+  `autoLayout()`、`getAutoRoutingUserConfig()`、`getRatlines()`、`startCalculatingRatline()`、
+  `pcb_PrimitivePour.rebuildAllCopperRegions()`、`pcb_ManufactureData.getPdfFile(name, SINGLE_PAGE_PDF)`。
+- **可用**：`pcb_PrimitiveComponent.getAllPinsByPrimitiveId(compId)` 是取焊盘的唯一入口
+  （不存在 `pcb_PrimitivePad.getByParentComponent`）。
+- **不可用**：`pcb_PrimitiveLine.get(id)` 的字段是 `startX/startY/endX/endY`（**不是** `x1/y1/x2/y2`），
+  用错会拿到 `undefined` 并让下游 `create` 报"坐标必须是有限数值"。
+- **不可用**：`pcb_Dfm.checkDfm()` → `SYS_ApiError: DFM 仅在私有化构建可用`（`reason=NOT_PRIVATE`）。
+- **不可用**：视图缩放类 API（`zoomToBoard / zoomFit / fitToBoard / setZoom`…）在 `pcb_Document` /
+  `dmt_EditorControl` 上均不存在；截图只能靠外部桌面截图 + 滚轮缩放。
+- **空规则**：本环境的 `Silkscreen Analysis`（Silkscreen to Pad / to Hole / Line Width）规则表为 `[]`，
+  **DRC 不检查丝印压焊盘**；需要自写几何自检（见 `projects/lv4_ch340c_usb_ttl/scripts/17b_silk_check.js`）。
+
 ## 未能实测的方向（如实留白）
 
 - **Gerber 制造包导出**：API 在本环境不可用，制造核验仍使用工作区预置的真实 Gerber.zip。

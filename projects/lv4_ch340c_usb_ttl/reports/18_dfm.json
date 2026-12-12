@@ -1,0 +1,2 @@
+
+{"ok":true,"value":{"avail":{"available":false,"reason":"NOT_PRIVATE","buildType":"online"},"rules":{"err":"SYS_ApiError: DFM 仅在私有化构建可用"},"res":{"err":"SYS_ApiError: DFM 仅在私有化构建可用"}},"logs":[],"durationMs":822}
