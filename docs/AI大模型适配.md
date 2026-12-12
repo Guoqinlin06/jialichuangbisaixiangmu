@@ -170,7 +170,7 @@ Agent 侧启动 `lcv mcp serve`（stdio 传输）后，按各平台要求接入�
 - 纯标准库 `urllib` 实现，零第三方依赖（符合项目约束，见 `pyproject.toml`）；
 - 代码：`src/lcv/llm/`（适配层）、`src/lcv/ai.py`（AI 能力，支持多轮）、`src/lcv/agent.py`（Function Calling 闭环）、`src/lcv/sdk.py`（SDK AI 方法）、`mcp_server.py::build_agent_manifest`（被调用清单）；
 - 测试：`tests/test_llm.py`（注册表完整性、无 key 降级、请求构造、Ollama 空 key、畸形响应、AI prompt、manifest 一致性、动态发现、任意模型直通、推理模型 temperature 兼容、400 兜底重试、瞬时错误重试、密钥脱敏、数据披露判据、content=null、usage 类型、嵌套案例结论、端到端 12 份报告链路）+ `tests/test_sdk_ai.py`（SDK AI 方法/无 check 报错/多轮问答/无 key 降级）+ `tests/test_agent.py`（工具定义/function calling 解析/工具执行/闭环/边界），全部 mock 或本地假端点，无真实网络；
-- 全量回归 270 项通过。
+- 全量回归 275 项通过。
 
 ## 六、边界与诚实披露
 

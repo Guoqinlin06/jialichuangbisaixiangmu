@@ -26,22 +26,39 @@ def _load(name: str) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def _selfcheck() -> tuple[bool, int, int]:
+def _selfcheck() -> tuple[bool, int, int, int, int]:
+    """返回 (16项是否全通过, 自检唯一测试数, 自检模块数, 全量测试数, 全量模块数)。
+
+    两个口径必须分开写：自检只覆盖 ACCEPTANCE 引用的模块；ci_run_tests
+    覆盖全部测试模块（含 diffpair / llm / agent 等）。此前文档混用 161/185/270/275
+    四个数字，评审交叉核对时对不上。
+    """
+    import ci_run_tests as ci
     import selfcheck_acceptance as sc
     sc._CACHE.clear()  # 每次生成报告都重新计数，不复用外部调用残留
+    # 先把 CI 全量模块跑一遍，复用 _CACHE，避免同一模块执行两次
+    for mod in ci.MODULES:
+        sc._run_tests([mod])
+    full_p = sum(sc._CACHE[m][0] for m in ci.MODULES if m in sc._CACHE)
+    full_f = sum(sc._CACHE[m][1] for m in ci.MODULES if m in sc._CACHE)
+
     all_ok = True
+    acceptance_modules: set[str] = set()
     for code in sorted(sc.ACCEPTANCE):
         desc, mods, evidence = sc.ACCEPTANCE[code]
         _, f, _ = sc._run_tests(mods)
+        acceptance_modules.update(mods)
         miss = sc._check_evidence(evidence)
         all_ok = all_ok and (f == 0 and not miss)
     # 唯一测试数（每模块只计一次），不是逐项引用累加
-    unique_p = sum(v[0] for v in sc._CACHE.values())
-    return all_ok, unique_p, len(sc._CACHE)
+    unique_p = sum(sc._CACHE[m][0] for m in acceptance_modules if m in sc._CACHE)
+    if full_f:
+        all_ok = False
+    return all_ok, unique_p, len(acceptance_modules), full_p, len(ci.MODULES)
 
 
 def main() -> int:
-    ok, tests_run, modules = _selfcheck()
+    ok, tests_run, modules, full_tests, full_modules = _selfcheck()
     d = _load("diff.json")
     a = _load("advanced_report.json")
     v = _load("verify_report.json")
@@ -54,8 +71,17 @@ def main() -> int:
         f"> 生成时间：{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · "
         f"来源：本仓库 `outputs/` 真实报告，非人工填写",
         "",
-        f"**总判定：{'自检 16 项全通过（含 8.2 的仓库/README/话题/案例部分；演示视频按作者要求暂缓）' if ok else '存在未通过项'}** · "
-        f"自检唯一测试 {tests_run} 项（覆盖 {modules} 个模块，模块只跑一次）",
+        f"**总判定：{'自检 16 项全通过（含 8.2 的仓库/README/话题/案例部分；演示视频按作者要求暂缓）' if ok else '存在未通过项'}**",
+        "",
+        "## 测试口径（两个数字不可混用）",
+        "",
+        "| 口径 | 测试数 | 模块数 | 用途 |",
+        "|---|---|---|---|",
+        f"| 全量回归（`ci_run_tests.py`） | {full_tests} | {full_modules} | CI 门禁；所有测试模块 |",
+        f"| 自检唯一测试（16 项验收） | {tests_run} | {modules} | 每项验收引用的模块去重后，模块只跑一次 |",
+        "",
+        "> README / 话题文案一律引用全量回归数；自检报告引用唯一数。历史上二者混用产生过 "
+        "161 / 185 / 270 / 275 四个数字，现已统一由本脚本从真实执行结果生成。",
         "",
         "## 关键指标（来自真实报告）",
         "",
@@ -92,7 +118,8 @@ def main() -> int:
     out = ROOT / "docs" / "验收报告.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     print(f"[written] {out.relative_to(ROOT)}")
-    print(f"总判定: {'PASS' if ok else 'FAIL'} | 唯一测试 {tests_run} 项 / {modules} 模块")
+    print(f"总判定: {'PASS' if ok else 'FAIL'} | 全量回归 {full_tests} 项 / {full_modules} 模块 "
+          f"| 自检唯一 {tests_run} 项 / {modules} 模块")
     return 0 if ok else 1
 
 
