@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>Lv.3 AMS1117 3.3V 电源模块 · lcv 分级测试集</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;margin:0;padding:24px;line-height:1.6}
+h1{color:#e6edf3}h2{color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin-top:0}
+h3{color:#79c0ff;margin:18px 0 8px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:16px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #30363d;padding:8px;text-align:left;font-size:13px;vertical-align:top}
+th{background:#21262d;color:#79c0ff}
+img{width:100%;max-width:1200px;border:1px solid #30363d;border-radius:6px;background:#fff}
+.formula{background:#010409;padding:16px;border-radius:6px;color:#79c0ff;font-size:14px;white-space:pre-wrap;font-family:Consolas,Menlo,monospace}
+.ok{color:#3fb950;font-weight:bold}.warn{color:#d29922;font-weight:bold}.bad{color:#f85149;font-weight:bold}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.kpi div{flex:1;min-width:180px;background:#010409;border:1px solid #30363d;border-radius:8px;padding:14px}
+.kpi b{display:block;font-size:26px;color:#3fb950}
+.kpi span{font-size:12px;color:#8b949e}
+code{background:#010409;padding:2px 6px;border-radius:4px;color:#79c0ff}
+.trap{border-left:4px solid #d29922}
+</style></head>
+<body>
+<h1>Lv.3 · AMS1117 3.3V 电源模块</h1>
+<p>分级测试集第 3 关 · 考察大电流线宽 / 散热铺铜与过孔 / 功耗估算 · 工程 <code>lv3-ams1117-psu</code> · 2 层 25×20 mm</p>
+
+<div class="panel">
+<h2>结论速览</h2>
+<div class="kpi">
+<div><b>0.6 A</b><span>连续可用电流（Ta ≤ 60°C，留 25% 余量）</span></div>
+<div><b>0.8 A</b><span>峰值可用电流（Ta ≤ 25°C，短时）</span></div>
+<div><b>0.84 W</b><span>LDO 满载功耗 @0.6A</span></div>
+<div><b>0 / 0</b><span>ERC 错误 / DRC 违规</span></div>
+<div><b>8 / 8</b><span>BOM 行有立创 C 编号（4 行基础库料）</span></div>
+</div>
+</div>
+
+<div class="panel trap">
+<h2>⚠️ 陷阱：防反接二极管的压降吃掉了 LDO 的压差余量</h2>
+<p>AMS1117-3.3 的压差 <code>Vdo = 1.1 V @800 mA</code>（立创库器件属性实测），
+所以 LDO 正常工作的最低输入电压是 <b>3.3 + 1.1 = 4.40 V</b>。
+而 SS34 串联在输入端，先吃掉 0.30 V。</p>
+<table>
+<tr><th>场景</th><th>5V 源</th><th>D1 压降</th><th>到达 LDO 的 VIN</th><th>相对 4.40 V 余量</th><th>结论</th></tr>
+<tr><td>标称</td><td>5.00 V</td><td>0.30 V</td><td>4.70 V</td><td class="ok">+0.30 V</td><td class="ok">正常</td></tr>
+<tr><td>USB −5%</td><td>4.75 V</td><td>0.30 V</td><td>4.45 V</td><td class="warn">+0.05 V</td><td class="warn">几乎无余量</td></tr>
+<tr><td>USB −5% + Vf 最坏</td><td>4.75 V</td><td>0.35 V</td><td>4.40 V</td><td class="warn">0.00 V</td><td class="warn">临界，负载一波动就掉压</td></tr>
+<tr><td>换硅管 1N4007</td><td>5.00 V</td><td>0.90 V</td><td>4.10 V</td><td class="bad">−0.30 V</td><td class="bad">LDO 掉出稳压，输出低于 3.3 V</td></tr>
+</table>
+<p><b>这块板子的实际可用输入下限是 4.75 V，不要用 5V±10% 的电源。</b>
+选肖特基 SS34 而不是 1N4007，正是为了保住这 0.30 V 余量。</p>
+</div>
+
+<div class="panel">
+<h2>满载功耗与结温（验收要求）</h2>
+<div class="formula">P_LDO = (VIN − VOUT) × I = (4.70 − 3.30) × I = 1.40 V × I
+P_D1  = Vf × I           = 0.30 V × I
+Tj    = Ta + P_LDO × θJA(SOT-223 ≈ 60 °C/W)</div>
+<table>
+<tr><th>负载电流 I</th><th>P_LDO</th><th>P_D1</th><th>整板耗散</th><th>Tj @25°C</th><th>Tj @60°C</th></tr>
+<tr><td>0.6 A（连续设计值）</td><td>0.84 W</td><td>0.18 W</td><td>1.03 W</td><td class="ok">75.4 °C</td><td class="ok">110.4 °C</td></tr>
+<tr><td>0.8 A（峰值）</td><td>1.12 W</td><td>0.24 W</td><td>1.37 W</td><td class="ok">92.2 °C</td><td class="bad">127.2 °C ✗</td></tr>
+<tr><td>1.0 A（芯片上限）</td><td>1.40 W</td><td>0.30 W</td><td>1.71 W</td><td class="ok">109.0 °C</td><td class="bad">144.0 °C ✗</td></tr>
+</table>
+<div class="formula">热限制反解（Ta = 60 °C）：I_max = (125 − 60) / (60 × 1.40) = 0.774 A
+留 25% 降额余量：0.774 × 0.775 ≈ 0.60 A</div>
+<p><b>芯片标称 1 A，但受 1.1 V 压差与 SOT-223 热阻限制，本板不能长期跑 1 A。</b>
+指示灯支路：<code>I_LED = (3.3 − 2.0) / 330Ω ≈ 3.9 mA</code>。</p>
+</div>
+
+<div class="panel">
+<h2>大电流线宽（lcv IPC-2152 核验驱动）</h2>
+<div class="formula">lcv 载流模型：capacity = 0.02 × W_mil × copper_oz × √(ΔT/10)   （1 oz / ΔT = 10 °C ≈ 0.02 A/mil）</div>
+<table>
+<tr><th>线宽</th><th>载流能力</th><th>设计电流 0.6 A</th><th>结论</th></tr>
+<tr><td>20 mil（0.51 mm）</td><td>0.40 A</td><td>&lt; 0.6 A</td><td class="bad">lcv 判为瓶颈（第一版 17 条走线全部命中）</td></tr>
+<tr><td><b>40 mil（1.02 mm）</b></td><td><b>0.80 A</b></td><td>≥ 0.6 A</td><td class="ok">余量 33%，并覆盖 0.8 A 峰值</td></tr>
+<tr><td>10 mil（LED_A 支路）</td><td>0.20 A</td><td>3.9 mA</td><td class="ok">余量 50 倍</td></tr>
+</table>
+<p>复检：<code>lcv check thermal</code> @0.6 A → <span class="ok">瓶颈 0 条</span>；@0.8 A → <span class="ok">瓶颈 0 条</span>。</p>
+</div>
+
+<div class="panel">
+<h2>散热焊盘铺铜与散热过孔</h2>
+<p class="warn">⚠️ 关键：AMS1117-3.3 的散热片（pin4 / tab）内部接的是 <b>VOUT</b>，不是 GND。散热铜皮必须挂 3V3，挂 GND 会把输出短路到地。</p>
+<ul>
+<li>U1 散热片焊盘（92.1 × 141.7 mil）<b>顶、底两层各铺一块 3V3 铜皮</b>（114 × 128 mil），优先级高于底层 GND 铺铜</li>
+<li>散热片焊盘内打 <b>4 个散热过孔</b>（12 mil 孔径 / 24 mil 外径），把顶层热量导到底层铜皮</li>
+<li>底层整板 <b>GND 铺铜</b>（内缩 20 mil）同时承担回流与散热</li>
+<li>4 个 SMD 地焊盘（C1.2 / U1.1 / C2.2 / D2.1）各打一个 GND 过孔接入底层地平面</li>
+</ul>
+<p>lcv 导出统计：铺铜总面积 734 352 mil²（约 473 mm²），过孔 8 个，走线总长 1743 mil。</p>
+</div>
+
+<div class="panel"><h2>PCB（嘉立创 EDA 实际截图，25×20 mm，2 层）</h2>
+<img src="reports/eda_pcb.png" alt="PCB 编辑器截图">
+<p>丝印：8 个位号统一 0° 正放 + CENTER 对齐；另加 5V / GND / 3V3 / GND 接口标注与板名 AMS1117-3.3；全部避开焊盘、走线与封装轮廓线。</p>
+</div>
+
+<div class="panel"><h2>原理图（嘉立创 EDA 实际截图）</h2>
+<img src="reports/eda_sch.png" alt="原理图编辑器截图"></div>
+
+<div class="panel"><h2>lcv 渲染</h2>
+<h3>原理图（lcv.render）</h3><img src="reports/schematic.svg" alt="lcv 原理图渲染">
+<h3>PCB（lcv.render）</h3><img src="reports/pcb.svg" alt="lcv PCB 渲染">
+</div>
+
+<div class="panel"><h2>BOM（8/8 行有立创 C 编号）</h2>
+<table>
+<tr><th>位号</th><th>器件</th><th>立创C编号</th><th>封装</th><th>库类型</th><th>说明</th></tr>
+<tr><td>U1</td><td>AMS1117-3.3 LDO（Vdo=1.1V@800mA）</td><td>C6186</td><td>SOT-223</td><td class="ok">Basic Part</td><td>5V→3.3V 稳压，散热片=3V3</td></tr>
+<tr><td>D1</td><td>SS34-SMA 肖特基 3A/40V</td><td>C9900004127</td><td>SMA</td><td>Extended</td><td>串联防反接</td></tr>
+<tr><td>C1</td><td>CL21A106KAYNNNE 10µF 25V X5R</td><td>C15850</td><td>C0805</td><td class="ok">Basic Part</td><td>LDO 输入去耦</td></tr>
+<tr><td>C2</td><td>CL21A226MAQNNNE 22µF 25V X5R</td><td>C45783</td><td>C0805</td><td class="ok">Basic Part</td><td>LDO 输出电容（稳定性要求）</td></tr>
+<tr><td>R1</td><td>0603WAF3300T5E 330Ω ±1%</td><td>C23138</td><td>R0603</td><td class="ok">Basic Part</td><td>指示灯限流</td></tr>
+<tr><td>D2</td><td>红色 LED 0603</td><td>C9900005314</td><td>LED0603</td><td>Extended</td><td>3.3V 电源指示</td></tr>
+<tr><td>J1</td><td>2P 2.54mm 单排针</td><td>C9900015265</td><td>HDR1X2</td><td>Extended</td><td>5V 输入</td></tr>
+<tr><td>J2</td><td>2P 2.54mm 单排针</td><td>C9900015265</td><td>HDR1X2</td><td>Extended</td><td>3.3V 输出</td></tr>
+</table>
+</div>
+
+<div class="panel"><h2>验收逐条</h2>
+<table>
+<tr><th>验收项</th><th>结果</th><th>说明</th></tr>
+<tr><td>5V 输入转 3.3V</td><td class="ok">通过</td><td>5 网络：VIN_5V / VIN / 3V3 / LED_A / GND</td></tr>
+<tr><td>防反接</td><td class="ok">通过</td><td>D1 SS34 串联，阳极朝输入（极性由原理图 SVG 反解确认）</td></tr>
+<tr><td>电源指示</td><td class="ok">通过</td><td>3V3 → R1 330Ω → D2 → GND，3.9 mA</td></tr>
+<tr><td>输入 10µF / 输出 22µF</td><td class="ok">通过</td><td>C1=C15850、C2=C45783</td></tr>
+<tr><td>2 层 25×20 mm</td><td class="ok">通过</td><td>板框 984 × 787 mil</td></tr>
+<tr><td>大电流线宽</td><td class="ok">通过</td><td>电源线 40 mil，lcv IPC-2152 复检 0 瓶颈</td></tr>
+<tr><td>散热铺铜 + 散热过孔</td><td class="ok">通过</td><td>tab 顶/底双层 3V3 铜皮 + 4 散热过孔</td></tr>
+<tr><td>满载功耗 + 实际可用电流</td><td class="ok">通过</td><td>连续 0.6 A / 峰值 0.8 A</td></tr>
+<tr><td>压差余量陷阱</td><td class="ok">已发现并披露</td><td>余量 0.30 V，USB −5% 时归零，1N4007 直接失效</td></tr>
+<tr><td>原理图 ERC</td><td class="ok">0 错误</td><td>sch_Drc passed=true, violationCount=0</td></tr>
+<tr><td>PCB DRC</td><td class="ok">0 违规</td><td>18 走线 / 8 过孔 / 3 铺铜 / 8 器件</td></tr>
+<tr><td>BOM 带 C 编号</td><td class="ok">8/8</td><td>4 行基础库料</td></tr>
+<tr><td>网络命名规范</td><td class="ok">通过</td><td>VIN_5V（防反接前）/ VIN（防反接后）/ 3V3 / LED_A / GND</td></tr>
+<tr><td>丝印清晰可读</td><td class="ok">通过</td><td>位号统一正放，新增接口标注与板名，全部避让焊盘/走线/轮廓线</td></tr>
+<tr><td>嘉立创制造工艺</td><td class="warn">部分</td><td>DRC 0 违规 + 几何人工复核；DFM 接口本环境不可用（仅私有化构建）</td></tr>
+</table>
+</div>
+
+<div class="panel"><h2>如实披露的局限与风险</h2>
+<table>
+<tr><th>项</th><th>说明</th></tr>
+<tr><td>DFM 未执行</td><td><code>pcb_Dfm.checkDfm()</code> 返回 <code>DFM 仅在私有化构建可用</code>（<code>available=false, reason=NOT_PRIVATE</code>）。工艺符合性由 DRC + 人工几何复核保证。</td></tr>
+<tr><td>lcv 温升模型是趋势工具</td><td>FDM 峰值温升仅 0.01 °C（只算走线焦耳热，不含器件功耗）。<b>结温结论来自 θJA 解析计算</b>，θJA=60 °C/W 需热电偶/热像实测校准。</td></tr>
+<tr><td>输出电容 ESR 风险</td><td>AMS1117 属 PNP 型 LDO，输出电容 ESR 过低可能振荡。C2 为 22µF MLCC（ESR≈5 mΩ）偏低端。缓解：C2 支路串 0.5–1 Ω 或改钽电容。题目要求 22µF，故保留并披露。</td></tr>
+<tr><td>MLCC 直流偏压降额</td><td>C2 22µF/25V X5R 0805 在 3.3 V 偏置下有效容值约降 20–30%（→约 16 µF）。</td></tr>
+<tr><td>PDN 高频阻抗</td><td>lcv 集总 RLC 模型：1–2000 MHz 内最大阻抗 28.9 Ω，19.7 MHz 以上超 0.275 Ω 目标（122 个频点）。未含 25×20 mm 铺铜低电感贡献，属保守估计。</td></tr>
+<tr><td>无过流保护</td><td>仅靠 AMS1117 内部限流（1 A 典型）与热关断，输入端未加保险丝。</td></tr>
+</table>
+</div>
+
+<div class="panel"><h2>本轮对 lcv 项目本身的修复（2 处）</h2>
+<table>
+<tr><th>文件</th><th>缺陷</th><th>修复</th></tr>
+<tr><td><code>src/lcv/render.py::render_pcb</code></td><td>只接受线段对象格式板框，遇到规范扁平稳态数组抛 <code>AttributeError: 'int' object has no attribute 'get'</code></td><td>新增 <code>_outline_points</code> / <code>_pour_points</code> 归一化；补铺铜/过孔绘制、按线宽比例映射走线粗细、网络图例、<b>Y 轴翻转</b>（EDA 板坐标 Y 向上，SVG Y 向下）</td></tr>
+<tr><td><code>src/lcv/render.py::render_schematic</code></td><td>网络引脚只支持 <code>["REF","PAD"]</code>，遇到 <code>"REF.PAD"</code> 抛 <code>ValueError: too many values to unpack</code></td><td>新增 <code>_split_pin()</code>，兼容二元组 / 字典 / 点号简写</td></tr>
+</table>
+<p>全量回归：<code>PYTHONPATH=src python scripts/ci_run_tests.py</code> → <span class="ok">270 项测试全部通过</span>。</p>
+</div>
+
+<div class="panel"><h2>交付物</h2>
+<table>
+<tr><th>文件</th><th>内容</th></tr>
+<tr><td><code>reports/eda_pcb.png</code> / <code>eda_sch.png</code></td><td>嘉立创 EDA 实际编辑器截图</td></tr>
+<tr><td><code>reports/lv3_pcb.pdf</code> / <code>sch_eda.svg</code></td><td>EDA 导出的 PCB PDF 与原理图 SVG</td></tr>
+<tr><td><code>reports/schematic.svg</code> / <code>pcb.svg</code></td><td>lcv.render 渲染</td></tr>
+<tr><td><code>reports/bom.md</code></td><td>8 行带 C 编号 BOM</td></tr>
+<tr><td><code>reports/graph.json</code> / <code>net_pins.json</code></td><td>lcv 语义图与网络-引脚映射</td></tr>
+<tr><td><code>reports/14_lcv_check.json</code></td><td>lcv thermal / return-path / pdn 核验</td></tr>
+<tr><td><code>reports/06_sch_drc.json</code> / <code>10_drc.json</code></td><td>ERC / DRC 报告</td></tr>
+<tr><td><code>SELFCHECK.md</code></td><td>完整自检报告（含压差陷阱、功耗、结温、排障记录）</td></tr>
+<tr><td><code>scripts/</code></td><td>完整建工程脚本链（含排障脚本 13a–13e、丝印整理 17a–17c）</td></tr>
+</table>
+</div>
+</body></html>

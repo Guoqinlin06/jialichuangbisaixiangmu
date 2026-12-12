@@ -1,0 +1,116 @@
+{
+ "summary": {
+  "name": "Lv3-AMS1117电源模块",
+  "source": "cli",
+  "hash": "d898aeb5314330da18219cb588f476271b86204a041754e3538de9ebdd3c198b",
+  "hash_short": "d898aeb5314330da",
+  "netlist_signature": "6afe8660f8f2fafdf5fc8f38c74a4ccfc8b977bfb81e527706b7194a13e4c205",
+  "netlist_signature_short": "6afe8660f8f2fafd",
+  "metrics": {
+   "component_count": 8,
+   "net_count": 5,
+   "track_total_length_mil": 1743.4,
+   "pour_total_area_mil2": 734352.0,
+   "via_count": 8
+  }
+ },
+ "thermal_0p6A": {
+  "ambient_c": 25.0,
+  "peak_temperature_c": 25.01,
+  "temperature_rise_c": 0.01,
+  "hotspot_grid": [
+   8,
+   1
+  ],
+  "heat_source_count": 18,
+  "bottlenecks": [],
+  "bottleneck_count": 0,
+  "source_scale": 20.0,
+  "copper_area_mil2": 734352.0,
+  "area_factor": 1.0,
+  "method": "Joule + 2D steady FDM (Jacobi) + IPC-2152 simplified; disclose vs thermocouple"
+ },
+ "thermal_0p8A_peak": {
+  "ambient_c": 25.0,
+  "peak_temperature_c": 25.02,
+  "temperature_rise_c": 0.02,
+  "hotspot_grid": [
+   8,
+   1
+  ],
+  "heat_source_count": 18,
+  "bottlenecks": [],
+  "bottleneck_count": 0,
+  "source_scale": 20.0,
+  "copper_area_mil2": 734352.0,
+  "area_factor": 1.0,
+  "method": "Joule + 2D steady FDM (Jacobi) + IPC-2152 simplified; disclose vs thermocouple"
+ },
+ "return_path": {
+  "splits": [],
+  "summary": {
+   "split_count": 0,
+   "total_split_length_mil": 0,
+   "nets_affected": [],
+   "with_near_return_via": 0
+  }
+ },
+ "pdn": {
+  "z_target_ohm": 0.275,
+  "ir_drop": {
+   "max_ir_drop_v": null,
+   "note": "未提供离散网格参数；简化 IR-Drop = I×R 见 ir_drop()"
+  },
+  "resonance_peaks": [],
+  "max_impedance_ohm": 28.9027,
+  "over_target_bands": [
+   [
+    19.67,
+    0.2841
+   ],
+   [
+    20.44,
+    0.2952
+   ],
+   [
+    21.23,
+    0.3067
+   ],
+   [
+    22.06,
+    0.3186
+   ],
+   [
+    22.92,
+    0.3311
+   ],
+   [
+    23.81,
+    0.344
+   ],
+   [
+    24.74,
+    0.3574
+   ],
+   [
+    25.7,
+    0.3713
+   ],
+   [
+    26.7,
+    0.3858
+   ],
+   [
+    27.74,
+    0.4008
+   ]
+  ],
+  "over_target_count": 122,
+  "capacitor_count": 2,
+  "freq_range_mhz": [
+   1.0,
+   2000.0
+  ],
+  "method": "lumped RLC + log sweep (disclose vs commercial PI)"
+ }
+}

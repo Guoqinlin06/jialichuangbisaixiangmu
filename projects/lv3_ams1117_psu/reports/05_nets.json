@@ -1,0 +1,2 @@
+
+{"ok":true,"value":{"added":18,"errors":[],"nets":[{"name":"VIN_5V","points":2},{"name":"VIN","points":3},{"name":"3V3","points":5},{"name":"LED_A","points":2},{"name":"GND","points":6}],"totalNets":5},"logs":[],"durationMs":635}

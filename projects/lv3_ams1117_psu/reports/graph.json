@@ -1,0 +1,584 @@
+{
+ "name": "Lv3-AMS1117电源模块",
+ "stackup": {
+  "layers": [
+   {
+    "id": 1,
+    "name": "TOP",
+    "kind": "signal",
+    "thickness": 0.035,
+    "copper_oz": 1
+   },
+   {
+    "id": 2,
+    "name": "BOTTOM",
+    "kind": "signal",
+    "thickness": 0.035,
+    "copper_oz": 1
+   }
+  ],
+  "board_thickness_mm": 1.6,
+  "reference_impedance_ohms": null
+ },
+ "components": [
+  {
+   "ref": "C1",
+   "x": 441,
+   "y": 512,
+   "rotation": 0,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "2",
+     "num": "2",
+     "net": "GND",
+     "x": 480.4,
+     "y": 512
+    },
+    {
+     "number": "1",
+     "num": "1",
+     "net": "VIN",
+     "x": 401.6,
+     "y": 512
+    }
+   ]
+  },
+  {
+   "ref": "C2",
+   "x": 768,
+   "y": 512,
+   "rotation": 0,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "2",
+     "num": "2",
+     "net": "GND",
+     "x": 807.4,
+     "y": 512
+    },
+    {
+     "number": "1",
+     "num": "1",
+     "net": "3V3",
+     "x": 728.6,
+     "y": 512
+    }
+   ]
+  },
+  {
+   "ref": "D1",
+   "x": 315,
+   "y": 276,
+   "rotation": 180,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "2",
+     "num": "2",
+     "net": "VIN_5V",
+     "x": 228.4,
+     "y": 276
+    },
+    {
+     "number": "1",
+     "num": "1",
+     "net": "VIN",
+     "x": 401.6,
+     "y": 276
+    }
+   ]
+  },
+  {
+   "ref": "D2",
+   "x": 866,
+   "y": 669,
+   "rotation": 180,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "1",
+     "num": "1",
+     "net": "GND",
+     "x": 895.5,
+     "y": 669.1
+    },
+    {
+     "number": "2",
+     "num": "2",
+     "net": "LED_A",
+     "x": 836.5,
+     "y": 668.9
+    }
+   ]
+  },
+  {
+   "ref": "J1",
+   "x": 98,
+   "y": 276,
+   "rotation": 90,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "1",
+     "num": "1",
+     "net": "VIN_5V",
+     "x": 98,
+     "y": 226
+    },
+    {
+     "number": "2",
+     "num": "2",
+     "net": "GND",
+     "x": 98,
+     "y": 326
+    }
+   ]
+  },
+  {
+   "ref": "J2",
+   "x": 886,
+   "y": 276,
+   "rotation": 90,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "1",
+     "num": "1",
+     "net": "3V3",
+     "x": 886,
+     "y": 226
+    },
+    {
+     "number": "2",
+     "num": "2",
+     "net": "GND",
+     "x": 886,
+     "y": 326
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "x": 728,
+   "y": 669,
+   "rotation": 0,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "2",
+     "num": "2",
+     "net": "LED_A",
+     "x": 757.7,
+     "y": 669
+    },
+    {
+     "number": "1",
+     "num": "1",
+     "net": "3V3",
+     "x": 698.3,
+     "y": 669
+    }
+   ]
+  },
+  {
+   "ref": "U1",
+   "x": 630,
+   "y": 276,
+   "rotation": 180,
+   "layer": 1,
+   "pins": [
+    {
+     "number": "1",
+     "num": "1",
+     "net": "GND",
+     "x": 513.1,
+     "y": 366.6
+    },
+    {
+     "number": "2",
+     "num": "2",
+     "net": "3V3",
+     "x": 513.1,
+     "y": 276
+    },
+    {
+     "number": "3",
+     "num": "3",
+     "net": "VIN",
+     "x": 513.1,
+     "y": 185.5
+    },
+    {
+     "number": "4",
+     "num": "4",
+     "net": "3V3",
+     "x": 746.9,
+     "y": 276
+    }
+   ]
+  }
+ ],
+ "nets": [
+  {
+   "name": "GND",
+   "net_class": "default"
+  },
+  {
+   "name": "3V3",
+   "net_class": "default"
+  },
+  {
+   "name": "VIN_5V",
+   "net_class": "default"
+  },
+  {
+   "name": "VIN",
+   "net_class": "default"
+  },
+  {
+   "name": "LED_A",
+   "net_class": "default"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "eb40808caac3a7a0",
+   "net": "VIN_5V",
+   "layer": 1,
+   "x1": 98,
+   "y1": 226,
+   "x2": 228.4,
+   "y2": 226,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "f26d4ad03cb25ff4",
+   "net": "VIN_5V",
+   "layer": 1,
+   "x1": 228.4,
+   "y1": 226,
+   "x2": 228.4,
+   "y2": 276,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "b7a821d8d9f8a933",
+   "net": "VIN",
+   "layer": 1,
+   "x1": 401.6,
+   "y1": 276,
+   "x2": 401.6,
+   "y2": 185.5,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "7e122e2fa03b0ed7",
+   "net": "VIN",
+   "layer": 1,
+   "x1": 401.6,
+   "y1": 185.5,
+   "x2": 513.1,
+   "y2": 185.5,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "ff50319dd7b90f5d",
+   "net": "VIN",
+   "layer": 1,
+   "x1": 401.6,
+   "y1": 276,
+   "x2": 401.6,
+   "y2": 512,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "0114bbd90ffb1992",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 746.9,
+   "y1": 276,
+   "x2": 746.9,
+   "y2": 226,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "2c56064ca142118c",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 746.9,
+   "y1": 226,
+   "x2": 886,
+   "y2": 226,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "a839f983a08d5556",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 728.6,
+   "y1": 276,
+   "x2": 728.6,
+   "y2": 512,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "091a9c4f80d46ce7",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 513.1,
+   "y1": 276,
+   "x2": 728.6,
+   "y2": 276,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "e1db1bb7d3af6f26",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 728.6,
+   "y1": 276,
+   "x2": 746.9,
+   "y2": 276,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "9fe0cb9293566b46",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 728.6,
+   "y1": 512,
+   "x2": 728.6,
+   "y2": 610,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "af39c9ba8fb18bca",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 728.6,
+   "y1": 610,
+   "x2": 698.3,
+   "y2": 610,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "a29dce919c0a520c",
+   "net": "3V3",
+   "layer": 1,
+   "x1": 698.3,
+   "y1": 610,
+   "x2": 698.3,
+   "y2": 669,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "017def5b2b093666",
+   "net": "LED_A",
+   "layer": 1,
+   "x1": 757.7,
+   "y1": 669,
+   "x2": 836.5,
+   "y2": 668.9,
+   "width": 10,
+   "locked": false
+  },
+  {
+   "id": "053eed734a52abb7",
+   "net": "GND",
+   "layer": 1,
+   "x1": 480.4,
+   "y1": 512,
+   "x2": 480.4,
+   "y2": 560,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "12032f874b22ef9e",
+   "net": "GND",
+   "layer": 1,
+   "x1": 513.1,
+   "y1": 366.6,
+   "x2": 513.1,
+   "y2": 420.6,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "f088da45755b3288",
+   "net": "GND",
+   "layer": 1,
+   "x1": 807.4,
+   "y1": 512,
+   "x2": 807.4,
+   "y2": 560,
+   "width": 40,
+   "locked": false
+  },
+  {
+   "id": "63d9d550d294962c",
+   "net": "GND",
+   "layer": 1,
+   "x1": 895.5,
+   "y1": 669.0999999999999,
+   "x2": 895.5,
+   "y2": 719.0999999999999,
+   "width": 40,
+   "locked": false
+  }
+ ],
+ "vias": [
+  {
+   "id": "8db2352c4a035df4",
+   "net": "GND",
+   "x": 480.4,
+   "y": 560,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "962809aabc09e902",
+   "net": "GND",
+   "x": 513.1,
+   "y": 420.6,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "6dcda978f29161a8",
+   "net": "GND",
+   "x": 807.4,
+   "y": 560,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "fcfa6611f6d819f0",
+   "net": "GND",
+   "x": 895.5,
+   "y": 719.0999999999999,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "986fc6dae85cdad7",
+   "net": "3V3",
+   "x": 714.9,
+   "y": 260,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "d5e9b7f564a991c5",
+   "net": "3V3",
+   "x": 778.9,
+   "y": 260,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "3c148b17cc2f3211",
+   "net": "3V3",
+   "x": 714.9,
+   "y": 292,
+   "diameter": 24,
+   "drill": 12
+  },
+  {
+   "id": "07632630231a0021",
+   "net": "3V3",
+   "x": 778.9,
+   "y": 292,
+   "diameter": 24,
+   "drill": 12
+  }
+ ],
+ "pours": [
+  {
+   "id": "31c9862980c42d43",
+   "net": "GND",
+   "layer": 2,
+   "polygon": [
+    20,
+    20,
+    964,
+    20,
+    964,
+    767,
+    20,
+    767,
+    20,
+    20
+   ],
+   "priority": 1,
+   "name": "GND铺铜-底"
+  },
+  {
+   "id": "834b95ac082e13c6",
+   "net": "3V3",
+   "layer": 1,
+   "polygon": [
+    689.9,
+    212,
+    803.9,
+    212,
+    803.9,
+    340,
+    689.9,
+    340,
+    689.9,
+    212
+   ],
+   "priority": 1,
+   "name": "U1散热铜皮-顶"
+  },
+  {
+   "id": "212f6744027639c7",
+   "net": "3V3",
+   "layer": 2,
+   "polygon": [
+    689.9,
+    212,
+    803.9,
+    212,
+    803.9,
+    340,
+    689.9,
+    340,
+    689.9,
+    212
+   ],
+   "priority": 3,
+   "name": "U1散热铜皮-底"
+  }
+ ],
+ "outline": [
+  0,
+  0,
+  0,
+  787,
+  984,
+  787,
+  984,
+  0,
+  0,
+  0
+ ],
+ "source": "cli",
+ "meta": {}
+}
