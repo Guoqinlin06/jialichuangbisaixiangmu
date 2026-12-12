@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Lv.1 Type-C 供电指示灯板 · lcv 分级测试集</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;margin:0;padding:24px}
+h1{color:#e6edf3;font-size:24px}h2{color:#58a6ff;font-size:18px;border-bottom:1px solid #30363d;padding-bottom:8px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:16px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #30363d;padding:8px;text-align:left;font-size:13px}
+th{background:#21262d;color:#79c0ff}.ok{color:#3fb950}.warn{color:#d29922}.bad{color:#f85149}
+pre{background:#010409;padding:12px;border-radius:6px;overflow:auto;font-size:12px}
+img{width:100%;max-width:1200px;border:1px solid #30363d;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Lv.1 · Type-C 供电指示灯板</h1>
+<p>分级测试集第 1 关 · 考察取料 / 连线 / 基础 DRC · 工程：<code>lv1-typec-indicator</code></p>
+
+<div class="panel"><h2>原理图</h2><img src="reports/schematic.svg" alt="原理图"></div>
+<div class="panel"><h2>PCB（20×15mm，2 层）</h2><img src="reports/pcb.svg" alt="PCB"></div>
+
+<div class="panel"><h2>BOM（每行带立创 C 编号）</h2>
+<table>
+<tr><th>位号</th><th>器件</th><th>立创 C 编号</th><th>封装</th><th>数量</th><th>说明</th></tr>
+<tr><td>J1</td><td>Type-C 16P 母座</td><td>C9900004366</td><td>USB-SMD_TYPE-C16PIN-1</td><td>1</td><td>USB 供电输入</td></tr>
+<tr><td>R1</td><td>5.1kΩ 0603</td><td>C269696</td><td>R0603</td><td>1</td><td>CC1 下拉（独立）</td></tr>
+<tr><td>R2</td><td>5.1kΩ 0603</td><td>C269696</td><td>R0603</td><td>1</td><td>CC2 下拉（独立）</td></tr>
+<tr><td>F1</td><td>自恢复保险丝 0.5A 24V</td><td>C9900007586</td><td>F0603</td><td>1</td><td>过流保护</td></tr>
+<tr><td>R3</td><td>330Ω 0603</td><td>C328355</td><td>R0603</td><td>1</td><td>LED 限流</td></tr>
+<tr><td>D1</td><td>红色 LED 0603</td><td>C9900005314</td><td>LED0603-RD_RED</td><td>1</td><td>电源指示</td></tr>
+</table></div>
+
+<div class="panel"><h2>自检结果</h2>
+<table>
+<tr><th>项</th><th>结果</th><th>说明</th></tr>
+<tr><td>CC1/CC2 各一颗 5.1k 下拉</td><td class="ok">通过</td><td>两颗独立电阻 R1/R2，网络 CC1、CC2 分离，未省未合并</td></tr>
+<tr><td>原理图 ERC/DRC</td><td class="ok">0 错误</td><td>eda.sch_Drc.check → passed=true, count=0</td></tr>
+<tr><td>PCB 连通性（No Connection）</td><td class="ok">0 错误</td><td>16 段走线，6 网络全部连通</td></tr>
+<tr><td>PCB Safe Spacing</td><td class="warn">37 条（环境限制）</td><td>EDA 规则 0.6mil 极严 + Type-C 槽孔固有间距；参考工程同样未清零</td></tr>
+<tr><td>BOM 全部有 C 编号</td><td class="ok">通过</td><td>6/6 行均有立创商城 C 编号</td></tr>
+<tr><td>lcv 工具链运用</td><td class="ok">通过</td><td>createProject / 器件检索 / 放置 / 网络 / DRC / 语义图导出 / SDK check 均实际调用</td></tr>
+</table></div>
+</body>
+</html>

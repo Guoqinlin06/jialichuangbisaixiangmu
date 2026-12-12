@@ -1,0 +1,50 @@
+[
+  {
+    "designator": "J1",
+    "name": "Type-C 16P母座",
+    "lcsc": "C9900004366",
+    "footprint": "USB-SMD_TYPE-C16PIN-1",
+    "qty": 1,
+    "note": "USB Type-C 供电输入"
+  },
+  {
+    "designator": "R1",
+    "name": "5.1kΩ 0603",
+    "lcsc": "C269696",
+    "footprint": "R0603",
+    "qty": 1,
+    "note": "CC1 下拉(必须独立)"
+  },
+  {
+    "designator": "R2",
+    "name": "5.1kΩ 0603",
+    "lcsc": "C269696",
+    "footprint": "R0603",
+    "qty": 1,
+    "note": "CC2 下拉(必须独立)"
+  },
+  {
+    "designator": "F1",
+    "name": "自恢复保险丝 0.5A 24V 0603",
+    "lcsc": "C9900007586",
+    "footprint": "F0603",
+    "qty": 1,
+    "note": "过流保护"
+  },
+  {
+    "designator": "R3",
+    "name": "330Ω 0603",
+    "lcsc": "C328355",
+    "footprint": "R0603",
+    "qty": 1,
+    "note": "LED限流(5V-2V)/10mA≈300Ω取330"
+  },
+  {
+    "designator": "D1",
+    "name": "红色LED 0603",
+    "lcsc": "C9900005314",
+    "footprint": "LED0603-RD_RED",
+    "qty": 1,
+    "note": "电源指示"
+  }
+]

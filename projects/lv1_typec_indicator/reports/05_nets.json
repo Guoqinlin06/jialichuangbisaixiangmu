@@ -1,0 +1,1 @@
+{"ok":true,"value":{"added":16,"errors":[],"nets":[{"name":"GND","points":5},{"name":"VBUS_IN","points":3},{"name":"5V","points":2},{"name":"CC1","points":2},{"name":"CC2","points":2},{"name":"LED_A","points":2}],"totalNets":6},"logs":[],"durationMs":161}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Consolas,Menlo,monospace"><title>Lv.1 Type-C 供电指示灯 · PCB (20×15mm 2层)</title><rect width="100%" height="100%" fill="#0d1117"/><text x="16" y="28" fill="#e6edf3" font-size="18" font-weight="bold">Lv.1 Type-C 供电指示灯 · PCB (20×15mm 2层)</text>
+<line x1="944.6" y1="134.9" x2="807.2" y2="134.9" stroke="#e3b341" stroke-width="3" opacity="0.8"/>
+<line x1="807.2" y1="134.9" x2="807.2" y2="80.0" stroke="#e3b341" stroke-width="3" opacity="0.8"/>
+<line x1="807.2" y1="80.0" x2="669.8" y2="80.0" stroke="#e3b341" stroke-width="3" opacity="0.8"/>
+<line x1="669.8" y1="80.0" x2="441.5" y2="252.2" stroke="#e3b341" stroke-width="3" opacity="0.8"/>
+<line x1="441.5" y1="252.2" x2="669.8" y2="309.8" stroke="#e3b341" stroke-width="3" opacity="0.8"/>
+<line x1="669.8" y1="309.8" x2="120.0" y2="252.2" stroke="#e3b341" stroke-width="3" opacity="0.8"/>
+<line x1="1020.0" y1="135.0" x2="1020.0" y2="309.8" stroke="#f778ba" stroke-width="3" opacity="0.8"/>
+<line x1="842.4" y1="189.4" x2="893.4" y2="189.4" stroke="#ffa657" stroke-width="3" opacity="0.8"/>
+<line x1="893.4" y1="189.4" x2="893.4" y2="309.8" stroke="#ffa657" stroke-width="3" opacity="0.8"/>
+<line x1="893.4" y1="309.8" x2="944.4" y2="309.8" stroke="#ffa657" stroke-width="3" opacity="0.8"/>
+<line x1="766.6" y1="189.4" x2="401.3" y2="252.2" stroke="#56d364" stroke-width="3" opacity="0.8"/>
+<line x1="401.3" y1="252.2" x2="160.1" y2="252.2" stroke="#56d364" stroke-width="3" opacity="0.8"/>
+<line x1="217.9" y1="252.2" x2="217.9" y2="166.1" stroke="#f778ba" stroke-width="3" opacity="0.8"/>
+<line x1="217.9" y1="166.1" x2="594.0" y2="166.1" stroke="#f778ba" stroke-width="3" opacity="0.8"/>
+<line x1="594.0" y1="166.1" x2="594.0" y2="80.0" stroke="#f778ba" stroke-width="3" opacity="0.8"/>
+<line x1="368.6" y1="252.2" x2="594.0" y2="309.8" stroke="#a371f7" stroke-width="3" opacity="0.8"/>
+<rect x="802.2" y="586.6" width="60" height="24" rx="2" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+<text x="832.2" y="602.6" fill="#79c0ff" font-size="11" text-anchor="middle">D1</text>
+<rect x="534.2" y="613.8" width="60" height="24" rx="2" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+<text x="564.2" y="629.8" fill="#79c0ff" font-size="11" text-anchor="middle">F1</text>
+<rect x="113.0" y="610.4" width="60" height="24" rx="2" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+<text x="143.0" y="626.4" fill="#79c0ff" font-size="11" text-anchor="middle">J1</text>
+<rect x="355.5" y="559.5" width="60" height="24" rx="2" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+<text x="385.5" y="575.5" fill="#79c0ff" font-size="11" text-anchor="middle">R1</text>
+<rect x="355.5" y="668.0" width="60" height="24" rx="2" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+<text x="385.5" y="684.0" fill="#79c0ff" font-size="11" text-anchor="middle">R2</text>
+<rect x="789.4" y="668.0" width="60" height="24" rx="2" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+<text x="819.4" y="684.0" fill="#79c0ff" font-size="11" text-anchor="middle">R3</text>
+<text x="16" y="740" fill="#8b949e" font-size="12">6 器件 · 16 走线 · 实线=顶层 虚线=底层 · lcv 语义图渲染</text>
+</svg>
