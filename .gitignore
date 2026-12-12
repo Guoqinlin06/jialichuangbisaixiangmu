@@ -61,3 +61,8 @@ token*
 .idea/
 .DS_Store
 Thumbs.db
+
+# 视频生成的临时依赖与运行时缓存（生成脚本见 scripts/generate_demo_mp4.js）
+.video-tools/
+.video-ffmpeg/
+.ffbin/

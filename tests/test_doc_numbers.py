@@ -119,9 +119,11 @@ def test_acceptance_report_uses_unique_test_count():
 
 
 def test_readme_acceptance_wording_honest():
-    """README 不得声称'16 项全部完成'（8.2 视频按作者要求暂缓）。"""
+    """README 的 8.2 声明必须与真实交付一致：视频已交付则不得再写'暂缓'。"""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "15 项验收完成" in readme
-    assert "8.2 部分完成" in readme or "8.2 部分完成" in readme
-    assert "16 项验收全部完成" not in readme
-    assert "演示视频暂缓" in readme
+    assert "16 项验收全部完成" in readme
+    assert "8.2 部分完成" not in readme
+    assert "演示视频暂缓" not in readme
+    # 声称已交付就必须真有文件，且 README 确实引用了它
+    assert (ROOT / "docs" / "demo.mp4").exists() and (ROOT / "docs" / "demo.mp4").stat().st_size > 100_000
+    assert "docs/demo.mp4" in readme
