@@ -1,0 +1,1 @@
+{"ok":true,"value":{"board":[30,20],"moved":11,"missing":[],"compCount":11,"pinCount":28,"created":54,"errors":[],"nets":["TIMING","GND","CTRL","VCC","LED1_A","OUT","LED2_A","DISCH"]},"logs":[],"durationMs":3061}

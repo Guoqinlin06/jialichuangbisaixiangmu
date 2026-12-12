@@ -1,0 +1,1 @@
+{"ok":true,"value":{"added":28,"errors":[],"nets":[{"name":"VCC","points":6},{"name":"GND","points":6},{"name":"DISCH","points":3},{"name":"TIMING","points":4},{"name":"CTRL","points":2},{"name":"OUT","points":3},{"name":"LED1_A","points":2},{"name":"LED2_A","points":2}],"totalNets":8},"logs":[],"durationMs":233}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>Lv.2 NE555 双闪灯 · lcv 分级测试集</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;margin:0;padding:24px}
+h1{color:#e6edf3}h2{color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:16px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #30363d;padding:8px;text-align:left;font-size:13px}
+th{background:#21262d;color:#79c0ff}.ok{color:#3fb950}.warn{color:#d29922}
+img{width:100%;max-width:1200px;border:1px solid #30363d;border-radius:6px}
+.formula{background:#010409;padding:16px;border-radius:6px;color:#79c0ff;font-size:15px}
+</style></head>
+<body>
+<h1>Lv.2 · NE555 双闪灯</h1>
+<p>分级测试集第 2 关 · 考察参数反算与 E24 取值 · 工程 <code>lv2-ne555-flasher</code></p>
+
+<div class="panel"><h2>核心参数核算（考察重点）</h2>
+<div class="formula">f = 1.44 / ((R1 + 2·R2) · C)<br>
+取 E24：R1=47kΩ, R2=47kΩ, C=10µF → R1+2·R2=141kΩ<br>
+f = 1.44 / (141k × 10µF) = <b>1.0213 Hz</b>，目标 1Hz，误差 <b>2.13% &lt; 10%</b> ✅</div></div>
+
+<div class="panel"><h2>原理图</h2><img src="reports/schematic.svg" alt="原理图"></div>
+<div class="panel"><h2>PCB（30×20mm，2 层）</h2><img src="reports/pcb.svg" alt="PCB"></div>
+
+<div class="panel"><h2>自检</h2><table>
+<tr><th>项</th><th>结果</th><th>说明</th></tr>
+<tr><td>频率反算+E24</td><td class="ok">通过</td><td>47k/47k/10µF→1.021Hz，误差2.13%</td></tr>
+<tr><td>CTRL 接 10nF</td><td class="ok">通过</td><td>C2 接 U1.5→GND</td></tr>
+<tr><td>RESET 接 VCC</td><td class="ok">通过</td><td>U1.4 在 VCC 网络</td></tr>
+<tr><td>双 LED 交替接法</td><td class="ok">通过</td><td>D1: OUT→R3→LED→GND；D2: VCC→R4→LED→OUT</td></tr>
+<tr><td>原理图 ERC</td><td class="ok">0 错误</td><td>sch_Drc passed</td></tr>
+<tr><td>PCB 连通性</td><td class="ok">0 错误</td><td>53 段走线，8 网络连通</td></tr>
+<tr><td>BOM 带 C 编号</td><td class="ok">11/11</td><td>全部立创常备料</td></tr>
+<tr><td>PCB Safe Spacing</td><td class="warn">30 条</td><td>线-线交叉，DRC 规则 0.6mil 极严，非断路</td></tr>
+</table></div>
+</body></html>
